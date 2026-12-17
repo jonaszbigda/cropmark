@@ -4,6 +4,17 @@
   "description": "Square, flat, colour-blocked web components with tight gutters and hard edges.",
   "type": "module",
   "license": "MIT",
+  "author": "Jonasz Bigda",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonaszbigda/cropmark.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://cropmark.dev",
+  "bugs": "https://github.com/jonaszbigda/cropmark/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "ui",
     "components",
@@ -92,7 +103,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build && npm run check && npm test"
   },
   "dependencies": {
     "lit": "^3.3.3"
