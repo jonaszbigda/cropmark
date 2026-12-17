@@ -1,0 +1,37 @@
+<div class="demo-row dialog-demo">
+  <cm-button variant="solid" data-open-dialog="docs-dialog-demo">Open dialog</cm-button>
+  <cm-button variant="outline" data-open-dialog="docs-dialog-demo">Open it again</cm-button>
+  <span class="demo-muted">Esc, backdrop click and the close button all close it. Focus returns to the button that opened it.</span>
+</div>
+
+<cm-dialog id="docs-dialog-demo" heading="Add a late addition" eyebrow="PROGRAMME / NEW ACT" size="md">
+  <p>
+    This is a native <code>&lt;dialog&gt;</code> pushed into the top layer with <code>showModal()</code>. Cropmark supplies
+    the panel, scrim, type and footer strip.
+  </p>
+  <div class="dialog-demo__field">
+    <cm-input
+      label="Artist or act"
+      name="artist"
+      placeholder="e.g. Low Atlas"
+      hint="It lands in the programme with a Late addition badge."></cm-input>
+  </div>
+  <div slot="footer">
+    <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+    <cm-button variant="solid" data-close-dialog>Add to line-up</cm-button>
+  </div>
+</cm-dialog>
+
+<style>
+  .dialog-demo {
+    gap: 12px 16px;
+  }
+
+  .dialog-demo .demo-muted {
+    max-inline-size: 48ch;
+  }
+
+  .dialog-demo__field {
+    margin-block-start: 18px;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import TileDemo from './demos/TileDemo.astro';
+import ButtonDemo from './demos/ButtonDemo.astro';
+import BadgeDemo from './demos/BadgeDemo.astro';
+import StatDemo from './demos/StatDemo.astro';
+import ProgressDemo from './demos/ProgressDemo.astro';
+import InputDemo from './demos/InputDemo.astro';
+import CheckboxDemo from './demos/CheckboxDemo.astro';
+import SwitchDemo from './demos/SwitchDemo.astro';
+import TabsDemo from './demos/TabsDemo.astro';
+import AccordionDemo from './demos/AccordionDemo.astro';
+import MenuDemo from './demos/MenuDemo.astro';
+import DialogDemo from './demos/DialogDemo.astro';
+import TooltipDemo from './demos/TooltipDemo.astro';
+import ToastDemo from './demos/ToastDemo.astro';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<div class="demo-frame">
+  <div class="demo-frame__bar">
+    <span>Live example</span>
+    <span>Interactive · Hydrated</span>
+  </div>
+  <div class="demo-frame__body">
+    {slug === 'tile' && <TileDemo />}
+    {slug === 'button' && <ButtonDemo />}
+    {slug === 'badge' && <BadgeDemo />}
+    {slug === 'stat' && <StatDemo />}
+    {slug === 'progress' && <ProgressDemo />}
+    {slug === 'input' && <InputDemo />}
+    {slug === 'checkbox' && <CheckboxDemo />}
+    {slug === 'switch' && <SwitchDemo />}
+    {slug === 'tabs' && <TabsDemo />}
+    {slug === 'accordion' && <AccordionDemo />}
+    {slug === 'menu' && <MenuDemo />}
+    {slug === 'dialog' && <DialogDemo />}
+    {slug === 'tooltip' && <TooltipDemo />}
+    {slug === 'toast' && <ToastDemo />}
+  </div>
+</div>

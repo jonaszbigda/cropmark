@@ -1,0 +1,572 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DocsLayout from '../../components/DocsLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Icon from '../../components/Icon.astro';
+
+import 'cropmark/tile';
+import 'cropmark/button';
+import 'cropmark/stat';
+import 'cropmark/tabs';
+import 'cropmark/badge';
+import 'cropmark/cropmarks';
+
+const installCode = `npm install cropmark`;
+
+const loadCode = `import 'cropmark/tokens.css';
+import 'cropmark/tile';
+import 'cropmark/button';`;
+
+const quickStartCode = `<cm-tile tone="grass">
+  <cm-stat value="48" label="shows on the bill" size="xl"></cm-stat>
+  <cm-button variant="solid">See line-up</cm-button>
+</cm-tile>`;
+
+const edgeCode = `:root {
+  /* Outlines are off by default. Bring them back for every tile + toast… */
+  --cm-edge: 2px;
+  --cm-edge-color: currentColor;
+}
+
+/* …or outline a single surface without touching the rest. */
+cm-toast { --cm-edge: 2px; }
+
+/* Signature rules have their own tokens. All are removable. */
+:root {
+  --cm-dialog-edge: 6px;      /* dialog top rule */
+  --cm-accordion-edge: 3px;   /* open accordion item */
+  --cm-menu-edge: 2px;        /* menu panel frame */
+  --cm-edge: 0px;             /* tiles and toasts stay flat */
+}`;
+
+const cropCode = `import 'cropmark/cropmarks';
+
+<cm-cropmarks>
+  <cm-tile tone="ink">
+    Crop marks only when the composition asks for them.
+  </cm-tile>
+</cm-cropmarks>
+
+<!-- Tune size, weight, offset and colour with CSS. -->
+<cm-cropmarks style="
+  --cm-cropmark-size: 18px;
+  --cm-cropmark-width: 4px;
+  --cm-cropmark-offset: -6px;
+  --cm-cropmark-color: var(--cm-sun);
+">
+  …
+</cm-cropmarks>`;
+
+const tokenCode = `:root {
+  --cm-action: #1d4ed8;
+  --cm-action-fg: #ffffff;
+  --cm-action-hover: #173fb6;
+  --cm-font-sans: "Archivo Variable", sans-serif;
+  --cm-gutter: 4px;
+}
+
+/* Every tone is just a set of custom properties. */
+[tone="grass"] {
+  --cm-tone-bg: #0e9f6e;
+  --cm-tone-fg: #06110c;
+  --cm-tone-quiet: #1ab380;
+  --cm-tone-strong: #06110c;
+  --cm-tone-strong-fg: #f4f1e7;
+}`;
+
+const overrideCode = `<cm-tile tone="grass" style="--cm-tile-pad: 3rem">
+  Roomier, still square.
+</cm-tile>`;
+
+const htmlFramework = `import 'cropmark/tokens.css';
+import 'cropmark/tabs';
+
+<cm-tabs value="week">
+  <button slot="tab" type="button" data-value="week">This week</button>
+  <button slot="tab" type="button" data-value="all">All time</button>
+  <div slot="panel" data-value="week">…</div>
+  <div slot="panel" data-value="all">…</div>
+</cm-tabs>
+
+<script type="module">
+  const tabs = document.querySelector('cm-tabs');
+  tabs.addEventListener('cm-tab-change', (event) => {
+    console.log(event.detail.value);
+  });
+</script>`;
+
+const reactFramework = `import { useEffect, useRef } from 'react';
+import 'cropmark/tokens.css';
+import 'cropmark/tabs';
+
+export function RangeTabs() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const onChange = (event) => console.log(event.detail.value);
+    el?.addEventListener('cm-tab-change', onChange);
+    return () => el?.removeEventListener('cm-tab-change', onChange);
+  }, []);
+
+  return (
+    <cm-tabs ref={ref} value="week">
+      <button slot="tab" type="button" data-value="week">This week</button>
+      <button slot="tab" type="button" data-value="all">All time</button>
+      <div slot="panel" data-value="week">…</div>
+      <div slot="panel" data-value="all">…</div>
+    </cm-tabs>
+  );
+}`;
+
+const vueFramework = `<script setup>
+import { ref } from 'vue';
+import 'cropmark/tokens.css';
+import 'cropmark/tabs';
+
+const value = ref('week');
+</script>
+
+<template>
+  <cm-tabs :value="value" @cm-tab-change="value = $event.detail.value">
+    <button slot="tab" type="button" data-value="week">This week</button>
+    <button slot="tab" type="button" data-value="all">All time</button>
+    <div slot="panel" data-value="week">…</div>
+    <div slot="panel" data-value="all">…</div>
+  </cm-tabs>
+</template>`;
+
+const treeShakeCode = `// One import, one component. Nothing else is in the graph.
+import 'cropmark/button';
+
+// Each part has its own entry point.
+import 'cropmark/tile';
+import 'cropmark/dialog';
+import 'cropmark/toast'; // also exports the toast() helper
+import 'cropmark/cropmarks'; // the opt-in corner-mark helper`;
+
+const tones = [
+  { id: 'ink', name: 'Ink', role: 'Narrative bands, headers, footers', hex: '#0B0F0E', text: '#F4F1E7' },
+  { id: 'paper', name: 'Paper', role: 'Reading surfaces, documentation', hex: '#F4F1E7', text: '#0B0F0E' },
+  { id: 'grass', name: 'Grass', role: 'Data bands, positive status', hex: '#0E9F6E', text: '#06110C' },
+  { id: 'cobalt', name: 'Cobalt', role: 'Technical bands, primary action', hex: '#1D4ED8', text: '#FFFFFF' },
+  { id: 'sky', name: 'Sky', role: 'Bright utility, live data', hex: '#10B5E8', text: '#05151B' },
+  { id: 'sun', name: 'Sun', role: 'Attention, one tile at a time', hex: '#FFC83D', text: '#0B0F0E' },
+  { id: 'clay', name: 'Clay', role: 'Errors, danger, destructive paths', hex: '#F4522D', text: '#0B0F0E' },
+  { id: 'plum', name: 'Plum', role: 'The spare colour. Use it rarely', hex: '#6F3FA3', text: '#FFFFFF' },
+];
+
+const metrics = [
+  { entry: "import 'cropmark/tile'", js: '6.3 kB', regs: 'cm-tile' },
+  { entry: "import 'cropmark/button'", js: '7.2 kB', regs: 'cm-button' },
+  { entry: "import 'cropmark/toast'", js: '8.6 kB', regs: 'cm-toast, cm-toaster' },
+  { entry: "import 'cropmark/menu'", js: '9.3 kB', regs: 'cm-menu' },
+  { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
+];
+---
+
+<Layout
+  title="Documentation — Cropmark"
+  description="Install Cropmark, load the tokens, import the parts you need and theme the system."
+  themeToggle
+>
+  <DocsLayout
+    path="/docs"
+    section="Guide / v0.1.0"
+    title="Start here."
+    lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
+  >
+    <p class="docs-lead">
+      No CSS framework to configure. No provider component, no theme object, no build plugin. If your project can load
+      ES modules and CSS, it can use Cropmark.
+    </p>
+    <div class="docs-actions">
+      <cm-button variant="solid" href="#install">
+        Install
+        <Icon slotName="icon" name="arrow-down" size={17} />
+      </cm-button>
+      <cm-button variant="outline" href="/docs/components">Browse the parts</cm-button>
+      <cm-button variant="quiet" href="/playground">Open the playground</cm-button>
+    </div>
+
+    <section class="docs-section" id="install">
+      <h2>Install</h2>
+      <p>
+        Cropmark ships as a single npm package with one entry point per component. It is ESM-only and targets current
+        evergreen browsers. There is no umbrella import that registers all fourteen elements.
+      </p>
+      <CodeBlock label="Terminal" lang="bash" code={installCode} />
+      <h3>Load the tokens, import a part</h3>
+      <p>
+        Tokens are one small CSS file (1.4 kB gzipped). Import them once, usually in your root layout.
+        Then import the component entries you use — each import registers its element.
+      </p>
+      <CodeBlock label="app.js" lang="js" code={loadCode} />
+      <div class="docs-callout">
+        <div>
+          <strong>Fonts are yours to host.</strong> Cropmark uses Archivo and IBM Plex Mono with system fallbacks. This
+          site self-hosts both; copy that setup from the package source or load them however you prefer.
+        </div>
+      </div>
+    </section>
+
+    <section class="docs-section" id="quick-start">
+      <h2>Quick start</h2>
+      <p>
+        Put a tile inside any page. Tiles inherit a tone from the nearest <code>data-tone</code> or <code>tone</code>
+        attribute. Buttons, inputs, badges and the rest adapt to the tone they sit in.
+      </p>
+      <CodeBlock label="index.html" lang="html" code={quickStartCode} />
+
+      <h3>The result, live on this page</h3>
+      <div class="quick-result">
+        <cm-tile tone="grass" class="quick-result__tile">
+          <cm-stat value="48" label="shows on the bill" size="xl"></cm-stat>
+          <cm-button
+            variant="solid"
+            data-toast-heading="A live button"
+            data-toast="That toast came from the quick-start example."
+            data-toast-tone="ink"
+          >
+            See line-up
+          </cm-button>
+        </cm-tile>
+        <cm-tile tone="ink" class="quick-result__tile">
+          <span class="demo-kicker">TONE CONTEXT</span>
+          <p class="quick-result__copy">
+            The button is solid, so it inverts the tile it lands in: dark ink on green. Drop the same button into a sun
+            tile and it stays legible without a class change.
+          </p>
+          <div class="demo-row">
+            <cm-badge tone="ink" variant="quiet">No overrides</cm-badge>
+            <cm-badge tone="ink" variant="quiet">No theme object</cm-badge>
+          </div>
+        </cm-tile>
+      </div>
+    </section>
+
+    <section class="docs-section" id="components">
+      <h2>The parts</h2>
+      <p>
+        Fourteen components across six groups: one surface, one action, three display parts, three form controls, three
+        navigation parts and three overlays. Every component page has a live example, API tables, keyboard notes and
+        copyable markup.
+      </p>
+      <div class="stat-line">
+        <span>Surface · 1</span>
+        <span>Actions · 1</span>
+        <span>Display · 3</span>
+        <span>Forms · 3</span>
+        <span>Navigation · 3</span>
+        <span>Overlays · 3</span>
+      </div>
+      <div class="docs-actions">
+        <cm-button variant="solid" href="/docs/components">
+          See all 14 parts
+          <Icon slotName="icon" name="arrow-right" size={17} />
+        </cm-button>
+      </div>
+    </section>
+
+    <section class="docs-section" id="theming">
+      <h2>Theming &amp; tokens</h2>
+      <p>
+        Everything visual is a CSS custom property. A <strong>tone</strong> is a set of eight properties describing one
+        flat colour context. Put <code>tone="grass"</code> on a tile, or <code>data-tone="grass"</code> on any section,
+        and every Cropmark component inside re-colours itself against that context.
+      </p>
+
+      <div class="palette-grid">
+        {
+          tones.map((tone) => (
+            <div class="palette-swatch" data-tone={tone.id} style={`--_swatch-bg:${tone.hex}; --_swatch-fg:${tone.text}`}>
+              <strong>{tone.name}</strong>
+              <span>{tone.role}<br />{tone.hex}</span>
+            </div>
+          ))
+        }
+      </div>
+
+      <h3>The tone contract</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tone token reference">
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col">What it controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--cm-tone-bg</code> / <code>--cm-tone-fg</code></td>
+              <td>Default surface and text for the current tone.</td>
+            </tr>
+            <tr>
+              <td><code>--cm-tone-muted</code></td>
+              <td>Secondary text that still passes contrast on the tone background.</td>
+            </tr>
+            <tr>
+              <td><code>--cm-tone-quiet</code> / <code>--cm-tone-quiet-fg</code></td>
+              <td>Tinted companion surface: quiet tiles, unselected tabs, accordion headers, toast tracks.</td>
+            </tr>
+            <tr>
+              <td><code>--cm-tone-strong</code> / <code>--cm-tone-strong-fg</code></td>
+              <td>Inverted pair used by solid buttons, badges, selected tabs and tooltips.</td>
+            </tr>
+            <tr>
+              <td><code>--cm-tone-focus</code></td>
+              <td>Focus outline colour for controls inside the tone.</td>
+            </tr>
+            <tr>
+              <td><code>--cm-action*</code>, <code>--cm-font-*</code>, <code>--cm-space-*</code>, <code>--cm-gutter</code></td>
+              <td>Global semantic action colour, type stacks, spacing scale and the 4px gutter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Override deliberately</h3>
+      <p>
+        Change global tokens on <code>:root</code>, or redefine a tone's tokens to rebrand it. For one-off spacing or
+        theme tweaks, set tokens inline on an instance. No Shadow DOM piercing required.
+      </p>
+      <CodeBlock label="CSS" lang="css" code={tokenCode} />
+      <CodeBlock label="HTML" lang="html" code={overrideCode} />
+
+      <h3 id="edges">Edges &amp; crop marks</h3>
+      <p>
+        Outlines are <strong>off by default</strong>. Tiles and toasts draw no border unless <code>--cm-edge</code> is set
+        to a width like <code>2px</code>; set it on <code>:root</code> for every surface or inline on a single tile or
+        toast. The dialog’s top rule, the open accordion item’s rule and the menu panel frame keep their own edge tokens
+        so each can stay, change or disappear independently. Focus rings, form-field borders and the
+        <code>outline</code> button / badge variants are functional, not decorative, and always stay.
+      </p>
+      <CodeBlock label="Edges" lang="css" code={edgeCode} />
+
+      <div class="edge-demo">
+        <cm-tile tone="paper" class="edge-demo__tile">
+          <span class="demo-kicker">DEFAULT · NO OUTLINE</span>
+          <p class="edge-demo__copy">Flat tile, no border. The gap between tiles is the only line.</p>
+        </cm-tile>
+        <cm-tile tone="paper" class="edge-demo__tile edge-demo__tile--outlined">
+          <span class="demo-kicker">OPT-IN · --cm-edge: 2px</span>
+          <p class="edge-demo__copy">The same tile with a 2px outline in the current tone colour.</p>
+        </cm-tile>
+        <cm-cropmarks class="edge-demo__marks">
+          <cm-tile tone="sun" class="edge-demo__tile">
+            <span class="demo-kicker">OPT-IN · &lt;cm-cropmarks&gt;</span>
+            <p class="edge-demo__copy">Crop marks are a separate helper; nothing wears them by default.</p>
+          </cm-tile>
+        </cm-cropmarks>
+      </div>
+
+      <p>
+        Crop marks come from a tiny opt-in helper, <code>&lt;cm-cropmarks&gt;</code> (exported as
+        <code>cropmark/cropmarks</code>). It wraps any block and draws four corner marks outside it, with no padding or
+        layout shift. Wrap nothing and nothing appears; wrap a tile, a chart or a modal when the design calls for it.
+      </p>
+      <CodeBlock label="Crop marks" lang="html" code={cropCode} />
+
+      <div class="docs-callout docs-callout--sun">
+        <div>
+          <strong>Light and dark.</strong> This documentation page reads its base from <code>[data-theme="dark"]</code>.
+          Use the sun / moon button in the header to switch. Sections with an explicit tone stay that colour, so colour
+          bands keep their identity in either theme.
+        </div>
+      </div>
+    </section>
+
+    <section class="docs-section" id="frameworks">
+      <h2>Works with what you use</h2>
+      <p>
+        Cropmark components are standard custom elements with open shadow roots. Plain HTML needs nothing extra. In
+        component frameworks, render the tag directly and listen for <code>cm-*</code> events on the element. The tabs
+        below are a Cropmark component too.
+      </p>
+
+      <div class="framework-demo">
+        <cm-tabs value="html" label="Framework examples">
+          <button slot="tab" type="button" data-value="html">Plain HTML</button>
+          <button slot="tab" type="button" data-value="react">React 19</button>
+          <button slot="tab" type="button" data-value="vue">Vue 3</button>
+          <div slot="panel" data-value="html">
+            <CodeBlock label="index.html" lang="html" code={htmlFramework} />
+          </div>
+          <div slot="panel" data-value="react">
+            <CodeBlock label="RangeTabs.jsx" lang="jsx" code={reactFramework} />
+          </div>
+          <div slot="panel" data-value="vue">
+            <CodeBlock label="RangeTabs.vue" lang="vue" code={vueFramework} />
+          </div>
+        </cm-tabs>
+      </div>
+
+      <ul class="docs-list">
+        <li><strong>React 19</strong> renders custom elements and passes attributes and properties through. Attach custom event listeners with a ref, as shown above.</li>
+        <li><strong>Vue</strong> binds attributes with <code>:</code> and listens to custom events with <code>@</code>.</li>
+        <li><strong>Svelte, Solid, Astro</strong> and others treat the tags as normal DOM elements. The package ships TypeScript declarations for the element map.</li>
+        <li>All components are safe to import during server rendering. This site renders them to declarative shadow DOM with Lit SSR before hydrating.</li>
+      </ul>
+    </section>
+
+    <section class="docs-section" id="tree-shaking">
+      <h2>Tree-shaking &amp; bundles</h2>
+      <p>
+        Each component is a separate export entry in <code>package.json</code>. Importing one pulls in Lit, a tiny
+        internal helper and that component's own styles. There is no barrel file, no icon font and no global utility
+        sheet. The <code>sideEffects</code> field lists only the component entry modules, so everything shared is
+        shakeable.
+      </p>
+      <CodeBlock label="Selective imports" lang="js" code={treeShakeCode} />
+
+      <h3>Measured, not guessed</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Bundle size measurements">
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th scope="col">Import</th>
+              <th scope="col">JS · min + gzip</th>
+              <th scope="col">Registers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              metrics.map((row) => (
+                <tr>
+                  <td><code>{row.entry}</code></td>
+                  <td>{row.js}</td>
+                  <td><code>{row.regs}</code></td>
+                </tr>
+              ))
+            }
+            <tr>
+              <td><code>cropmark/tokens.css</code></td>
+              <td>1.4 kB</td>
+              <td>Custom properties only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="docs-muted">
+        Measured with esbuild 0.27, ESM, browser target, minified and gzipped at level 9. The one-component bundle for
+        Button is 7.2 kB gzipped including Lit. Importing a component that imports another one — Tabs, for example —
+        adds only what it needs.
+      </p>
+      <p>
+        A check runs in <code>scripts/treeshake-check.mjs</code> (<code>npm run test:treeshake</code>). It bundles one
+        import at a time and fails if another <code>cm-*</code> tag leaks into the output.
+      </p>
+    </section>
+
+    <section class="docs-section" id="accessibility">
+      <h2>Accessibility</h2>
+      <p>
+        Cropmark is built on native elements first: real <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code> and
+        <code>&lt;dialog&gt;</code> elements inside each shadow root, with roles only where a native element cannot
+        express the pattern.
+      </p>
+      <ul class="docs-list">
+        <li><strong>Keyboard complete.</strong> Tabs, accordions, menus, dialogs, tooltips and the form controls have documented key behaviour on every component page.</li>
+        <li><strong>Visible square focus.</strong> Every interactive control uses a 2px outline, offset 2px, in a colour chosen per tone. No focus shadows, no blurs.</li>
+        <li><strong>Contrast checked per tone.</strong> Text, muted text, inverted surfaces and action colours are checked against their backgrounds for each palette pairing. Colour is never the only signal: errors pair a clay icon with text.</li>
+        <li><strong>Reduced motion respected.</strong> <code>prefers-reduced-motion</code> zeroes the motion tokens and removes the few translations and transitions that remain.</li>
+        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus are real popovers placed in the top layer.</li>
+        <li><strong>Forms submit and reset.</strong> Input, Checkbox and Switch are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
+      </ul>
+      <div class="docs-callout docs-callout--clay">
+        <div>
+          <strong>Found an issue?</strong> Accessibility is never finished. If something fails with your keyboard,
+          screen reader or zoom level, treat it as a bug and note the component, browser and steps.
+        </div>
+      </div>
+    </section>
+  </DocsLayout>
+</Layout>
+
+<script>
+  import 'cropmark/tile';
+  import 'cropmark/button';
+  import 'cropmark/stat';
+  import 'cropmark/tabs';
+  import 'cropmark/badge';
+  import 'cropmark/cropmarks';
+</script>
+
+<style>
+  .quick-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: var(--cm-gutter);
+    margin-block: 16px 4px;
+  }
+
+  .quick-result__tile {
+    --cm-tile-pad: clamp(1.1rem, 2vw, 1.75rem);
+  }
+
+  .quick-result cm-button {
+    margin-block-start: 20px;
+  }
+
+  .quick-result__copy {
+    margin-block: 10px 16px;
+    color: var(--cm-tone-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .framework-demo {
+    margin-block: 18px 20px;
+  }
+
+  .framework-demo :global(.codeblock) {
+    margin-block: 0;
+  }
+
+  .edge-demo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-block: 18px 22px;
+  }
+
+  .edge-demo__tile {
+    --cm-tile-pad: 18px;
+    block-size: 100%;
+    min-block-size: 148px;
+  }
+
+  .edge-demo__tile--outlined {
+    --cm-edge: 2px;
+  }
+
+  .edge-demo__marks {
+    --cm-cropmark-size: 16px;
+    --cm-cropmark-width: 3px;
+    --cm-cropmark-offset: -3px;
+    color: var(--cm-ink);
+  }
+
+  .edge-demo__copy {
+    margin-block-start: 10px;
+    color: var(--cm-tone-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .edge-demo__tile .demo-kicker {
+    color: var(--cm-tone-muted);
+  }
+
+  @media (max-width: 760px) {
+    .edge-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .quick-result {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

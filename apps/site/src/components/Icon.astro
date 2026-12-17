@@ -1,0 +1,31 @@
+---
+import { ICON_PATHS, type IconName } from 'cropmark/icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  stroke?: number;
+  class?: string;
+  slotName?: string;
+}
+
+const { name, size = 20, stroke = 2, class: className, slotName } = Astro.props;
+const paths = ICON_PATHS[name];
+---
+
+<svg
+  class={className}
+  slot={slotName}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  aria-hidden="true"
+  focusable="false"
+>
+  {paths.map((d) => <path d={d} />)}
+</svg>

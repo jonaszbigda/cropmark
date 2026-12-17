@@ -1,0 +1,230 @@
+---
+import 'cropmark/button';
+import CropMark from './CropMark.astro';
+
+const year = 2026;
+---
+
+<footer class="site-footer" data-tone="ink">
+  <div class="footer-top band">
+    <div class="footer-lead">
+      <p class="kicker"><span class="kicker__no">→</span> START CUTTING</p>
+      <p class="footer-statement">Square parts for<br />interfaces that mean it.</p>
+      <cm-button variant="solid" href="/docs#install">Install Cropmark</cm-button>
+    </div>
+
+    <div class="footer-cols">
+      <nav class="footer-col" aria-label="Library">
+        <p class="footer-col__title">Library</p>
+        <a href="/docs/components">Components</a>
+        <a href="/docs">Documentation</a>
+        <a href="/playground">Playground</a>
+        <a href="/showcase/festival">Festival</a>
+      </nav>
+      <nav class="footer-col" aria-label="Reference">
+        <p class="footer-col__title">Reference</p>
+        <a href="/docs#install">Install</a>
+        <a href="/docs#theming">Tokens &amp; theming</a>
+        <a href="/docs#tree-shaking">Tree-shaking</a>
+        <a href="/docs#accessibility">Accessibility</a>
+      </nav>
+      <div class="footer-col footer-col--note">
+        <p class="footer-col__title">Colophon</p>
+        <p>Archivo &amp; IBM Plex Mono, self-hosted. Lit 3, ESM only. No utility classes were harmed.</p>
+        <p class="footer-col__license">Code MIT · Fonts OFL</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-mark-wrap" aria-hidden="true">
+    <div class="footer-mark">CROPMARK</div>
+  </div>
+
+  <div class="footer-bottom band">
+    <span>© {year} Cropmark</span>
+    <span class="footer-bottom__mid"><CropMark size={12} stroke={2.6} /> 0px radius · 4px gutters</span>
+    <span>Built with Cropmark. Obviously.</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+    overflow: hidden;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 7rem);
+    padding-block: clamp(3.5rem, 6vw, 6.5rem) clamp(2.5rem, 4vw, 4rem);
+    max-inline-size: var(--site-max);
+    margin-inline: auto;
+  }
+
+  .footer-lead .kicker {
+    color: var(--cm-tone-muted);
+  }
+
+  .footer-statement {
+    margin: 18px 0 26px;
+    max-inline-size: 14ch;
+    font-size: clamp(2rem, 3.6vw, 3.8rem);
+    font-weight: 750;
+    line-height: 0.95;
+    letter-spacing: -0.048em;
+    color: var(--cm-paper);
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.65fr) minmax(150px, 0.85fr) minmax(180px, 1.15fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-content: start;
+    padding-block-start: 8px;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .footer-col__title {
+    margin-block-end: 12px;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .footer-col a {
+    display: inline-block;
+    padding-block: 5px;
+    color: var(--cm-paper);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: color 90ms var(--site-ease);
+  }
+
+  .footer-col a:hover {
+    color: var(--cm-sun);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .footer-col--note {
+    gap: 10px;
+  }
+
+  .footer-col--note p {
+    max-inline-size: 31ch;
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .footer-col--note .footer-col__title {
+    margin-block-end: 2px;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .footer-col--note .footer-col__license {
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .footer-mark-wrap {
+    padding-inline: var(--site-pad);
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .footer-mark {
+    margin-inline: -0.025em;
+    color: var(--cm-paper);
+    font-family: var(--cm-font-sans);
+    font-size: clamp(3.65rem, 16.1vw, 19rem);
+    font-weight: 820;
+    line-height: 0.75;
+    letter-spacing: -0.075em;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .footer-mark::after {
+    content: '';
+    display: inline-block;
+    inline-size: 0.105em;
+    block-size: 0.105em;
+    margin-inline-start: 0.035em;
+    background: var(--cm-sun);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 18px;
+    margin-inline: var(--site-pad);
+    max-inline-size: var(--site-max);
+    padding-block: 12px 14px;
+    border-block-start: 1px solid #2b3330;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .footer-bottom__mid {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--cm-paper);
+  }
+
+  @media (max-width: 900px) {
+    .footer-top {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .footer-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-col--note {
+      grid-column: 1 / -1;
+      padding-block-start: 12px;
+    }
+
+    .footer-bottom {
+      justify-content: flex-start;
+    }
+
+    .footer-bottom__mid {
+      inline-size: 100%;
+      order: -1;
+    }
+  }
+</style>

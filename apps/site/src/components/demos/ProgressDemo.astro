@@ -1,0 +1,64 @@
+<div class="demo-stack progress-demo">
+  <div class="progress-demo__bars">
+    <div>
+      <div class="demo-label">68% · TICKETS SOLD</div>
+      <cm-progress value="68" label="Tickets sold: 68 percent"></cm-progress>
+    </div>
+    <div>
+      <div class="demo-label">100% · SATURDAY SOLD OUT</div>
+      <cm-progress value="100" label="Saturday tickets: 100 percent sold"></cm-progress>
+    </div>
+    <div>
+      <div class="demo-label">0% · SUNDAY PRESALE OPENS FRIDAY</div>
+      <cm-progress value="0" label="Sunday presale: 0 percent"></cm-progress>
+    </div>
+  </div>
+
+  <div class="progress-demo__tones">
+    <cm-tile tone="grass" class="progress-demo__tile">
+      <div class="demo-label">ON GRASS · MAIN STAGE CAPACITY</div>
+      <cm-progress value="96" label="Main Stage capacity: 96 percent"></cm-progress>
+    </cm-tile>
+    <cm-tile tone="cobalt" class="progress-demo__tile">
+      <div class="demo-label">ON COBALT · DAY TWO CHECK-INS</div>
+      <cm-progress value="40" label="Day two check-ins: 40 percent"></cm-progress>
+    </cm-tile>
+  </div>
+</div>
+
+<style>
+  .progress-demo {
+    inline-size: 100%;
+  }
+
+  .progress-demo__bars {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    inline-size: 100%;
+    max-inline-size: 640px;
+  }
+
+  .progress-demo__tones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+    inline-size: 100%;
+  }
+
+  .progress-demo__tile {
+    --cm-tile-pad: 20px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .progress-demo__tile .demo-label {
+    margin-block-end: 0;
+  }
+
+  @media (max-width: 560px) {
+    .progress-demo__tones {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

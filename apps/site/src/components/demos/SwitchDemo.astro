@@ -1,0 +1,36 @@
+<div class="demo-grid demo-grid--2">
+  <div class="demo-panel toggle-demo__panel">
+    <p class="demo-label">ON PAPER</p>
+    <cm-switch checked label="Density"></cm-switch>
+    <cm-switch label="Motion" hint="Off means fewer transitions, not none."></cm-switch>
+    <cm-switch disabled label="Autopilot (disabled)"></cm-switch>
+  </div>
+
+  <cm-tile tone="grass" class="toggle-demo__panel toggle-demo__tone">
+    <p class="demo-label">INSIDE GRASS</p>
+    <cm-switch checked label="Day two only"></cm-switch>
+    <cm-switch label="Send stage alerts"></cm-switch>
+    <cm-switch checked disabled label="Wristband already linked"></cm-switch>
+  </cm-tile>
+</div>
+
+<style>
+  .toggle-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .toggle-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .toggle-demo__panel .demo-label {
+    margin-block-end: 2px;
+  }
+
+  .toggle-demo__tone .demo-label {
+    color: #03271a;
+  }
+</style>

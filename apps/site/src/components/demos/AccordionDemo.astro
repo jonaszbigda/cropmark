@@ -1,0 +1,36 @@
+<div class="accordion-demo">
+  <cm-accordion label="Cropmark questions">
+    <cm-accordion-item heading="What is Cropmark?" open>
+      <p>
+        A small set of square, flat web components with tight gutters and zero radius. Everything you see on this site —
+        tiles, tabs, menus, dialogs, toasts — is one of these components.
+      </p>
+    </cm-accordion-item>
+    <cm-accordion-item heading="Can I use it with my framework?">
+      <p>
+        Yes. Components are standard custom elements with Shadow DOM. They work in plain HTML, React, Vue, Svelte, Astro
+        or anything else that speaks DOM.
+      </p>
+    </cm-accordion-item>
+    <cm-accordion-item heading="Why are there no rounded corners?">
+      <p>
+        Because zero is a decision. Without radius as a variable there is one less thing to get wrong, and every surface
+        reads as part of the same grid.
+      </p>
+    </cm-accordion-item>
+    <cm-accordion-item heading="This item is disabled" disabled>
+      <p>You should not be able to open this.</p>
+    </cm-accordion-item>
+  </cm-accordion>
+</div>
+
+<style>
+  .accordion-demo {
+    inline-size: 100%;
+    max-inline-size: 760px;
+  }
+
+  .accordion-demo p {
+    max-inline-size: 62ch;
+  }
+</style>

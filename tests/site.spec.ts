@@ -1,0 +1,521 @@
+import { test, expect, type Page } from '@playwright/test';
+
+function trackErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  return errors;
+}
+
+function toastWithHeading(page: Page, text: string) {
+  return page.locator('cm-toast').filter({ has: page.locator('[part="heading"]', { hasText: text }) });
+}
+
+test.describe('landing page', () => {
+  test('hydrates and runs the live parts', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('h1')).toContainText('CUT THE');
+    await expect(page.locator('.part')).toHaveCount(6);
+    await expect(page.locator('[defer-hydration]')).toHaveCount(0);
+
+    // Tabs switch panels.
+    const tabs = page.locator('.part-tabs');
+    await tabs.locator('[slot="tab"][data-value="sat"]').click();
+    await expect(tabs).toHaveJSProperty('value', 'sat');
+    await expect(tabs.locator('[slot="panel"][data-value="fri"]')).toBeHidden();
+    await expect(tabs.locator('[slot="panel"][data-value="sat"]')).toBeVisible();
+    await expect(tabs.locator('[slot="panel"][data-value="sat"] cm-stat')).toHaveAttribute('value', '18');
+
+    // Keyboard: arrow keys move focus and selection.
+    await tabs.locator('[slot="tab"][data-value="sat"]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabs).toHaveJSProperty('value', 'fri');
+
+    // Switches and checkboxes are real controls.
+    const motion = page.locator('.part--toggles cm-switch').nth(1);
+    await motion.click();
+    await expect(motion).toHaveJSProperty('checked', true);
+    const grid = page.locator('.part--toggles cm-checkbox').first();
+    await grid.click();
+    await expect(grid).toHaveJSProperty('checked', false);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('opens a dialog, closes with Escape and restores the page', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const dialog = page.locator('#landing-dialog');
+    const trigger = page.locator('[data-open-dialog="landing-dialog"]');
+
+    await trigger.click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await expect(dialog.locator('dialog')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    // Focus returns to the button that opened it.
+    await expect(trigger).toBeFocused();
+  });
+
+  test('menu opens in the top layer, selects with the keyboard and fires a toast', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const menu = page.locator('.part--menu cm-menu');
+    const trigger = menu.locator('[part="trigger"]');
+
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(menu).toHaveJSProperty('open', true);
+    const panel = menu.locator('[part="panel"]');
+    await expect(panel).toBeVisible();
+    const panelBox = await panel.boundingBox();
+    expect(panelBox?.width ?? 0).toBeGreaterThanOrEqual(224);
+
+    // First enabled item is focused; ArrowDown + Enter selects JSON.
+    await expect(menu.locator('[data-value]').first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(menu).toHaveJSProperty('open', false);
+    await expect(menu.locator('[part="trigger"]')).toBeFocused();
+
+    const toast = toastWithHeading(page, 'Programme export queued');
+    await expect(toast).toBeVisible();
+    await expect(toast.locator('[part="message"]')).toContainText('JSON timetable selected');
+    await toast.locator('[part="close"]').click();
+    await expect(toast).toHaveCount(0);
+  });
+
+  test('form validates required input, submits and resets', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const form = page.locator('.mini-form');
+    const submit = form.locator('cm-button[type="submit"]');
+
+    await submit.click();
+    await expect(form.locator('cm-input')).toHaveJSProperty('value', '');
+    await expect(toastWithHeading(page, 'You are on the list')).toHaveCount(0);
+
+    await form.locator('cm-input input').fill('ada@studio.com');
+    await submit.click();
+    const toast = toastWithHeading(page, 'You are on the list');
+    await expect(toast.locator('[part="message"]')).toContainText('ada@studio.com');
+    await expect(form.locator('cm-input')).toHaveJSProperty('value', '');
+    await expect(form.locator('cm-input input')).toHaveValue('');
+  });
+
+  test('copies the install command and the snippet', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const copy = page.locator('.install-tile [data-copy-text]');
+    await copy.click();
+    await expect(page.locator('.install-tile .copy-label')).toHaveText('Copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install cropmark');
+
+    const codeBlock = page.locator('[data-codeblock]').first();
+    await codeBlock.locator('[data-copy-code]').click();
+    await expect(codeBlock.locator('.copy-label')).toHaveText('Copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('npm install cropmark');
+  });
+});
+
+test.describe('component documentation', () => {
+  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'input', 'checkbox', 'switch', 'tabs', 'accordion', 'menu', 'dialog', 'tooltip', 'toast'];
+
+  test('all fourteen pages render, hydrate and pass their live example through', async ({ page }) => {
+    const errors = trackErrors(page);
+    for (const slug of slugs) {
+      const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), slug).toBe(200);
+      await expect(page.locator('h1'), slug).toBeVisible();
+      await expect(page.locator('.demo-frame__body'), slug).toBeVisible();
+      await page.waitForFunction(() => document.querySelectorAll('[defer-hydration]').length === 0);
+      const undefinedElements = await page.evaluate(() =>
+        [...document.querySelectorAll('*')]
+          .filter((element) => element.tagName.startsWith('CM-') && !customElements.get(element.tagName.toLowerCase()))
+          .map((element) => element.tagName),
+      );
+      expect(undefinedElements, slug).toEqual([]);
+      await expect(page.locator('.docs-table').first(), slug).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('accordion is single-open and keyboard navigable', async ({ page }) => {
+    await page.goto('/docs/components/accordion/', { waitUntil: 'networkidle' });
+    const items = page.locator('.accordion-demo cm-accordion-item');
+    await expect(items.nth(0)).toHaveJSProperty('open', true);
+
+    await items.nth(2).locator('button').click();
+    await expect(items.nth(0)).toHaveJSProperty('open', false);
+    await expect(items.nth(2)).toHaveJSProperty('open', true);
+    await expect(items.nth(2).locator('[role="region"]')).not.toHaveAttribute('inert', '');
+    await expect(items.nth(0).locator('[role="region"]')).toHaveAttribute('inert', '');
+
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(items.nth(0).locator('button')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(items.nth(0)).toHaveJSProperty('open', true);
+    await expect(items.nth(2)).toHaveJSProperty('open', false);
+  });
+
+  test('checkbox takes part in native form validation', async ({ page }) => {
+    await page.goto('/docs/components/checkbox/', { waitUntil: 'networkidle' });
+    const form = page.locator('#checkbox-form-demo');
+    const status = page.locator('[data-checkbox-form-status]');
+    const submit = form.locator('cm-button');
+
+    await submit.click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+
+    await form.locator('cm-checkbox').click();
+    await submit.click();
+    await expect(status).toHaveText('Submitted: terms accepted.');
+  });
+
+  test('tooltip opens on focus and closes on Escape', async ({ page }) => {
+    await page.goto('/docs/components/tooltip/', { waitUntil: 'networkidle' });
+    const tooltip = page.locator('cm-tooltip').first();
+    const trigger = page.locator('.demo-icon-btn').first();
+    await trigger.focus();
+    await expect(tooltip.locator('[role="tooltip"]')).toBeVisible();
+    expect(await trigger.getAttribute('aria-describedby')).toBe(await tooltip.locator('[role="tooltip"]').getAttribute('id'));
+    await page.keyboard.press('Escape');
+    await expect(tooltip.locator('[role="tooltip"]')).toBeHidden();
+  });
+
+  test('dialog fires open and close events for buttons, backdrop and Escape', async ({ page }) => {
+    await page.goto('/docs/components/dialog/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      const target = window as unknown as { __dialogEvents: string[] };
+      target.__dialogEvents = [];
+      const dialog = document.getElementById('docs-dialog-demo');
+      dialog?.addEventListener('cm-dialog-open', () => target.__dialogEvents.push('open'));
+      dialog?.addEventListener('cm-dialog-close', () => target.__dialogEvents.push('close'));
+    });
+    const dialog = page.locator('#docs-dialog-demo');
+    const opener = page.locator('[data-open-dialog="docs-dialog-demo"]').first();
+
+    await opener.click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await page.mouse.click(4, 500);
+    await expect(dialog).toHaveJSProperty('open', false);
+
+    await opener.click();
+    await dialog.locator('[data-close-dialog]').last().click();
+    await expect(dialog).toHaveJSProperty('open', false);
+
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __dialogEvents: string[] }).__dialogEvents))
+      .toEqual(['open', 'close', 'open', 'close', 'open', 'close']);
+  });
+
+  test('toast timers pause on hover and resume, sticky toasts stay', async ({ page }) => {
+    await page.goto('/docs/components/toast/', { waitUntil: 'networkidle' });
+    await page.locator('.toast-demo cm-button', { hasText: 'Sticky toast' }).click();
+    const sticky = toastWithHeading(page, 'Pinned');
+    await expect(sticky).toBeVisible();
+    await expect(sticky.locator('.toast')).toHaveAttribute('role', 'status');
+
+    // Create a short-lived toast using the already registered element.
+    await page.evaluate(async () => {
+      const host = document.querySelector('cm-toaster')!;
+      const toast = document.createElement('cm-toast') as HTMLElement & { heading: string; duration: number };
+      toast.heading = 'Short lived';
+      toast.duration = 350;
+      toast.setAttribute('tone', 'clay');
+      toast.id = 'short-toast';
+      host.append(toast);
+    });
+    const short = page.locator('#short-toast');
+    await expect(short.locator('.toast')).toHaveAttribute('role', 'alert');
+    await short.hover();
+    await page.waitForTimeout(650);
+    await expect(short).toBeVisible();
+    await page.mouse.move(20, 20);
+    await expect(short).toHaveCount(0, { timeout: 2000 });
+    await expect(sticky).toBeVisible();
+  });
+
+  test('docs theme toggle persists across reloads', async ({ page }) => {
+    await page.goto('/docs/', { waitUntil: 'networkidle' });
+    const html = page.locator('html');
+    const toggle = page.locator('[data-theme-toggle]');
+    const before = await html.getAttribute('data-theme');
+    await toggle.click();
+    const after = await html.getAttribute('data-theme');
+    expect(after).not.toBe(before);
+    await page.reload({ waitUntil: 'networkidle' });
+    expect(await html.getAttribute('data-theme')).toBe(after);
+    await expect(page.locator('[data-theme-toggle]')).toHaveAttribute('aria-label', /Switch to/);
+    await page.evaluate(() => localStorage.removeItem('cropmark-theme'));
+  });
+
+  test('framework tabs switch panels and the copy button works', async ({ page }) => {
+    await page.goto('/docs/', { waitUntil: 'networkidle' });
+    const tabs = page.locator('.framework-demo cm-tabs');
+    await tabs.locator('[slot="tab"][data-value="vue"]').click();
+    await expect(tabs).toHaveJSProperty('value', 'vue');
+    await expect(tabs.locator('[slot="panel"][data-value="vue"]')).toBeVisible();
+    await expect(tabs.locator('[slot="panel"][data-value="html"]')).toBeHidden();
+
+    const block = tabs.locator('[slot="panel"][data-value="vue"] [data-codeblock]');
+    await block.locator('[data-copy-code]').click();
+    await expect(block.locator('.copy-label')).toHaveText('Copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('cm-tabs');
+  });
+});
+
+test.describe('playground', () => {
+  test('retunes a live preview and exports tokens', async ({ page }) => {
+    await page.goto('/playground/', { waitUntil: 'networkidle' });
+    const preview = page.locator('#preview');
+    const output = page.locator('#pg-output');
+
+    await expect(preview).toHaveAttribute('data-theme', 'light');
+    await expect(output).toContainText('--cm-action: #1d4ed8;');
+    await expect(output).toContainText('--cm-edge: 0px;');
+    await expect(page.locator('[data-pv-meta]')).toHaveText('PAPER / COBALT / 4PX');
+    await expect(page.locator('#pg-cropmarks')).toHaveAttribute('disabled', '');
+
+    await page.locator('.accent-opt[data-accent="grass"]').click();
+    await page.locator('.choice[data-base="dark"]').click();
+    await page.locator('.choice[data-density="roomy"]').click();
+    await page.locator('.choice[data-edges="outline"]').click();
+    await page.locator('.choice[data-cropmarks="on"]').click();
+
+    await expect(preview).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('[data-pv-meta]')).toHaveText('INK / GRASS / 8PX');
+    await expect(page.locator('.accent-opt[data-accent="grass"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.choice[data-base="dark"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.choice[data-edges="outline"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.choice[data-cropmarks="on"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#pg-cropmarks')).not.toHaveAttribute('disabled', '');
+    await expect(output).toContainText('--cm-action: #0e9f6e;');
+    await expect(output).toContainText('--cm-action-fg: #06110c;');
+    await expect(output).toContainText('--cm-edge: 2px;');
+    await expect(output).toContainText('--cm-gutter: 8px;');
+    await expect(output).toContainText('--cm-tile-pad: 1.75rem;');
+    await expect(output).toContainText('data-theme="dark"');
+    await expect(output).toContainText('<cm-cropmarks>');
+
+    const computed = await preview.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const tile = element.querySelector('cm-tile');
+      return {
+        action: style.getPropertyValue('--cm-action').trim(),
+        edge: style.getPropertyValue('--cm-edge').trim(),
+        gutter: style.getPropertyValue('--cm-gutter').trim(),
+        bg: style.backgroundColor,
+        tileEdge: tile ? getComputedStyle(tile).borderTopWidth : null,
+      };
+    });
+    expect(computed).toEqual({
+      action: '#0e9f6e',
+      edge: '2px',
+      gutter: '8px',
+      bg: 'rgb(27, 35, 33)',
+      tileEdge: '2px',
+    });
+
+    // The dialog lives inside the preview, so it follows the chosen tokens.
+    await page.locator('[data-open-dialog="pg-dialog"]').click();
+    const dialog = page.locator('#pg-dialog');
+    await expect(dialog).toHaveJSProperty('open', true);
+    const dialogColors = await dialog.locator('dialog').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { bg: style.backgroundColor, color: style.color };
+    });
+    expect(dialogColors).toEqual({ bg: 'rgb(11, 15, 14)', color: 'rgb(244, 241, 231)' });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveJSProperty('open', false);
+
+    await page.locator('.token-copy').click();
+    await expect(page.locator('.token-copy .copy-label')).toHaveText('Copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('--cm-action: #0e9f6e;');
+
+    await page.locator('#pg-reset').click();
+    await expect(preview).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('[data-pv-meta]')).toHaveText('PAPER / COBALT / 4PX');
+    await expect(output).toContainText('--cm-action: #1d4ed8;');
+    await expect(output).toContainText('--cm-edge: 0px;');
+    await expect(page.locator('#pg-cropmarks')).toHaveAttribute('disabled', '');
+    await expect(page.locator('.choice[data-edges="none"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.choice[data-cropmarks="none"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+test.describe('edges, outlines and crop marks', () => {
+  test('outlines are off by default and can be switched on per token', async ({ page }) => {
+    await page.goto('/docs/components/toast/', { waitUntil: 'networkidle' });
+    await page.locator('.toast-demo cm-button', { hasText: 'Ink toast' }).click();
+    const toast = toastWithHeading(page, 'Schedule updated');
+    await expect(toast.locator('.toast')).toHaveCSS('border-top-width', '0px');
+    await toast.evaluate((element) => (element as HTMLElement).style.setProperty('--cm-edge', '2px'));
+    await expect(toast.locator('.toast')).toHaveCSS('border-top-width', '2px');
+    await toast.locator('[part="close"]').click();
+
+    await page.goto('/docs/components/dialog/', { waitUntil: 'networkidle' });
+    const panel = page.locator('#docs-dialog-demo [part="panel"]');
+    await expect(panel).toHaveCSS('border-top-width', '6px');
+    await page.locator('#docs-dialog-demo').evaluate((element) => (element as HTMLElement).style.setProperty('--cm-dialog-edge', '0px'));
+    await expect(panel).toHaveCSS('border-top-width', '0px');
+  });
+
+  test('nothing carries crop marks by default; the helper is opt-in', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('cm-cropmarks')).toHaveCount(0);
+    await expect(page.locator('.hero__install cm-tile')).toHaveCSS('border-top-width', '0px');
+
+    await page.goto('/docs/', { waitUntil: 'networkidle' });
+    const cropmarks = page.locator('cm-cropmarks').first();
+    await expect(cropmarks.locator('.mark--tl')).toBeVisible();
+    await cropmarks.evaluate((element) => {
+      (element as HTMLElement & { disabled: boolean }).disabled = true;
+    });
+    await expect(cropmarks.locator('.mark--tl')).toBeHidden();
+  });
+
+  test('progress is a single track and fill, with no segments', async ({ page }) => {
+    await page.goto('/docs/components/progress/', { waitUntil: 'networkidle' });
+    const tracks = page.locator('.demo-frame [role="progressbar"]');
+    await expect(tracks).toHaveCount(5);
+    const info = await tracks.first().evaluate((track) => {
+      const fill = track.querySelector<HTMLElement>('.fill');
+      return {
+        fills: track.querySelectorAll('.fill').length,
+        segments: track.querySelectorAll('.seg').length,
+        ratio: fill ? fill.getBoundingClientRect().width / track.getBoundingClientRect().width : 0,
+      };
+    });
+    expect(info.fills).toBe(1);
+    expect(info.segments).toBe(0);
+    expect(info.ratio).toBeGreaterThan(0.66);
+    expect(info.ratio).toBeLessThan(0.7);
+  });
+});
+
+test.describe('festival showcase', () => {
+  test('line-up filters, stages, export menu and late additions all work', async ({ page }) => {
+    await page.goto('/showcase/festival/', { waitUntil: 'networkidle' });
+    const rows = page.locator('#lineup-table tbody tr');
+    await expect(rows).toHaveCount(12);
+
+    // Stage filters
+    await page.locator('.filter-btn[data-filter="main"]').click();
+    await expect(page.locator('[data-visible-count]')).toHaveText('Showing 3 of 12');
+    expect(
+      await rows.evaluateAll((elements) =>
+        elements.filter((row) => !(row as HTMLTableRowElement).hidden).map((row) => row.getAttribute('data-stage')),
+      ),
+    ).toEqual(['main', 'main', 'main']);
+    await expect(page.locator('.filter-btn[data-filter="main"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.filter-btn[data-filter="all"]').click();
+    await expect(page.locator('[data-visible-count]')).toHaveText('Showing 12 of 12');
+
+    // Tabs switch to the stages panel
+    const tabs = page.locator('.fest-tabs');
+    await tabs.locator('[slot="tab"][data-value="stages"]').click();
+    await expect(tabs).toHaveJSProperty('value', 'stages');
+    await expect(page.locator('.stage-card')).toHaveCount(6);
+    await expect(page.locator('.stage-card').first()).toBeVisible();
+    await expect(page.locator('.stage-card').first().locator('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '96');
+    await tabs.locator('[slot="tab"][data-value="lineup"]').click();
+    await expect(page.locator('.fest-table')).toBeVisible();
+
+    // Export menu -> toast
+    const exportMenu = page.locator('.fest-log__tools cm-menu');
+    await exportMenu.locator('[part="trigger"]').click();
+    await expect(exportMenu).toHaveJSProperty('open', true);
+    await expect(exportMenu.locator('[data-value]').first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    const exportToast = toastWithHeading(page, 'Programme export queued');
+    await expect(exportToast.locator('[part="message"]')).toContainText('JSON timetable selected');
+
+    // Add a late act: empty submit is blocked, filled submit adds a row and updates stats.
+    await page.locator('[data-open-dialog="add-dialog"]').click();
+    const dialog = page.locator('#add-dialog');
+    await expect(dialog).toHaveJSProperty('open', true);
+    await page.locator('[data-submit-act]').click();
+    await expect(rows).toHaveCount(12);
+    await expect(dialog).toHaveJSProperty('open', true);
+
+    await page.locator('#act-form cm-input input').fill('Low Atlas');
+    await page.locator('#act-form select[name="stage"]').selectOption('chapel');
+    await page.locator('#act-form select[name="day"]').selectOption('Day 3');
+    await page.locator('[data-submit-act]').click();
+
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(rows).toHaveCount(13);
+    await expect(rows.first().locator('td')).toHaveText(['TBA', 'Low Atlas', 'Chapel', 'Day 3', 'Late add']);
+    await expect(page.locator('[data-filter-count="all"]')).toHaveText('13');
+    await expect(page.locator('[data-filter-count="chapel"]')).toHaveText('3');
+    await expect(page.locator('[data-visible-count]')).toHaveText('Showing 13 of 13');
+    await expect(page.locator('[data-kpi-shows]')).toHaveAttribute('value', '49');
+    await expect(page.locator('[data-kpi-soldout]')).toHaveAttribute('value', '21');
+    await expect(page.locator('[data-kpi-late]')).toHaveAttribute('value', '04');
+    await expect(page.locator('[data-kpi-shows]').locator('[part="value"]')).toHaveText('49');
+    await expect(toastWithHeading(page, 'Late addition added').locator('[part="message"]')).toContainText(
+      'Low Atlas · Chapel · Day 3. Late add.',
+    );
+
+    // The new row obeys the stage filter.
+    await page.locator('.filter-btn[data-filter="chapel"]').click();
+    await expect(page.locator('[data-visible-count]')).toHaveText('Showing 3 of 13');
+    await expect(rows.first()).toBeVisible();
+
+    // Adding an already sold-out act also bumps the sold-out KPI.
+    await page.locator('[data-open-dialog="add-dialog"]').click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await page.locator('#act-form cm-input input').fill('Extra Act');
+    await page.locator('#act-form select[name="stage"]').selectOption('garden');
+    await page.locator('#act-form cm-switch').click();
+    await page.locator('[data-submit-act]').click();
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(rows).toHaveCount(14);
+    await expect(rows.first().locator('td')).toHaveText(['TBA', 'Extra Act', 'Garden', 'Day 2', 'Sold out']);
+    await expect(page.locator('[data-kpi-shows]')).toHaveAttribute('value', '50');
+    await expect(page.locator('[data-kpi-soldout]')).toHaveAttribute('value', '22');
+    await expect(page.locator('[data-kpi-late]')).toHaveAttribute('value', '05');
+    await expect(page.locator('[data-filter-count="garden"]')).toHaveText('3');
+    await expect(page.locator('[data-visible-count]')).toHaveText('Showing 14 of 14');
+  });
+});
+
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('pages do not overflow horizontally and the header menu navigates', async ({ page }) => {
+    for (const path of ['/', '/docs/', '/docs/components/button/', '/playground/', '/showcase/festival/']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const sizes = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(sizes.scroll, path).toBeLessThanOrEqual(sizes.client);
+    }
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const menu = page.locator('.site-header cm-menu');
+    await menu.locator('[part="trigger"]').click();
+    await expect(menu).toHaveJSProperty('open', true);
+    const panelBox = await menu.locator('[part="panel"]').boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(panelBox!.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(390);
+    await menu.locator('a', { hasText: 'Playground' }).click();
+    await page.waitForURL(/\/playground\/?$/);
+    await expect(page.locator('h1')).toContainText('Tune the');
+  });
+});

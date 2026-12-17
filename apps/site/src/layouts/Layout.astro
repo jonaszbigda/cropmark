@@ -1,0 +1,198 @@
+---
+import '@fontsource-variable/archivo/wght.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import 'cropmark/tokens.css';
+import 'cropmark/layout.css';
+import '../styles/global.css';
+import '../styles/docs.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  themeToggle?: boolean;
+}
+
+const {
+  title,
+  description = 'Cropmark is a UI library with hard edges: square web components, flat colour blocks, 4px gutters and oversized type. No rounded everything.',
+  themeToggle = false,
+} = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0f0e" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cropmark-theme');
+          if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+        } catch (error) {
+          /* Storage can be unavailable in private contexts; light is the default. */
+        }
+      })();
+    </script>
+    <script>
+      // Astro 7 does not currently emit the integration's before-hydration script,
+      // so load Lit's hydration support explicitly before any component module runs.
+      import '@astrojs/lit/hydration-support.js';
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader path={path} themeToggle={themeToggle} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import 'cropmark/menu';
+      import 'cropmark/button';
+
+      // @astrojs/lit marks raw custom elements with `defer-hydration`, but only
+      // releases it for components rendered through its own container API.
+      // Release every element so declarative shadow roots hydrate as soon as
+      // their component module is evaluated.
+      function releaseHydration(): void {
+        document.querySelectorAll('[defer-hydration]').forEach((element) => {
+          element.removeAttribute('defer-hydration');
+        });
+      }
+      releaseHydration();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', releaseHydration, { once: true });
+      }
+
+      const root = document.documentElement;
+      const themeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+
+      function syncThemeButtons(): void {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        for (const button of themeButtons) {
+          button.setAttribute('aria-label', `Switch to ${next} theme`);
+          button.setAttribute('title', `Switch to ${next} theme`);
+        }
+      }
+
+      for (const button of themeButtons) {
+        button.addEventListener('click', () => {
+          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem('cropmark-theme', root.dataset.theme);
+          } catch {
+            /* The visual switch still works without storage. */
+          }
+          syncThemeButtons();
+        });
+      }
+      syncThemeButtons();
+
+      async function copyText(text: string): Promise<boolean> {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.append(area);
+          area.select();
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch {
+            ok = false;
+          }
+          area.remove();
+          return ok;
+        }
+      }
+
+      function flashCopied(button: HTMLElement, ok: boolean): void {
+        const label = button.querySelector<HTMLElement>('.copy-label');
+        const previous = label?.textContent ?? button.textContent ?? '';
+        const text = ok ? 'Copied' : 'Press Ctrl+C';
+        if (label) label.textContent = text;
+        else button.textContent = text;
+        button.toggleAttribute('data-copied', ok);
+        window.setTimeout(() => {
+          if (label) label.textContent = previous;
+          else button.textContent = previous;
+          button.removeAttribute('data-copied');
+        }, 1600);
+      }
+
+      document.addEventListener('click', async (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        const copyButton = target.closest<HTMLElement>('[data-copy-code], [data-copy-text]');
+        if (copyButton) {
+          const explicit = copyButton.getAttribute('data-copy-text');
+          const block = copyButton.closest('[data-codeblock]');
+          const text = explicit ?? block?.querySelector('pre')?.textContent ?? '';
+          if (text) flashCopied(copyButton, await copyText(text));
+          return;
+        }
+
+        const openButton = target.closest<HTMLElement>('[data-open-dialog]');
+        if (openButton) {
+          const id = openButton.getAttribute('data-open-dialog');
+          const dialog = id ? (document.getElementById(id) as HTMLElement & { show?: () => Promise<void> }) : null;
+          if (dialog?.show) void dialog.show();
+          return;
+        }
+
+        const closeButton = target.closest<HTMLElement>('[data-close-dialog]');
+        if (closeButton) {
+          const dialog = closeButton.closest('cm-dialog') as (HTMLElement & { close?: (value?: string) => void }) | null;
+          dialog?.close?.('cancel');
+          return;
+        }
+
+        const toastButton = target.closest<HTMLElement>('[data-toast]');
+        if (toastButton) {
+          const { toast } = await import('cropmark/toast');
+          const tone = (toastButton.getAttribute('data-toast-tone') ?? 'ink') as 'ink' | 'grass' | 'sun' | 'clay' | 'cobalt' | 'paper' | 'plum';
+          const durationAttr = toastButton.getAttribute('data-toast-duration');
+          const duration = durationAttr === null ? undefined : Number(durationAttr);
+          toast({
+            heading: toastButton.getAttribute('data-toast-heading') ?? undefined,
+            message: toastButton.getAttribute('data-toast') ?? undefined,
+            tone,
+            ...(duration === undefined || Number.isNaN(duration) ? {} : { duration }),
+          });
+        }
+      });
+
+      document.addEventListener('cm-menu-select', async (event) => {
+        const menu = event.target;
+        if (!(menu instanceof Element)) return;
+        const prefix = menu.getAttribute('data-menu-toast');
+        if (!prefix) return;
+        const value = String((event as CustomEvent<{ value?: string }>).detail?.value ?? 'Selection');
+        const { toast } = await import('cropmark/toast');
+        const tone = (menu.getAttribute('data-menu-tone') ?? 'grass') as 'ink' | 'grass' | 'sun' | 'clay' | 'cobalt';
+        toast({ heading: prefix, message: `${value} selected. Nothing was actually exported.`, tone });
+      });
+    </script>
+  </body>
+</html>

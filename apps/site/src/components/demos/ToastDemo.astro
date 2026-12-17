@@ -1,0 +1,75 @@
+<div class="demo-stack toast-demo">
+  <div class="demo-panel toast-demo__panel">
+    <p class="demo-label">CLICK A BUTTON. EACH ONE CALLS toast().</p>
+    <div class="demo-row">
+      <cm-button
+        variant="accent"
+        data-toast-heading="Schedule updated"
+        data-toast="Mara Vane moves to the Main Stage at 18:30."
+        data-toast-tone="ink"
+      >
+        Ink toast
+      </cm-button>
+      <cm-button
+        variant="accent"
+        data-toast-heading="Late addition saved"
+        data-toast="Low Atlas joins the Chapel on Saturday. Nothing was actually saved."
+        data-toast-tone="grass"
+      >
+        Grass toast
+      </cm-button>
+      <cm-button
+        variant="accent"
+        data-toast-heading="Almost gone"
+        data-toast="Fewer than 40 tickets remain for the Saturday late room."
+        data-toast-tone="sun"
+      >
+        Sun toast
+      </cm-button>
+      <cm-button
+        variant="accent"
+        data-toast-heading="Box office offline"
+        data-toast="Card readers are reconnecting. Cash sales only for now."
+        data-toast-tone="clay"
+      >
+        Clay toast
+      </cm-button>
+      <cm-button
+        variant="outline"
+        data-toast-heading="Pinned"
+        data-toast="This one stays until you dismiss it."
+        data-toast-tone="cobalt"
+        data-toast-duration="0"
+      >
+        Sticky toast
+      </cm-button>
+    </div>
+    <p class="demo-muted">
+      Toasts stack bottom-left with a 4px gap and no outline by default. Hover or focus one to pause its timer. The
+      sticky toast passes <code>duration: 0</code>. Click several to see the stack.
+    </p>
+    <p class="demo-muted">
+      Prefer markup? Use <code>&lt;cm-toast&gt;</code> inside a <code>&lt;cm-toaster&gt;</code>; the helper creates the
+      toaster for you. Want an outline? Set <code>--cm-edge: 2px</code> on the toast or on <code>:root</code>.
+    </p>
+  </div>
+</div>
+
+<style>
+  .toast-demo {
+    inline-size: 100%;
+  }
+
+  .toast-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .toast-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .toast-demo .demo-muted {
+    max-inline-size: 64ch;
+  }
+</style>

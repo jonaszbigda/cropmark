@@ -1,0 +1,32 @@
+<div class="demo-form">
+  <cm-input
+    label="Full name"
+    name="name"
+    placeholder="Ada Lovelace"
+    hint="As it should appear on your badge."></cm-input>
+
+  <cm-input
+    label="Work email"
+    name="email"
+    type="email"
+    placeholder="ada@analytical.engine"
+    error="Use a reachable work email."></cm-input>
+
+  <cm-input
+    label="Ticket reference"
+    name="reference"
+    placeholder="BRD-2048"
+    required
+    hint="Required. The format is checked by your own code."></cm-input>
+
+  <cm-input label="Disabled field" name="disabled" value="Read only" disabled></cm-input>
+
+  <div class="demo-form__wide">
+    <cm-input
+      label="Search notes"
+      name="search"
+      type="search"
+      placeholder="Mara Vane, choir, late set…"
+      autocomplete="off"></cm-input>
+  </div>
+</div>

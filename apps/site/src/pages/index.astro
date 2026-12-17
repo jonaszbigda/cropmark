@@ -1,0 +1,1245 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import CropMark from '../components/CropMark.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+
+import 'cropmark/tile';
+import 'cropmark/button';
+import 'cropmark/badge';
+import 'cropmark/stat';
+import 'cropmark/tabs';
+import 'cropmark/switch';
+import 'cropmark/checkbox';
+import 'cropmark/input';
+import 'cropmark/dialog';
+import 'cropmark/progress';
+import 'cropmark/menu';
+
+const installSnippet = `npm install cropmark`;
+
+const useSnippet = `import 'cropmark/tokens.css';
+import 'cropmark/tile';
+import 'cropmark/stat';
+import 'cropmark/button';
+
+<cm-tile tone="grass">
+  <cm-stat value="48" label="shows on the bill" size="xl"></cm-stat>
+  <cm-button variant="solid">See line-up</cm-button>
+</cm-tile>`;
+
+const palette = [
+  { name: 'Ink', color: '#0b0f0e' },
+  { name: 'Paper', color: '#f4f1e7' },
+  { name: 'Grass', color: '#0e9f6e' },
+  { name: 'Cobalt', color: '#1d4ed8' },
+  { name: 'Sky', color: '#10b5e8' },
+  { name: 'Sun', color: '#ffc83d' },
+  { name: 'Clay', color: '#f4522d' },
+  { name: 'Plum', color: '#6f3fa3' },
+];
+---
+
+<Layout title="Cropmark — UI components with hard edges">
+  <!-- HERO -->
+  <section class="hero" data-tone="ink">
+    <div class="hero__inner shell">
+      <div class="hero__meta">
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.1.0</span>
+        <span class="hero__meta-right">14 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
+      </div>
+
+      <h1 class="hero__title display">
+        CUT THE<br />CORNERS<span class="hero__dot">.</span>
+      </h1>
+
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="hero__lead">
+            Cropmark is a UI library with edges. Square components, flat colour, tight gutters and type that does the
+            shouting. Built as web components, so it works wherever you already work.
+          </p>
+          <div class="hero__actions">
+            <cm-button variant="solid" size="lg" href="#rules">
+              Read the rules
+              <Icon slotName="icon" name="arrow-down" size={18} />
+            </cm-button>
+            <cm-button variant="outline" size="lg" href="/docs/components">Browse the parts</cm-button>
+          </div>
+        </div>
+
+        <div class="hero__install">
+          <cm-tile tone="paper" class="install-tile">
+            <div class="install-tile__top">
+              <span class="kicker">01 <span class="dim">/ INSTALL</span></span>
+              <cm-badge variant="outline">ESM</cm-badge>
+            </div>
+            <p class="install-tile__label">One package. Fourteen parts. Import only the ones you use.</p>
+            <div class="install-tile__cmd">
+              <code>npm install cropmark</code>
+              <cm-button variant="solid" size="sm" data-copy-text="npm install cropmark">
+                <span class="copy-label">Copy</span>
+              </cm-button>
+            </div>
+            <p class="install-tile__meta">LIT 3 · ZERO CSS FRAMEWORK · MIT</p>
+          </cm-tile>
+        </div>
+      </div>
+
+      <div class="hero__foot">
+        <span>Scroll for the rules</span>
+        <span class="swatches" aria-hidden="true">
+          {palette.map((swatch) => <i style={`background:${swatch.color}`} title={swatch.name}></i>)}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="rules" id="rules" data-tone="grass">
+    <div class="rules__inner shell">
+      <div class="rules__head">
+        <div>
+          <p class="kicker"><span class="kicker__no">02</span> THE RULES</p>
+          <h2 class="h2">The whole style<br />is a short list.</h2>
+        </div>
+        <p class="rules__intro">
+          No themes to fight. No overrides to unwrap. A few decisions, repeated until they become a system — then
+          repeated some more.
+        </p>
+      </div>
+
+      <div class="rules__tiles">
+        <cm-tile tone="ink" class="rule-tile rule-tile--1">
+          <cm-stat value="0" label="px corner radius" size="xl"></cm-stat>
+        </cm-tile>
+        <cm-tile variant="quiet" class="rule-tile">
+          <cm-stat value="4" label="px gutter" size="xl"></cm-stat>
+        </cm-tile>
+        <cm-tile variant="quiet" class="rule-tile">
+          <cm-stat value="0" label="shadows, blurs, gradients" size="xl"></cm-stat>
+        </cm-tile>
+        <cm-tile variant="quiet" class="rule-tile">
+          <cm-stat value="2" label="typefaces, no more" size="xl"></cm-stat>
+        </cm-tile>
+        <cm-tile tone="sun" class="rule-tile rule-tile--5">
+          <cm-stat value="1" label="accent colour, used with intent" size="xl"></cm-stat>
+        </cm-tile>
+      </div>
+
+      <div class="rules__notes">
+        <p>Every corner is a 90° corner. Not 12, not 4, not 2. Zero.</p>
+        <p>Small enough to read as one surface. Wide enough to separate colour blocks.</p>
+        <p>No box-shadows, no glow, no glass. If two things need separating, use contrast.</p>
+        <p>Archivo for display and interface. IBM Plex Mono for labels, data and code.</p>
+        <p>Cobalt carries actions. Every other colour is a tone, not a decoration.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE PARTS -->
+  <section class="parts section-pad" id="parts" data-tone="paper">
+    <div class="shell">
+      <div class="parts__head">
+        <div>
+          <p class="kicker"><span class="kicker__no">03</span> THE PARTS</p>
+          <h2 class="h2">Live tiles.<br />Not screenshots.</h2>
+        </div>
+        <div class="parts__head-copy">
+          <p class="lead">
+            Fourteen components, all built on the same rectangle. Poke at the ones below — the toggles, tabs, form and
+            menu are the real thing.
+          </p>
+          <a class="text-link" href="/docs/components">Browse all 14 parts <Icon name="arrow-right" size={15} /></a>
+        </div>
+      </div>
+
+      <div class="parts__grid">
+        <cm-tile tone="ink" class="part part--actions">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">BUTTON / BADGE</span>
+              <h3 class="part__title">Actions, in every tone.</h3>
+              <p class="part__desc">
+                Solid buttons invert whatever they sit on. Accent uses the single semantic colour. Everything else is
+                outline or quiet.
+              </p>
+            </div>
+            <div class="part__body">
+              <div class="demo-row">
+                <cm-button
+                  variant="solid"
+                  data-toast-heading="Shipped"
+                  data-toast="Solid button. Flat result."
+                  data-toast-tone="grass"
+                >
+                  Ship it
+                </cm-button>
+                <cm-button variant="outline">Outline</cm-button>
+                <cm-button
+                  variant="accent"
+                  data-toast-heading="Accent button"
+                  data-toast="The one semantic action colour."
+                  data-toast-tone="ink"
+                >
+                  Accent
+                </cm-button>
+              </div>
+              <div class="demo-row">
+                <cm-badge variant="solid">No radius</cm-badge>
+                <cm-badge variant="quiet">4px gutter</cm-badge>
+                <cm-badge variant="outline">ESM only</cm-badge>
+                <cm-button variant="outline" icon-only label="Open the documentation" href="/docs">
+                  <Icon slotName="icon" name="arrow-up-right" size={18} />
+                </cm-button>
+              </div>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="grass" class="part part--toggles">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">SWITCH / CHECKBOX</span>
+              <h3 class="part__title">Square on.<br />Square off.</h3>
+            </div>
+            <div class="part__body part__body--stack">
+              <cm-switch checked label="Density"></cm-switch>
+              <cm-switch label="Motion"></cm-switch>
+              <cm-checkbox checked label="Snap to grid"></cm-checkbox>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="sun" class="part part--dialog">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">DIALOG</span>
+              <h3 class="part__title">Open a square modal.</h3>
+              <p class="part__desc">Native top layer. Flat scrim. Zero blur.</p>
+            </div>
+            <div class="part__body">
+              <cm-button variant="solid" data-open-dialog="landing-dialog">Open dialog</cm-button>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="sky" class="part part--tabs">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">TABS / STAT</span>
+              <h3 class="part__title">Switch the view.</h3>
+            </div>
+            <div class="part__body">
+              <cm-tabs value="fri" label="Festival days" class="part-tabs">
+                <button slot="tab" type="button" data-value="fri">Friday</button>
+                <button slot="tab" type="button" data-value="sat">Saturday</button>
+                <div slot="panel" data-value="fri">
+                  <cm-stat value="16" label="shows on Friday" size="lg"></cm-stat>
+                </div>
+                <div slot="panel" data-value="sat">
+                  <cm-stat value="18" label="shows on Saturday" size="lg"></cm-stat>
+                </div>
+              </cm-tabs>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile variant="quiet" class="part part--form">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">INPUT / FORM</span>
+              <h3 class="part__title">Say something.</h3>
+              <p class="part__desc">Labels, hints and real form association are built in.</p>
+            </div>
+            <div class="part__body">
+              <form class="mini-form" data-demo-form>
+                <cm-input
+                  label="Work email"
+                  name="email"
+                  type="email"
+                  placeholder="you@studio.com"
+                  required
+                  hint="Only used for this demo. Nothing is sent."
+                ></cm-input>
+                <cm-button variant="solid" type="submit">Subscribe</cm-button>
+              </form>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="cobalt" class="part part--menu">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">MENU / PROGRESS</span>
+              <h3 class="part__title">Pick a takeaway.</h3>
+              <p class="part__desc">The menu panel drops into the top layer, so nothing clips it.</p>
+            </div>
+            <div class="part__body part__body--stack">
+              <cm-menu label="Export programme" variant="solid" data-menu-toast="Programme export queued" data-menu-tone="grass">
+                <button type="button" data-value="CSV line-up">CSV line-up</button>
+                <button type="button" data-value="JSON timetable">JSON timetable</button>
+                <button type="button" data-value="Pocket guide PDF">Pocket guide PDF</button>
+              </cm-menu>
+              <div class="progress-demo">
+                <div class="progress-demo__meta">
+                  <span>Tickets sold</span>
+                  <span>92%</span>
+                </div>
+                <cm-progress value="92" label="Tickets sold: 92 percent"></cm-progress>
+              </div>
+            </div>
+          </div>
+        </cm-tile>
+      </div>
+
+      <cm-dialog
+        id="landing-dialog"
+        heading="A square modal, on demand."
+        eyebrow="DIALOG / NATIVE TOP LAYER"
+      >
+        <p>
+          This is a real native dialog shown with <code class="inline-code">showModal()</code>. The browser handles focus
+          trapping, Escape, and putting it above everything else.
+        </p>
+        <p>Cropmark handles the rectangle: flat scrim, 8px viewport margin, zero blur.</p>
+        <div slot="footer">
+          <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+          <cm-button variant="solid" data-close-dialog>Got it</cm-button>
+        </div>
+      </cm-dialog>
+    </div>
+  </section>
+
+  <!-- BUILD -->
+  <section class="build section-pad" id="build" data-tone="cobalt">
+    <div class="shell">
+      <div class="build__head">
+        <div>
+          <p class="kicker"><span class="kicker__no">04</span> THE BUILD</p>
+          <h2 class="h2">Import a button.<br />Ship a button.</h2>
+        </div>
+        <p class="build__intro">
+          Every part is its own ES module. Import the button and the dialog, menu, toast and the rest stay out of your
+          bundle. Lit is the only runtime. Styles live inside each element, so there is no utility layer to untangle.
+        </p>
+      </div>
+
+      <div class="build__grid">
+        <div class="build__facts">
+          <cm-tile variant="quiet" class="fact">
+            <cm-stat value="0" label="CSS framework" note="No utility classes to learn or purge." size="md"></cm-stat>
+          </cm-tile>
+          <cm-tile variant="quiet" class="fact">
+            <cm-stat value="1" label="runtime dependency" note="Lit 3. That is the entire list." size="md"></cm-stat>
+          </cm-tile>
+          <cm-tile variant="quiet" class="fact">
+            <cm-stat value="14" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
+          </cm-tile>
+          <cm-tile variant="quiet" class="fact">
+            <cm-stat value="100%" label="self-contained styles" note="Shadow DOM keeps your CSS out of ours." size="md"></cm-stat>
+          </cm-tile>
+        </div>
+
+        <div class="build__code">
+          <CodeBlock label="Terminal" lang="bash" code={installSnippet} />
+          <CodeBlock label="Your page" lang="html" code={useSnippet} />
+        </div>
+      </div>
+
+      <div class="build__foot">
+        <p>
+          <span class="kicker">TREE-SHAKING</span>
+          <span>Fifteen files in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
+        </p>
+        <a class="text-link text-link--paper" href="/docs#tree-shaking">Read the build notes <Icon name="arrow-right" size={15} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWCASE TEASER -->
+  <section class="teaser section-pad" data-tone="paper">
+    <div class="shell">
+      <div class="teaser__grid">
+        <div class="teaser__copy">
+          <p class="kicker"><span class="kicker__no">05</span> IN USE</p>
+          <h2 class="h2">Proof, not<br />a promise.</h2>
+          <p class="lead">
+            The Broadside festival programme is a working page built from the same parts you just poked at: tabs, stat
+            tiles, a stage-filtered line-up, a menu, a dialog and a toast. No screenshots. No special-case styling.
+          </p>
+          <ul class="square-list teaser__list">
+            <li>Filter the line-up by stage.</li>
+            <li>“Add late addition” opens a real dialog and adds a row.</li>
+            <li>Export queues a real toast; the programme stays put.</li>
+          </ul>
+          <cm-button variant="solid" size="lg" href="/showcase/festival">
+            Open the festival programme
+            <Icon slotName="icon" name="arrow-up-right" size={18} />
+          </cm-button>
+        </div>
+
+        <div class="teaser__preview">
+          <div class="teaser-board" role="img" aria-label="Preview of the Broadside Festival programme showcase">
+            <div class="teaser-board__hero" data-tone="ink">
+              <span class="kicker">BROADSIDE / FESTIVAL OF SOUND</span>
+              <p class="teaser-board__headline">48 acts. 6 stages.<br />3 days by the harbour.</p>
+              <span class="teaser-board__meta">22–24 MAY 2026 · HARBOUR DISTRICT · DAY 2</span>
+            </div>
+            <div class="teaser-board__stats" data-tone="grass">
+              <cm-tile tone="ink" class="tb-tile">
+                <cm-stat value="48" label="shows on the bill" size="md"></cm-stat>
+              </cm-tile>
+              <cm-tile variant="quiet" class="tb-tile">
+                <cm-stat value="06" label="stages open" size="md"></cm-stat>
+              </cm-tile>
+              <cm-tile variant="quiet" class="tb-tile">
+                <cm-stat value="21" label="shows sold out" size="md"></cm-stat>
+              </cm-tile>
+              <cm-tile tone="sun" class="tb-tile">
+                <cm-stat value="92%" label="tickets gone" size="md"></cm-stat>
+              </cm-tile>
+            </div>
+            <div class="teaser-board__rows">
+              <div class="tb-row">
+                <span class="tb-row__id">18:00</span>
+                <span class="tb-row__name">Mara Vane — Main Stage</span>
+                <span class="tb-row__badge">Sold out</span>
+              </div>
+              <div class="tb-row">
+                <span class="tb-row__id">20:00</span>
+                <span class="tb-row__name">The Long Rooms — Chapel</span>
+                <span class="tb-row__badge">Sold out</span>
+              </div>
+              <div class="tb-row">
+                <span class="tb-row__id">22:00</span>
+                <span class="tb-row__name">Paper Satellites — Garden</span>
+                <span class="tb-row__badge tb-row__badge--quiet">Free</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import 'cropmark/tile';
+  import 'cropmark/button';
+  import 'cropmark/badge';
+  import 'cropmark/stat';
+  import 'cropmark/tabs';
+  import 'cropmark/switch';
+  import 'cropmark/checkbox';
+  import 'cropmark/input';
+  import 'cropmark/dialog';
+  import 'cropmark/progress';
+  import 'cropmark/menu';
+
+  const forms = document.querySelectorAll<HTMLFormElement>('[data-demo-form]');
+  for (const form of forms) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const email = String(data.get('email') ?? 'you@studio.com');
+      const { toast } = await import('cropmark/toast');
+      toast({
+        heading: 'You are on the list',
+        message: `${email} was stored in a JavaScript variable. That is all.`,
+        tone: 'grass',
+      });
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  /* ---------- HERO ---------- */
+  .hero {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .hero__inner {
+    padding: clamp(2rem, 4.5vw, 4.75rem) var(--site-pad) 0;
+  }
+
+  .hero__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block-end: clamp(2rem, 4.3vw, 4.25rem);
+  }
+
+  .hero__meta .kicker {
+    color: var(--cm-paper);
+  }
+
+  .hero__meta .kicker :global(svg) {
+    color: var(--cm-sun);
+  }
+
+  .hero__meta-right {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-align: end;
+  }
+
+  .hero__title {
+    margin-inline-start: -0.048em;
+    color: var(--cm-paper);
+    font-size: clamp(3.65rem, 13.2vw, 14.6rem);
+    line-height: 0.81;
+    letter-spacing: -0.067em;
+  }
+
+  .hero__dot {
+    color: var(--cm-sun);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(2rem, 6vw, 6.5rem);
+    align-items: end;
+    margin-block-start: clamp(2rem, 4vw, 4rem);
+  }
+
+  .hero__lead {
+    max-inline-size: 46ch;
+    color: #ddd9cd;
+    font-size: clamp(1.04rem, 1.45vw, 1.3rem);
+    font-weight: 440;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+
+  .hero__install {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .install-tile {
+    --cm-tile-pad: clamp(1.2rem, 2vw, 2rem);
+  }
+
+  .install-tile__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: clamp(1.6rem, 3.2vw, 3rem);
+  }
+
+  .install-tile__label {
+    max-inline-size: 25ch;
+    color: var(--cm-ink);
+    font-size: clamp(1.12rem, 1.5vw, 1.4rem);
+    font-weight: 660;
+    line-height: 1.16;
+    letter-spacing: -0.028em;
+  }
+
+  .install-tile__cmd {
+    display: flex;
+    gap: var(--cm-gutter);
+    margin-block-start: 20px;
+  }
+
+  .install-tile__cmd code {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 0 12px;
+    overflow-x: auto;
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .install-tile__cmd :global(cm-button) {
+    flex: none;
+  }
+
+  .install-tile__meta {
+    margin-block-start: 12px;
+    color: #63665f;
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .hero__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+    padding-block: 15px 17px;
+    border-block-start: 1px solid #28312e;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .swatches {
+    display: flex;
+    gap: var(--cm-gutter);
+  }
+
+  .swatches i {
+    display: block;
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  /* ---------- RULES ---------- */
+  .rules {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+    padding-block: clamp(3.5rem, 6.5vw, 7rem);
+  }
+
+  .rules__inner {
+    padding-inline: var(--site-pad);
+  }
+
+  .rules__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    align-items: end;
+    margin-block-end: clamp(1.8rem, 3vw, 3rem);
+  }
+
+  .rules__head .kicker {
+    margin-block-end: 18px;
+  }
+
+  .rules__intro {
+    max-inline-size: 36ch;
+    justify-self: end;
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    font-weight: 480;
+    line-height: 1.45;
+  }
+
+  .rules__tiles {
+    display: grid;
+    grid-template-columns: 0.8fr 0.95fr 1.25fr 2.1fr 1.45fr;
+    gap: var(--cm-gutter);
+  }
+
+  .rule-tile {
+    --cm-tile-pad: clamp(1rem, 1.65vw, 1.75rem);
+    min-block-size: clamp(200px, 18.5vw, 272px);
+  }
+
+  .rules__notes {
+    display: grid;
+    grid-template-columns: 0.8fr 0.95fr 1.25fr 2.1fr 1.45fr;
+    gap: var(--cm-gutter);
+    margin-block-start: 15px;
+  }
+
+  .rules__notes p {
+    max-inline-size: 36ch;
+    padding-inline-end: 14px;
+    font-size: clamp(0.8125rem, 0.95vw, 0.9rem);
+    font-weight: 480;
+    line-height: 1.45;
+  }
+
+  /* ---------- LIVE PARTS ---------- */
+  .parts {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .parts__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    align-items: end;
+    margin-block-end: clamp(2rem, 3.6vw, 3.5rem);
+  }
+
+  .parts__head .kicker,
+  .build__head .kicker,
+  .teaser__copy .kicker {
+    margin-block-end: 18px;
+  }
+
+  .parts__head-copy .lead {
+    max-inline-size: 44ch;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 22px;
+    padding: 9px 11px;
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease);
+  }
+
+  .text-link:hover {
+    background: var(--cm-grass);
+    color: var(--cm-ink);
+  }
+
+  .text-link--paper {
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+  }
+
+  .text-link--paper:hover {
+    background: var(--cm-sun);
+    color: var(--cm-ink);
+  }
+
+  .parts__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+  }
+
+  .part {
+    --cm-tile-pad: clamp(1.2rem, 1.9vw, 1.9rem);
+    min-block-size: 330px;
+  }
+
+  .part--actions {
+    grid-column: span 6;
+  }
+
+  .part--toggles {
+    grid-column: span 3;
+  }
+
+  .part--dialog {
+    grid-column: span 3;
+  }
+
+  .part--tabs,
+  .part--form,
+  .part--menu {
+    grid-column: span 4;
+  }
+
+  .part__inner {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 22px;
+    min-block-size: 0;
+  }
+
+  .part__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .part__tag {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.09em;
+  }
+
+  .part__title {
+    font-family: var(--cm-font-sans);
+    font-size: clamp(1.3rem, 1.85vw, 1.78rem);
+    font-weight: 720;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .part__desc {
+    max-inline-size: 44ch;
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .part__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-block-start: auto;
+    min-inline-size: 0;
+  }
+
+  .part__body--stack {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .part--toggles :global(cm-switch),
+  .part--toggles :global(cm-checkbox) {
+    display: flex;
+  }
+
+  .part-tabs {
+    min-inline-size: 0;
+  }
+
+  .mini-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .mini-form :global(cm-input) {
+    inline-size: 100%;
+  }
+
+  .progress-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: 100%;
+  }
+
+  .progress-demo__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- BUILD ---------- */
+  .build {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .build__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    align-items: end;
+    margin-block-end: clamp(2rem, 3.6vw, 3.5rem);
+  }
+
+  .build__intro {
+    max-inline-size: 46ch;
+    justify-self: end;
+    font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+    line-height: 1.48;
+  }
+
+  .build__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .build__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+  }
+
+  .fact {
+    --cm-tile-pad: clamp(1.1rem, 1.7vw, 1.6rem);
+    min-block-size: clamp(180px, 17vw, 240px);
+  }
+
+  .build__code {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-gutter);
+    min-inline-size: 0;
+  }
+
+  .build__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-block-start: clamp(1.75rem, 3vw, 2.75rem);
+    padding-block-start: 20px;
+    border-block-start: 2px solid color-mix(in srgb, var(--cm-tone-fg), transparent 62%);
+  }
+
+  .build__foot p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    max-inline-size: 82ch;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .build__foot .kicker {
+    padding: 5px 7px;
+    background: var(--cm-sun);
+    color: var(--cm-ink);
+  }
+
+  .build__foot .text-link {
+    margin-block-start: 0;
+    flex: none;
+  }
+
+  /* ---------- TEASER ---------- */
+  .teaser {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .teaser__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .teaser__copy .lead {
+    margin-block-start: 22px;
+  }
+
+  .teaser__list {
+    margin-block: 22px 28px;
+    max-inline-size: 44ch;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .teaser__preview {
+    min-inline-size: 0;
+  }
+
+  .teaser-board {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-gutter);
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+  }
+
+  .teaser-board__hero {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(1.25rem, 2.2vw, 2rem);
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .teaser-board__hero .kicker {
+    color: var(--cm-tone-muted);
+  }
+
+  .teaser-board__headline {
+    font-size: clamp(1.5rem, 2.7vw, 2.65rem);
+    font-weight: 760;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+
+  .teaser-board__meta {
+    margin-block-start: 8px;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .teaser-board__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+    padding: var(--cm-gutter);
+    background: var(--cm-tone-bg);
+  }
+
+  .tb-tile {
+    --cm-tile-pad: clamp(0.8rem, 1.4vw, 1.2rem);
+    min-block-size: 126px;
+  }
+
+  .tb-tile :global(cm-stat) {
+    --_size: clamp(1.7rem, 2.6vw, 2.4rem);
+  }
+
+  .teaser-board__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--cm-paper);
+  }
+
+  .tb-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 48px;
+    padding: 8px 16px;
+    background: var(--cm-tone-quiet);
+  }
+
+  .tb-row__id {
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .tb-row__name {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tb-row__badge {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 30px;
+    block-size: 24px;
+    padding-inline: 5px;
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+  }
+
+  .tb-row__badge--quiet {
+    box-sizing: border-box;
+    border: 2px solid var(--cm-ink);
+    background: transparent;
+    color: var(--cm-ink);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 1120px) {
+    .part--actions {
+      grid-column: span 12;
+      min-block-size: 280px;
+    }
+
+    .part--toggles,
+    .part--dialog,
+    .part--tabs,
+    .part--form,
+    .part--menu {
+      grid-column: span 6;
+    }
+
+    .build__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .build__facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .fact {
+      min-block-size: 190px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero__grid,
+    .rules__head,
+    .parts__head,
+    .build__head,
+    .teaser__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__grid {
+      gap: 2.25rem;
+    }
+
+    .hero__install {
+      max-inline-size: 620px;
+    }
+
+    .rules__intro,
+    .build__intro {
+      justify-self: start;
+      max-inline-size: 52ch;
+    }
+
+    .rules__tiles,
+    .rules__notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rule-tile {
+      min-block-size: 190px;
+    }
+
+    .rule-tile--5 {
+      grid-column: span 2;
+      min-block-size: 170px;
+    }
+
+    .rules__notes p:last-child {
+      grid-column: span 2;
+      max-inline-size: 56ch;
+    }
+
+    .teaser__copy {
+      max-inline-size: 640px;
+    }
+
+    .teaser__preview {
+      order: 2;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero__meta-right {
+      display: none;
+    }
+
+    .hero__title {
+      line-height: 0.84;
+    }
+
+    .part--toggles,
+    .part--dialog,
+    .part--tabs,
+    .part--form,
+    .part--menu {
+      grid-column: span 12;
+      min-block-size: 0;
+    }
+
+    .part {
+      min-block-size: 0;
+    }
+
+    .part--actions {
+      min-block-size: 0;
+    }
+
+    .part__inner {
+      gap: 24px;
+    }
+
+    .part__body {
+      margin-block-start: 6px;
+    }
+
+    .build__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fact {
+      min-block-size: 160px;
+    }
+
+    .teaser-board__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tb-tile {
+      min-block-size: 116px;
+    }
+
+    .tb-row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .hero__foot {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .rules__notes {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .rules__notes p:last-child {
+      grid-column: auto;
+    }
+
+    .rules__notes p {
+      max-inline-size: 48ch;
+      padding-inline-end: 0;
+    }
+
+    .rule-tile {
+      min-block-size: 164px;
+    }
+
+    .install-tile__cmd code {
+      font-size: 0.75rem;
+    }
+
+    .hero__actions :global(cm-button) {
+      flex: 1 1 auto;
+    }
+
+    .tb-row__name {
+      font-size: 0.78rem;
+    }
+  }
+</style>

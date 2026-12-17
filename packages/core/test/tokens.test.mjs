@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const css = readFileSync(resolve(root, 'src/tokens.css'), 'utf8');
+
+function channel(value) {
+  const v = value / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex) {
+  const value = Number.parseInt(hex.replace('#', ''), 16);
+  const r = channel((value >> 16) & 255);
+  const g = channel((value >> 8) & 255);
+  const b = channel(value & 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a, b) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+function toneBlocks() {
+  const blocks = new Map();
+  const pattern = /\[tone="([a-z]+)"\],\s*\[data-tone="\1"\]\s*\{([^}]+)\}/g;
+  for (const match of css.matchAll(pattern)) {
+    const vars = {};
+    for (const declaration of match[2].matchAll(/(--cm-tone-[a-z-]+):\s*(#[0-9a-fA-F]{6})/g)) {
+      vars[declaration[1]] = declaration[2];
+    }
+    blocks.set(match[1], vars);
+  }
+  return blocks;
+}
+
+test('tokens: structural decisions are present', () => {
+  assert.match(css, /--cm-gutter:\s*4px;/);
+  assert.match(css, /--cm-radius:\s*0px;/);
+  assert.match(css, /--cm-space-1:\s*0\.25rem;/);
+});
+
+test('tokens: surface outlines are off by default and edges are configurable', () => {
+  assert.match(css, /--cm-edge:\s*0px;/);
+  assert.match(css, /--cm-edge-color:\s*currentColor;/);
+  assert.match(css, /--cm-dialog-edge:\s*6px;/);
+  assert.match(css, /--cm-accordion-edge:\s*3px;/);
+  assert.match(css, /--cm-menu-edge:\s*2px;/);
+});
+
+test('tokens: components consume the configurable edge tokens', () => {
+  const toast = readFileSync(resolve(root, 'src/components/toast.ts'), 'utf8');
+  const tile = readFileSync(resolve(root, 'src/components/tile.ts'), 'utf8');
+  const dialog = readFileSync(resolve(root, 'src/components/dialog.ts'), 'utf8');
+  const menu = readFileSync(resolve(root, 'src/components/menu.ts'), 'utf8');
+  const accordion = readFileSync(resolve(root, 'src/components/accordion.ts'), 'utf8');
+  assert.match(toast, /border:\s*var\(--cm-edge\) solid var\(--cm-edge-color\)/);
+  assert.match(tile, /border:\s*var\(--cm-edge\) solid var\(--cm-edge-color\)/);
+  assert.match(dialog, /var\(--cm-dialog-edge\)/);
+  assert.match(menu, /var\(--cm-menu-edge\)/);
+  assert.match(accordion, /var\(--cm-accordion-edge\)/);
+});
+
+test('tokens: all eight tones define the full contract', () => {
+  const blocks = toneBlocks();
+  assert.deepEqual([...blocks.keys()].sort(), ['clay', 'cobalt', 'grass', 'ink', 'paper', 'plum', 'sky', 'sun']);
+  for (const [name, vars] of blocks) {
+    for (const key of [
+      '--cm-tone-bg',
+      '--cm-tone-fg',
+      '--cm-tone-muted',
+      '--cm-tone-quiet',
+      '--cm-tone-quiet-fg',
+      '--cm-tone-strong',
+      '--cm-tone-strong-fg',
+      '--cm-tone-focus',
+    ]) {
+      assert.match(vars[key] ?? '', /^#[0-9a-f]{6}$/i, `${name} is missing ${key}`);
+    }
+  }
+});
+
+test('tokens: every tone passes text contrast (4.5:1)', () => {
+  for (const [name, vars] of toneBlocks()) {
+    const checks = [
+      ['bg/fg', vars['--cm-tone-bg'], vars['--cm-tone-fg']],
+      ['bg/muted', vars['--cm-tone-bg'], vars['--cm-tone-muted']],
+      ['quiet/quiet-fg', vars['--cm-tone-quiet'], vars['--cm-tone-quiet-fg']],
+      ['strong/strong-fg', vars['--cm-tone-strong'], vars['--cm-tone-strong-fg']],
+    ];
+    for (const [label, background, foreground] of checks) {
+      const ratio = contrast(background, foreground);
+      assert.ok(ratio >= 4.5, `${name} ${label} contrast is ${ratio.toFixed(2)}, expected >= 4.5`);
+    }
+  }
+});
+
+test('tokens: focus rings pass non-text contrast (3:1)', () => {
+  for (const [name, vars] of toneBlocks()) {
+    const ratio = contrast(vars['--cm-tone-bg'], vars['--cm-tone-focus']);
+    assert.ok(ratio >= 3, `${name} focus ring contrast is ${ratio.toFixed(2)}, expected >= 3`);
+  }
+});
+
+test('tokens: the semantic accent passes text contrast', () => {
+  const raw = new Map();
+  for (const match of css.matchAll(/--cm-([a-z]+):\s*(#[0-9a-f]{6});/gi)) {
+    raw.set(match[1], match[2]);
+  }
+  const value = (name) => {
+    const declaration = css.match(new RegExp(`--cm-${name}:\\s*([^;]+);`))?.[1]?.trim();
+    if (!declaration) return undefined;
+    if (declaration.startsWith('#')) return declaration;
+    const alias = declaration.match(/^var\(--cm-([a-z]+)\)$/)?.[1];
+    return alias ? raw.get(alias) : undefined;
+  };
+  const action = value('action');
+  const actionFg = value('action-fg');
+  assert.ok(action && actionFg, 'action tokens should resolve to hex colours');
+  assert.ok(contrast(action, actionFg) >= 4.5);
+});

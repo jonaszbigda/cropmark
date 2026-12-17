@@ -1,0 +1,72 @@
+---
+import DocsSidebar from './DocsSidebar.astro';
+
+interface Props {
+  path: string;
+  section: string;
+  index?: string;
+  title: string;
+  tag?: string;
+  lead: string;
+}
+
+const { path, section, index, title, tag, lead } = Astro.props;
+const isRoot = path === '/docs' || path === '/docs/';
+const isIndex = path === '/docs/components';
+const isComponent = path.startsWith('/docs/components/');
+---
+
+<div class="docs-page">
+  <header class="docs-hero" data-tone="ink">
+    <div class="docs-hero__inner shell">
+      <nav class="docs-hero__crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        {isRoot ? <span aria-current="page">Docs</span> : <a href="/docs">Docs</a>}
+        {!isRoot && (
+          <>
+            <span aria-hidden="true">/</span>
+            {isIndex || isComponent ? <a href="/docs/components">Components</a> : <span>Guide</span>}
+          </>
+        )}
+        {isComponent && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{title}</span>
+          </>
+        )}
+      </nav>
+
+      <div class="docs-hero__grid">
+        <div>
+          <p class="kicker docs-hero__kicker">
+            {index && <span class="kicker__no">{index}</span>}
+            <span>{section}</span>
+          </p>
+          <h1 class="docs-hero__title display">{title}</h1>
+          {tag && <code class="docs-hero__tag">{tag}</code>}
+        </div>
+        <p class="docs-hero__lead">{lead}</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs-body">
+    <div class="docs-body__inner shell">
+      <aside class="docs-sidebar">
+        <DocsSidebar path={path} />
+      </aside>
+
+      <details class="docs-mobile-index">
+        <summary>Documentation index</summary>
+        <div class="docs-mobile-index__body">
+          <DocsSidebar path={path} />
+        </div>
+      </details>
+
+      <article class="docs-content">
+        <slot />
+      </article>
+    </div>
+  </div>
+</div>

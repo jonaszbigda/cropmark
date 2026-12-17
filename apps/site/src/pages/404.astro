@@ -1,0 +1,110 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CropMark from '../components/CropMark.astro';
+import 'cropmark/button';
+---
+
+<Layout title="404 — Cropmark" description="This page is off the grid.">
+  <section class="nf" data-tone="ink">
+    <div class="nf__inner shell band">
+      <div class="nf__top">
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> ERROR / 404</span>
+        <span class="nf__meta">TRIED TO CUT A PAGE THAT IS NOT HERE</span>
+      </div>
+      <h1 class="display nf__title">OFF THE<br />GRID.</h1>
+      <div class="nf__bottom">
+        <p>
+          This page was trimmed away, moved, or never printed. Nothing else on the site is missing — start again from
+          one of these tiles.
+        </p>
+        <div class="nf__actions">
+          <cm-button variant="solid" size="lg" href="/">Back to the start</cm-button>
+          <cm-button variant="outline" size="lg" href="/docs/components">Browse the parts</cm-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import 'cropmark/button';
+</script>
+
+<style>
+  .nf {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .nf__inner {
+    padding-block: clamp(2.5rem, 6vw, 6rem) clamp(3rem, 6vw, 6rem);
+  }
+
+  .nf__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .nf__top .kicker {
+    color: var(--cm-paper);
+  }
+
+  .nf__top .kicker :global(svg) {
+    color: var(--cm-sun);
+  }
+
+  .nf__meta {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .nf__title {
+    margin-inline-start: -0.045em;
+    color: var(--cm-paper);
+    font-size: clamp(3.4rem, 13vw, 14rem);
+    line-height: 0.81;
+    letter-spacing: -0.067em;
+  }
+
+  .nf__bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    align-items: end;
+    margin-block-start: clamp(2rem, 4vw, 4rem);
+  }
+
+  .nf__bottom p {
+    max-inline-size: 44ch;
+    color: #ddd9cd;
+    font-size: clamp(1.04rem, 1.45vw, 1.28rem);
+    line-height: 1.45;
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (max-width: 760px) {
+    .nf__meta {
+      display: none;
+    }
+
+    .nf__bottom {
+      grid-template-columns: 1fr;
+    }
+
+    .nf__actions {
+      justify-content: flex-start;
+    }
+  }
+</style>

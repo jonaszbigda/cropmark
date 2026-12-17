@@ -1,0 +1,63 @@
+<div class="demo-grid demo-grid--2">
+  <div class="demo-panel toggle-demo__panel">
+    <p class="demo-label">ON PAPER</p>
+    <cm-checkbox checked label="Show sold-out shows"></cm-checkbox>
+    <cm-checkbox label="Email me the next line-up drop" hint="One email, Tuesday morning."></cm-checkbox>
+    <cm-checkbox disabled label="Archived (disabled)"></cm-checkbox>
+  </div>
+
+  <cm-tile tone="ink" class="toggle-demo__panel toggle-demo__tone">
+    <p class="demo-label">INSIDE INK</p>
+    <cm-checkbox checked label="Saturday only"></cm-checkbox>
+    <cm-checkbox label="Notify me about late additions"></cm-checkbox>
+    <cm-checkbox checked disabled label="Wristband already linked"></cm-checkbox>
+  </cm-tile>
+</div>
+
+<div class="demo-panel toggle-demo__form">
+  <p class="demo-label">A REAL FORM-ASSOCIATED CONTROL</p>
+  <form class="demo-row toggle-demo__form-row" id="checkbox-form-demo">
+    <cm-checkbox required name="terms" label="I understand that line-up changes are part of the fun."></cm-checkbox>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <span class="demo-muted" data-checkbox-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('checkbox-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-checkbox-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (status) status.textContent = 'Submitted: terms accepted.';
+  });
+</script>
+
+<style>
+  .toggle-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .toggle-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .toggle-demo__panel .demo-label {
+    margin-block-end: 2px;
+  }
+
+  .toggle-demo__tone .demo-label {
+    color: #a8afa8;
+  }
+
+  .toggle-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .toggle-demo__form-row {
+    gap: 12px 18px;
+  }
+</style>

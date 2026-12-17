@@ -1,0 +1,80 @@
+<div class="demo-stack button-demo">
+  <div class="demo-panel button-demo__panel">
+    <p class="demo-label">VARIANTS ON PAPER</p>
+    <div class="demo-row">
+      <cm-button variant="solid">Ship it</cm-button>
+      <cm-button variant="outline">Cancel</cm-button>
+      <cm-button variant="quiet">Learn more</cm-button>
+      <cm-button variant="accent">Publish</cm-button>
+      <cm-button variant="danger">Delete</cm-button>
+      <cm-button variant="solid" disabled>Disabled</cm-button>
+    </div>
+  </div>
+
+  <div class="button-demo__split">
+    <div class="demo-panel button-demo__panel">
+      <p class="demo-label">SIZES + ICON-ONLY</p>
+      <div class="demo-row">
+        <cm-button size="sm" variant="solid">Small</cm-button>
+        <cm-button size="md" variant="solid">Medium</cm-button>
+        <cm-button size="lg" variant="solid">Large</cm-button>
+      </div>
+      <div class="demo-row">
+        <cm-button variant="outline" icon-only label="Open documentation" href="/docs">
+          <svg slot="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M6 18 18 6M8 6h10v10"></path>
+          </svg>
+        </cm-button>
+        <cm-button variant="solid" size="sm" icon-only label="Download pocket guide">
+          <svg slot="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M12 3v13M6 11l6 6 6-6M4 21h16"></path>
+          </svg>
+        </cm-button>
+      </div>
+    </div>
+
+    <cm-tile tone="ink" class="button-demo__panel button-demo__tone">
+      <p class="demo-label">THE SAME BUTTONS, INSIDE INK</p>
+      <div class="demo-row">
+        <cm-button variant="solid">Solid</cm-button>
+        <cm-button variant="outline">Outline</cm-button>
+        <cm-button variant="quiet">Quiet</cm-button>
+        <cm-button variant="accent">Accent</cm-button>
+        <cm-button variant="danger">Danger</cm-button>
+      </div>
+    </cm-tile>
+  </div>
+</div>
+
+<style>
+  .button-demo {
+    inline-size: 100%;
+  }
+
+  .button-demo__panel {
+    inline-size: 100%;
+  }
+
+  .button-demo__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--cm-gutter);
+    inline-size: 100%;
+  }
+
+  .button-demo__tone {
+    gap: 14px;
+    min-block-size: 0;
+    padding: 22px;
+  }
+
+  .button-demo__tone .demo-label {
+    margin-block-end: 0;
+  }
+
+  @media (max-width: 860px) {
+    .button-demo__split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

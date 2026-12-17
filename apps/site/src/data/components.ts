@@ -1,0 +1,462 @@
+export interface AttrDoc {
+  name: string;
+  type: string;
+  default: string;
+  description: string;
+}
+
+export interface SlotDoc {
+  name: string;
+  description: string;
+}
+
+export interface EventDoc {
+  name: string;
+  detail: string;
+  description: string;
+}
+
+export const CATEGORIES = [
+  { id: 'surface', label: 'Surface' },
+  { id: 'actions', label: 'Actions' },
+  { id: 'display', label: 'Display' },
+  { id: 'forms', label: 'Forms' },
+  { id: 'navigation', label: 'Navigation' },
+  { id: 'overlays', label: 'Overlays' },
+] as const;
+
+export type CategoryId = (typeof CATEGORIES)[number]['id'];
+
+export interface ComponentDoc {
+  slug: string;
+  name: string;
+  tag: string;
+  category: CategoryId;
+  summary: string;
+  example: string;
+  attrs: AttrDoc[];
+  slots: SlotDoc[];
+  events: EventDoc[];
+  methods?: { name: string; signature: string; description: string }[];
+  parts: string[];
+  keyboard: string[];
+  notes: string[];
+}
+
+export const COMPONENTS: ComponentDoc[] = [
+  {
+    slug: 'tile',
+    name: 'Tile',
+    tag: '<cm-tile>',
+    category: 'surface',
+    summary: 'The base surface. A flat colour block with a 0px radius that inherits its tone, or sets one of its own.',
+    example: `<cm-tile tone="grass" class="stat-sample">
+  <cm-stat value="48" label="shows on the bill" size="xl"></cm-stat>
+  <p>Every surface starts here.</p>
+</cm-tile>
+
+<cm-tile variant="quiet" href="/docs">
+  Quiet tiles can be links.
+</cm-tile>
+
+<cm-cropmarks>
+  <cm-tile tone="ink">Crop marks are opt-in.</cm-tile>
+</cm-cropmarks>`,
+    attrs: [
+      { name: 'tone', type: 'ink | paper | grass | cobalt | sky | sun | clay | plum', default: 'inherited', description: 'Applies a colour block. Omit it to inherit the nearest tone.' },
+      { name: 'variant', type: '"solid" | "quiet"', default: '"solid"', description: 'Solid uses the tone background; quiet uses its tinted companion.' },
+      { name: 'href', type: 'string', default: '—', description: 'Renders the surface as a link that fills the whole tile.' },
+      { name: 'target', type: 'string', default: '—', description: 'Link target. Passed to the inner anchor.' },
+      { name: 'rel', type: 'string', default: '—', description: 'Link relationship. Defaults to noopener noreferrer for _blank.' },
+      { name: 'download', type: 'string', default: '—', description: 'Marks the link as a download.' },
+    ],
+    slots: [{ name: 'default', description: 'Any content. It inherits the tone text colour.' }],
+    events: [],
+    parts: ['surface'],
+    keyboard: ['With href, the surface is a single anchor and behaves like a native link: Tab to focus, Enter to follow.'],
+    notes: ['Tone is inherited: a tile inside a data-tone="grass" section starts green until you give it another tone.', 'Outlines are off by default. Set --cm-edge: 2px on :root for all tiles and toasts, or inline on one tile for a single outline.', 'Need crop marks? Wrap a tile in <cm-cropmarks>; nothing is marked unless you ask.', 'Override breathing room per instance with --cm-tile-pad.'],
+  },
+  {
+    slug: 'button',
+    name: 'Button',
+    tag: '<cm-button>',
+    category: 'actions',
+    summary: 'A square action. Solid buttons invert the current tone, so the same component stays legible on every colour block.',
+    example: `<cm-button variant="solid">Ship it</cm-button>
+<cm-button variant="outline">Cancel</cm-button>
+<cm-button variant="accent">Publish</cm-button>
+<cm-button variant="danger">Delete</cm-button>
+
+<cm-button variant="outline" icon-only label="Open docs" href="/docs">
+  <svg slot="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M6 18 18 6M8 6h10v10"></path>
+  </svg>
+</cm-button>`,
+    attrs: [
+      { name: 'variant', type: '"solid" | "outline" | "quiet" | "accent" | "danger"', default: '"solid"', description: 'Visual weight. Solid inverts the tone; accent uses the semantic action colour.' },
+      { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Height 36, 44 or 52px.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the action.' },
+      { name: 'type', type: '"button" | "submit" | "reset"', default: '"button"', description: 'Inside a form, submit and reset call requestSubmit() / reset() through ElementInternals.' },
+      { name: 'href', type: 'string', default: '—', description: 'Renders an anchor instead of a button.' },
+      { name: 'target / rel / download', type: 'string', default: '—', description: 'Standard anchor attributes when href is set.' },
+      { name: 'icon-only', type: 'boolean', default: 'false', description: 'Makes the button a square. Always pair it with label.' },
+      { name: 'label', type: 'string', default: '—', description: 'Accessible name, required when icon-only.' },
+    ],
+    slots: [
+      { name: 'default', description: 'Button text or other content.' },
+      { name: 'icon', description: 'Optional leading icon. Size it with width/height; it inherits currentColor.' },
+    ],
+    events: [],
+    parts: ['base'],
+    keyboard: ['Native button or anchor behaviour: Tab to focus, Enter / Space to activate.'],
+    notes: ['The host is inline-block and the inner action fills its width. Set a width on cm-button for full-width buttons.', 'Target size is 44px for md and lg; sm (36px) is for dense desktop toolbars.'],
+  },
+  {
+    slug: 'badge',
+    name: 'Badge',
+    tag: '<cm-badge>',
+    category: 'display',
+    summary: 'A compact, rectangular label. No pill shape, no icon soup. It uses the current tone or one you set directly.',
+    example: `<cm-badge>Stable</cm-badge>
+<cm-badge variant="quiet">4px gutter</cm-badge>
+<cm-badge variant="outline" tone="grass">Grass</cm-badge>
+<cm-badge tone="sun">Sun</cm-badge>`,
+    attrs: [
+      { name: 'variant', type: '"solid" | "quiet" | "outline"', default: '"solid"', description: 'Solid inverts the current tone; quiet sits on its tint; outline draws a 2px frame.' },
+      { name: 'tone', type: 'tone name', default: 'inherited', description: 'Any palette tone.' },
+    ],
+    slots: [{ name: 'default', description: 'Short label text.' }],
+    events: [],
+    parts: ['base'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Uppercase, 11px IBM Plex Mono, 2px border. Keep labels to a few words.'],
+  },
+  {
+    slug: 'stat',
+    name: 'Stat',
+    tag: '<cm-stat>',
+    category: 'display',
+    summary: 'A big number and a small label. The quickest way to make a tile feel like an editorial data block.',
+    example: `<cm-tile tone="ink" class="stat-sample">
+  <cm-stat value="11,454" label="tickets gone" size="xl" note="92% of the 12,450-capacity site."></cm-stat>
+</cm-tile>`,
+    attrs: [
+      { name: 'value', type: 'string', default: '""', description: 'The number, already formatted.' },
+      { name: 'label', type: 'string', default: '""', description: 'Uppercase mono caption.' },
+      { name: 'note', type: 'string', default: '—', description: 'Optional explanatory sentence in muted body text.' },
+      { name: 'size', type: '"md" | "lg" | "xl"', default: '"md"', description: 'Fluid display size.' },
+    ],
+    slots: [
+      { name: 'value', description: 'Replaces value with custom markup.' },
+      { name: 'label', description: 'Replaces label with custom markup.' },
+    ],
+    events: [],
+    parts: ['base', 'value', 'label', 'note'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Uses tabular, lining numerals so numbers keep their column width.', 'Place inside a tile to give it a surface; alone it is purely typographic.'],
+  },
+  {
+    slug: 'progress',
+    name: 'Progress',
+    tag: '<cm-progress>',
+    category: 'display',
+    summary: 'A single flat progress line: one quiet track, one filled bar. No segments, no pill ends, no stripes.',
+    example: `<cm-progress value="68" label="Tickets sold: 68 percent"></cm-progress>
+
+<cm-tile tone="cobalt">
+  <cm-progress value="92" label="Site capacity: 92 percent"></cm-progress>
+</cm-tile>`,
+    attrs: [
+      { name: 'value', type: 'number', default: '0', description: 'Current value, clamped between 0 and max.' },
+      { name: 'max', type: 'number', default: '100', description: 'Upper bound.' },
+      { name: 'label', type: 'string', default: '—', description: 'Accessible name for the progressbar.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'fill'],
+    keyboard: ['Non-interactive. Exposed as role="progressbar" with aria-valuemin, aria-valuemax and aria-valuenow.'],
+    notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state in 0.1.'],
+  },
+  {
+    slug: 'input',
+    name: 'Input',
+    tag: '<cm-input>',
+    category: 'forms',
+    summary: 'A form-associated text field with its label, hint and error built in. The label can never be forgotten.',
+    example: `<form>
+  <cm-input
+    label="Work email"
+    name="email"
+    type="email"
+    placeholder="you@studio.com"
+    required
+    hint="Only used for the demo."
+  ></cm-input>
+  <cm-button type="submit" variant="solid">Subscribe</cm-button>
+</form>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '—', description: 'Visible label rendered above the control.' },
+      { name: 'aria-label', type: 'string', default: '—', description: 'Accessible name when no visible label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and current value.' },
+      { name: 'type', type: 'text | email | password | search | tel | url | number', default: '"text"', description: 'Native input type.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'placeholder / autocomplete / inputmode', type: 'string', default: '—', description: 'Passed to the native input.' },
+      { name: 'disabled / required / readonly', type: 'boolean', default: 'false', description: 'Native constraint flags.' },
+      { name: 'min / max / step / pattern / minlength / maxlength', type: 'string | number', default: '—', description: 'Native validation and length constraints.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires on every edit. Bubbles and crosses the shadow boundary.' },
+      { name: 'change', detail: 'Event', description: 'Fires when the value is committed.' },
+    ],
+    methods: [
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows the browser validation bubble anchored to the control.' },
+    ],
+    parts: ['field', 'label', 'control', 'hint', 'error'],
+    keyboard: ['Standard text input keys. Tab moves focus; the focus outline is a 2px square ring.'],
+    notes: ['Form-associated through ElementInternals: it submits with a surrounding form, supports required, and resets with form.reset().', 'Set error="…" to show an error state. The error is linked with aria-describedby and aria-invalid.'],
+  },
+  {
+    slug: 'checkbox',
+    name: 'Checkbox',
+    tag: '<cm-checkbox>',
+    category: 'forms',
+    summary: 'A 24px square checkbox with a built-in label and hint. Form-associated, keyboard-native, no custom key handling.',
+    example: `<cm-checkbox checked label="Snap to grid"></cm-checkbox>
+
+<cm-checkbox
+  required
+  name="terms"
+  label="I understand that corners are permanent."
+  hint="Required before publishing."
+></cm-checkbox>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '—', description: 'Label text. The default slot can replace it.' },
+      { name: 'hint', type: 'string', default: '—', description: 'Muted helper text under the label.' },
+      { name: 'name / value', type: 'string', default: '"on"', description: 'Form field name and submitted value.' },
+      { name: 'checked / disabled / required', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+    ],
+    slots: [{ name: 'default', description: 'Replaces the label text.' }],
+    events: [{ name: 'change', detail: 'Event', description: 'Fires after the checked state changes.' }],
+    methods: [
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Checks required state.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback.' },
+    ],
+    parts: ['base', 'control', 'hint'],
+    keyboard: ['Space toggles when focused. The whole label is a click target.'],
+    notes: ['The checked state reflects to the host attribute and submits the value when checked.'],
+  },
+  {
+    slug: 'switch',
+    name: 'Switch',
+    tag: '<cm-switch>',
+    category: 'forms',
+    summary: 'A square on/off control. The track and thumb are rectangles; no pill, no bounce, just a 90ms snap.',
+    example: `<cm-switch checked label="Density"></cm-switch>
+<cm-switch label="Motion" hint="Turn off for reduced movement."></cm-switch>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '—', description: 'Label text. The default slot can replace it.' },
+      { name: 'hint', type: 'string', default: '—', description: 'Muted helper text under the label.' },
+      { name: 'name / value', type: 'string', default: '"on"', description: 'Form field name and submitted value.' },
+      { name: 'checked / disabled', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+    ],
+    slots: [{ name: 'default', description: 'Replaces the label text.' }],
+    events: [{ name: 'change', detail: 'Event', description: 'Fires after the checked state changes.' }],
+    parts: ['base', 'control', 'hint'],
+    keyboard: ['Space toggles when focused. Exposed to assistive tech as role="switch".'],
+    notes: ['Form-associated; submits value when checked.', 'Movement is removed under prefers-reduced-motion.'],
+  },
+  {
+    slug: 'tabs',
+    name: 'Tabs',
+    tag: '<cm-tabs>',
+    category: 'navigation',
+    summary: 'Segmented tabs made from flat tiles. Slotted buttons become tabs, slotted sections become panels; roles and roving tabindex are managed for you.',
+    example: `<cm-tabs value="fri" label="Festival days">
+  <button slot="tab" type="button" data-value="fri">Friday</button>
+  <button slot="tab" type="button" data-value="sat">Saturday</button>
+
+  <div slot="panel" data-value="fri">…</div>
+  <div slot="panel" data-value="sat">…</div>
+</cm-tabs>`,
+    attrs: [
+      { name: 'value', type: 'string', default: 'first tab', description: 'Value of the active tab. Reflects to the attribute.' },
+      { name: 'label', type: 'string', default: '—', description: 'Accessible name for the tablist.' },
+    ],
+    slots: [
+      { name: 'tab', description: 'Buttons or links with data-value. Use type="button".' },
+      { name: 'panel', description: 'Panel elements with matching data-value.' },
+    ],
+    events: [{ name: 'cm-tab-change', detail: '{ value: string }', description: 'Fires when the selected tab changes.' }],
+    parts: ['base', 'tablist', 'panels'],
+    keyboard: ['Arrow Left / Right (or Up / Down) moves to the previous or next enabled tab and selects it.', 'Home and End jump to the first and last enabled tab.', 'Tab moves focus from the active tab into the active panel.'],
+    notes: ['Inactive panels are hidden and removed from the tab order.', 'Selected tabs invert to the tone strong colour; unselected tabs sit on the tone quiet colour.'],
+  },
+  {
+    slug: 'accordion',
+    name: 'Accordion',
+    tag: '<cm-accordion>',
+    category: 'navigation',
+    summary: 'A tight stack of collapsible tiles. Single-open by default, with native button semantics and optional arrow-key navigation.',
+    example: `<cm-accordion>
+  <cm-accordion-item heading="What is Cropmark?" open>
+    A small set of square, flat web components.
+  </cm-accordion-item>
+  <cm-accordion-item heading="Can I use it anywhere?">
+    Yes. It is framework-agnostic and ESM-only.
+  </cm-accordion-item>
+</cm-accordion>`,
+    attrs: [
+      { name: 'multiple', type: 'boolean', default: 'false', description: 'On <cm-accordion>. Allow more than one item to stay open.' },
+      { name: 'label', type: 'string', default: '—', description: 'Optional accessible label for the stack.' },
+      { name: 'heading', type: 'string', default: '—', description: 'On <cm-accordion-item>. Trigger text; also available as the heading slot.' },
+      { name: 'open', type: 'boolean', default: 'false', description: 'On <cm-accordion-item>. Expands the panel.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'On <cm-accordion-item>. Disables its trigger.' },
+    ],
+    slots: [
+      { name: 'default', description: 'Item body content.' },
+      { name: 'heading', description: 'On cm-accordion-item: custom trigger content.' },
+    ],
+    events: [{ name: 'cm-accordion-toggle', detail: '{ open: boolean, item: CmAccordionItem }', description: 'Bubbles from the item that was toggled.' }],
+    parts: ['base', 'heading', 'trigger', 'panel'],
+    keyboard: ['Enter or Space toggles the focused item.', 'Arrow Up / Down moves between enabled item headers; Home / End jump to the ends.'],
+    notes: ['The item exports as CmAccordionItem from cropmark/accordion; importing the entry registers both elements.', 'Closed panels are inert, so links inside them cannot be tabbed to.', 'The open item gets a bottom rule controlled by --cm-accordion-edge (default 3px). Set it to 0px to remove the rule.'],
+  },
+  {
+    slug: 'menu',
+    name: 'Menu',
+    tag: '<cm-menu>',
+    category: 'navigation',
+    summary: 'A menu button with a hard-edged popover panel. The panel opens in the browser top layer, so it never gets clipped by a tile or dialog.',
+    example: `<cm-menu label="Export programme" data-menu-toast="Programme export queued">
+  <button type="button" data-value="CSV line-up">CSV line-up</button>
+  <button type="button" data-value="JSON timetable">JSON timetable</button>
+  <hr role="separator">
+  <button type="button" disabled>Sync to festival app (offline)</button>
+</cm-menu>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '—', description: 'Trigger text and accessible name for the menu.' },
+      { name: 'variant', type: '"outline" | "solid" | "accent"', default: '"outline"', description: 'Trigger style. The panel always uses the current tone.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the trigger and closes an open menu.' },
+      { name: 'open', type: 'boolean (property only)', default: 'false', description: 'Current open state. Use show() and close() to change it.' },
+    ],
+    slots: [
+      { name: 'default', description: 'Buttons or links. They receive role="menuitem" and tabindex="-1".' },
+      { name: 'trigger', description: 'Optional content that replaces the visible trigger label.' },
+    ],
+    events: [{ name: 'cm-menu-select', detail: '{ value: string, item: HTMLElement }', description: 'Fires when a menuitem is activated. value comes from data-value, value, or the item text.' }],
+    methods: [
+      { name: 'show(focus?)', signature: "(focus?: 'first' | 'last') => Promise<void>", description: 'Opens the menu and focuses the first or last enabled item.' },
+      { name: 'close(refocus?)', signature: '(refocusTrigger?: boolean) => void', description: 'Closes the menu and optionally returns focus to the trigger.' },
+    ],
+    parts: ['trigger', 'panel'],
+    keyboard: ['Enter, Space or Arrow Down on the trigger opens the menu and focuses the first item; Arrow Up focuses the last.', 'Arrow Up / Down cycles items; Home / End jump to the ends; typing letters jumps by label.', 'Escape closes and returns focus to the trigger. Tab closes and moves on.'],
+    notes: ['Separators: use role="separator" on an hr or a div.', 'The popover API is required for top-layer placement; without it the panel falls back to a fixed-position panel.', 'The panel border is controlled by --cm-menu-edge (default 2px). Set it to 0px if you want no outline and are placing the menu over a contrasting surface.'],
+  },
+  {
+    slug: 'dialog',
+    name: 'Dialog',
+    tag: '<cm-dialog>',
+    category: 'overlays',
+    summary: 'A square modal built on the native dialog element. The browser traps focus, handles Escape, and puts it in the top layer; Cropmark supplies the rectangle.',
+    example: `<cm-button variant="solid" data-open-dialog="my-dialog">Add a late act</cm-button>
+
+<cm-dialog id="my-dialog" heading="Add a late act" eyebrow="Programme">
+  <p>Modal content goes here.</p>
+  <div slot="footer">
+    <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+    <cm-button variant="solid" data-close-dialog>Add to line-up</cm-button>
+  </div>
+</cm-dialog>`,
+    attrs: [
+      { name: 'open', type: 'boolean', default: 'false', description: 'Shows or hides the modal. Reflects to the attribute.' },
+      { name: 'heading', type: 'string', default: '""', description: 'Dialog title, also used as the accessible name.' },
+      { name: 'eyebrow', type: 'string', default: '—', description: 'Small mono label above the title.' },
+      { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Panel width 420, 580 or 800px, capped to the viewport.' },
+    ],
+    slots: [
+      { name: 'default', description: 'Body content.' },
+      { name: 'footer', description: 'Action buttons. They sit in a 4px-gutter row on the right.' },
+    ],
+    events: [
+      { name: 'cm-dialog-open', detail: '{}', description: 'Fires after the native modal opens.' },
+      { name: 'cm-dialog-close', detail: '{ returnValue: string }', description: 'Fires after the native dialog closes, however it was closed.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => Promise<void>', description: 'Opens the modal and resolves once the opening update has rendered.' },
+      { name: 'close(returnValue?)', signature: '(returnValue?: string) => void', description: 'Closes the modal.' },
+    ],
+    parts: ['dialog', 'panel', 'title', 'close', 'body', 'footer'],
+    keyboard: ['Escape closes the dialog.', 'Tab and Shift+Tab stay inside the modal while open; focus returns to the trigger afterwards.'],
+    notes: ['Clicking the backdrop closes the dialog. Page scrolling is locked while it is open.', 'The signature top rule is controlled by --cm-dialog-edge (default 6px). Set it to 0px, or tune the width, per dialog or on :root.', 'Autofocus the first useful control by putting native autofocus on a slotted element if needed.'],
+  },
+  {
+    slug: 'tooltip',
+    name: 'Tooltip',
+    tag: '<cm-tooltip>',
+    category: 'overlays',
+    summary: 'A compact, top-layer hint for icon buttons and unfamiliar controls. Hover opens after 350ms; keyboard focus opens immediately.',
+    example: `<cm-tooltip text="Copy the command">
+  <button class="demo-icon-btn" type="button" aria-label="Copy the command">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M8 8h12v12H8zM16 8V4H4v12h4"></path>
+    </svg>
+  </button>
+</cm-tooltip>`,
+    attrs: [
+      { name: 'text', type: 'string', default: '""', description: 'Tooltip content. Plain text only.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Prevents the tooltip from opening.' },
+    ],
+    slots: [{ name: 'default', description: 'One focusable element, preferably a native button or link.' }],
+    events: [],
+    parts: ['tooltip'],
+    keyboard: ['Focus shows the tooltip immediately; blur hides it.', 'Escape hides the tooltip.'],
+    notes: ['Adds the tooltip id to the first slotted element’s aria-describedby and restores any previous value on disconnect.', 'Touch devices do not show hover tooltips; do not put essential information in them.'],
+  },
+  {
+    slug: 'toast',
+    name: 'Toast',
+    tag: '<cm-toast>',
+    category: 'overlays',
+    summary: 'Flat notification tiles that stack from the bottom-left. No outline by default; call toast() and a toaster is created if one does not exist.',
+    example: `import { toast } from 'cropmark/toast';
+
+toast({
+  heading: 'Late addition saved',
+  message: 'Added to the Saturday line-up.',
+  tone: 'grass',
+});
+
+// Persistent until dismissed:
+toast({ heading: 'Box office offline', message: 'Tickets are queued.', tone: 'clay', duration: 0 });`,
+    attrs: [
+      { name: 'heading / message', type: 'string', default: '""', description: 'Title and body of the notification.' },
+      { name: 'tone', type: 'ink | paper | grass | cobalt | sun | clay | plum', default: '"ink"', description: 'Colour block. clay and sun use role="alert"; the rest use role="status".' },
+      { name: 'duration', type: 'number', default: '5000', description: 'Milliseconds before auto-dismiss. 0 keeps the toast until dismissed.' },
+      { name: 'icon', type: 'icon name', default: 'by tone', description: 'Overrides the status icon.' },
+    ],
+    slots: [{ name: 'default', description: 'Extra content inside a directly authored cm-toast.' }],
+    events: [{ name: 'cm-toast-dismiss', detail: '{ toast: CmToast }', description: 'Fires when a toast is dismissed before removing itself.' }],
+    methods: [
+      { name: 'toast(options)', signature: '(ToastOptions | string) => { element, dismiss }', description: 'Helper exported from cropmark/toast. Creates the toaster on demand.' },
+      { name: 'dismiss()', signature: '() => void', description: 'On the element returned by toast(), or on CmToast, removes it immediately.' },
+    ],
+    parts: ['base', 'status', 'heading', 'message', 'close'],
+    keyboard: ['The close button is a 30px square in the tab order; hover or focus pauses the auto-dismiss timer.'],
+    notes: ['The timer pauses on pointer hover and while focus is inside the toast, and resumes where it left off.', 'The toaster sits bottom-left with 8–12px viewport margin and a 4px gap between toasts.', 'Toasts have no outline by default. Set --cm-edge: 2px on the toast (or on :root for tiles and toasts together) to bring one back.'],
+  },
+];
+
+export function getComponent(slug: string): ComponentDoc | undefined {
+  return COMPONENTS.find((component) => component.slug === slug);
+}
+
+export function categoryLabel(id: CategoryId): string {
+  return CATEGORIES.find((category) => category.id === id)?.label ?? id;
+}
+
+export function componentNumber(slug: string): string {
+  const index = COMPONENTS.findIndex((component) => component.slug === slug);
+  return String(index + 1).padStart(2, '0');
+}

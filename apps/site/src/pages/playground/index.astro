@@ -1,0 +1,989 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import CropMark from '../../components/CropMark.astro';
+
+import 'cropmark/tile';
+import 'cropmark/button';
+import 'cropmark/badge';
+import 'cropmark/stat';
+import 'cropmark/progress';
+import 'cropmark/input';
+import 'cropmark/switch';
+import 'cropmark/checkbox';
+import 'cropmark/tabs';
+import 'cropmark/menu';
+import 'cropmark/dialog';
+import 'cropmark/cropmarks';
+
+const accents = [
+  { id: 'cobalt', label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
+  { id: 'grass', label: 'Grass', action: '#0e9f6e', fg: '#06110c', hover: '#0b8760' },
+  { id: 'clay', label: 'Clay', action: '#f4522d', fg: '#0b0f0e', hover: '#d94322' },
+  { id: 'sun', label: 'Sun', action: '#ffc83d', fg: '#0b0f0e', hover: '#eab22c' },
+  { id: 'plum', label: 'Plum', action: '#6f3fa3', fg: '#ffffff', hover: '#5b3189' },
+  { id: 'sky', label: 'Sky', action: '#10b5e8', fg: '#05151b', hover: '#0da2d1' },
+];
+
+const densities = [
+  { id: 'tight', label: 'Tight', gutter: '2px', pad: '0.875rem' },
+  { id: 'standard', label: 'Standard', gutter: '4px', pad: '1.25rem' },
+  { id: 'roomy', label: 'Roomy', gutter: '8px', pad: '1.75rem' },
+];
+---
+
+<Layout
+  title="Playground — Cropmark"
+  description="Tune Cropmark's accent colour, base theme and gutter density, preview real components and copy the CSS tokens."
+>
+  <section class="pg-hero" data-tone="ink">
+    <div class="pg-hero__inner shell">
+      <div class="pg-hero__top">
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> TOOLS / PLAYGROUND</span>
+        <span class="pg-hero__meta">NO ACCOUNT · NO SAVE · JUST TOKENS</span>
+      </div>
+      <div class="pg-hero__grid">
+        <h1 class="display pg-hero__title">Tune the<br />block.</h1>
+        <p class="pg-hero__lead">
+          Change the accent, flip the base between paper and ink, tighten the gutters. Every tile, input and menu below
+          is a real Cropmark component reacting to the same CSS custom properties.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-body" data-tone="ink">
+    <div class="pg-body__inner shell">
+      <aside class="pg-controls">
+        <cm-tile tone="paper" class="ctl">
+          <div class="ctl__head">
+            <span class="kicker">CONTROLS</span>
+            <button type="button" class="ctl__reset" id="pg-reset">
+              <Icon name="rotate" size={13} /> Reset
+            </button>
+          </div>
+
+          <div class="ctl__group">
+            <p class="ctl__label">01 / Accent <span>--cm-action</span></p>
+            <div class="ctl__accents">
+              {
+                accents.map((accent) => (
+                  <button
+                    type="button"
+                    class="accent-opt"
+                    data-accent={accent.id}
+                    aria-pressed={accent.id === 'cobalt' ? 'true' : 'false'}
+                  >
+                    <span class="accent-opt__swatch" style={`background:${accent.action};color:${accent.fg}`}>Aa</span>
+                    <span>{accent.label}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="ctl__group">
+            <p class="ctl__label">02 / Base theme <span>data-theme</span></p>
+            <div class="choices">
+              <button type="button" class="choice" data-base="light" aria-pressed="true">Paper</button>
+              <button type="button" class="choice" data-base="dark" aria-pressed="false">Ink</button>
+            </div>
+            <p class="ctl__hint">Paper is the default. Ink adds <code>data-theme="dark"</code> to the root tone.</p>
+          </div>
+
+          <div class="ctl__group">
+            <p class="ctl__label">03 / Density <span>--cm-gutter</span></p>
+            <div class="choices">
+              {
+                densities.map((density) => (
+                  <button
+                    type="button"
+                    class="choice"
+                    data-density={density.id}
+                    aria-pressed={density.id === 'standard' ? 'true' : 'false'}
+                  >
+                    {density.label}
+                  </button>
+                ))
+              }
+            </div>
+            <p class="ctl__hint">Gutter and tile padding, from 2px to 8px. Even the roomy option is still small.</p>
+          </div>
+
+          <div class="ctl__group">
+            <p class="ctl__label">04 / Outlines <span>--cm-edge</span></p>
+            <div class="choices">
+              <button type="button" class="choice" data-edges="none" aria-pressed="true">None</button>
+              <button type="button" class="choice" data-edges="outline" aria-pressed="false">Outline</button>
+            </div>
+            <p class="ctl__hint">Off by default. Outline adds a 2px edge to tiles and toasts; the dialog top rule stays.</p>
+          </div>
+
+          <div class="ctl__group">
+            <p class="ctl__label">05 / Crop marks <span>&lt;cm-cropmarks&gt;</span></p>
+            <div class="choices">
+              <button type="button" class="choice" data-cropmarks="none" aria-pressed="true">None</button>
+              <button type="button" class="choice" data-cropmarks="on" aria-pressed="false">Corners</button>
+            </div>
+            <p class="ctl__hint">A separate helper wrapped around the preview. Nothing carries crop marks unless you ask.</p>
+          </div>
+        </cm-tile>
+        <p class="pg-controls__note">
+          The controls change custom properties on the preview element, not files. Copy the tokens on the right when
+          something feels right.
+        </p>
+      </aside>
+
+      <div class="pg-stage">
+        <div class="pg-stage__bar">
+          <span><span class="pg-stage__dot" aria-hidden="true"></span> LIVE PREVIEW</span>
+          <span data-pv-meta>PAPER / COBALT / 4PX</span>
+        </div>
+
+        <cm-cropmarks id="pg-cropmarks" disabled>
+        <div class="preview" id="preview" data-theme="light">
+          <div class="preview__mast">
+            <div>
+              <p class="pv-kicker" data-pv-eyebrow>PREVIEW / PAPER / COBALT</p>
+              <h2 class="pv-title">The same parts,<br />retuned.</h2>
+            </div>
+            <div class="pv-actions" role="group" aria-label="Button variants">
+              <cm-button variant="solid">Solid</cm-button>
+              <cm-button variant="outline">Outline</cm-button>
+              <cm-button variant="accent">Accent</cm-button>
+              <cm-button variant="danger">Danger</cm-button>
+              <cm-button variant="quiet">Quiet</cm-button>
+            </div>
+          </div>
+
+          <div class="preview__board">
+            <cm-tile tone="grass" class="pv-tile pv-tile--stat">
+              <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
+            </cm-tile>
+            <cm-tile tone="ink" class="pv-tile pv-tile--stat">
+              <cm-stat value="48" label="shows on the bill" size="lg"></cm-stat>
+            </cm-tile>
+            <cm-tile tone="sun" class="pv-tile pv-tile--dialog">
+              <span class="pv-kicker">DIALOG</span>
+              <p class="pv-copy">A flat modal, on demand. Native top layer.</p>
+              <cm-button variant="solid" data-open-dialog="pg-dialog">Open dialog</cm-button>
+            </cm-tile>
+            <cm-tile tone="cobalt" class="pv-tile pv-tile--menu">
+              <span class="pv-kicker pv-kicker--dim">COBALT / MENU + PROGRESS</span>
+              <cm-menu label="Export programme" variant="solid" data-menu-toast="Programme export queued" data-menu-tone="grass">
+                <button type="button" data-value="CSV line-up">CSV line-up</button>
+                <button type="button" data-value="JSON timetable">JSON timetable</button>
+                <hr role="separator" />
+                <button type="button" data-value="Pocket guide PDF">Pocket guide PDF</button>
+              </cm-menu>
+              <div class="pv-progress">
+                <div class="pv-progress__meta"><span>Tickets sold</span><span>92%</span></div>
+                <cm-progress value="92" label="Tickets sold: 92 percent"></cm-progress>
+              </div>
+            </cm-tile>
+          </div>
+
+          <div class="preview__lower">
+            <div class="pv-panel">
+              <span class="pv-kicker pv-kicker--muted">BASE SURFACE / FORM</span>
+              <div class="pv-form">
+                <cm-input
+                  label="Work email"
+                  name="pv-email"
+                  type="email"
+                  placeholder="you@studio.com"
+                  hint="Inherits the base surface."></cm-input>
+                <div class="pv-toggles">
+                  <cm-switch checked label="Density"></cm-switch>
+                  <cm-checkbox checked label="Snap to grid"></cm-checkbox>
+                  <div class="pv-badges">
+                    <cm-badge>Stable</cm-badge>
+                    <cm-badge variant="quiet">No radius</cm-badge>
+                    <cm-badge variant="outline">ESM</cm-badge>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pv-panel">
+              <span class="pv-kicker pv-kicker--muted">BASE SURFACE / TABS</span>
+              <cm-tabs value="day2" label="Festival days" class="pv-tabs">
+                <button slot="tab" type="button" data-value="day2">Day 2</button>
+                <button slot="tab" type="button" data-value="day3">Day 3</button>
+                <div slot="panel" data-value="day2">
+                  <cm-stat value="18" label="shows on day two" size="md"></cm-stat>
+                </div>
+                <div slot="panel" data-value="day3">
+                  <cm-stat value="14" label="shows on day three" size="md"></cm-stat>
+                </div>
+              </cm-tabs>
+            </div>
+          </div>
+
+          <cm-dialog id="pg-dialog" heading="Playground dialog" eyebrow="DIALOG / LIVE PREVIEW">
+            <p>
+              This dialog is a real <code class="inline-code">&lt;cm-dialog&gt;</code> living inside the preview. Whatever you
+              chose for the accent and base theme applies here too.
+            </p>
+            <div slot="footer">
+              <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+              <cm-button variant="accent" data-close-dialog>Looks right</cm-button>
+            </div>
+          </cm-dialog>
+        </div>
+        </cm-cropmarks>
+      </div>
+    </div>
+
+    <div class="pg-output shell">
+      <div class="token-card" data-codeblock>
+        <div class="token-card__bar">
+          <span class="kicker">TOKENS / CSS OUTPUT</span>
+          <button type="button" class="token-copy" data-copy-code>
+            <Icon name="copy" size={14} />
+            <span class="copy-label">Copy tokens</span>
+          </button>
+        </div>
+        <pre id="pg-output" tabindex="0"></pre>
+      </div>
+    </div>
+  </section>
+
+
+</Layout>
+
+<script>
+  import 'cropmark/tile';
+  import 'cropmark/button';
+  import 'cropmark/badge';
+  import 'cropmark/stat';
+  import 'cropmark/progress';
+  import 'cropmark/input';
+  import 'cropmark/switch';
+  import 'cropmark/checkbox';
+  import 'cropmark/tabs';
+  import 'cropmark/menu';
+  import 'cropmark/dialog';
+  import 'cropmark/cropmarks';
+
+  type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky';
+  type BaseId = 'light' | 'dark';
+  type DensityId = 'tight' | 'standard' | 'roomy';
+  type EdgeId = 'none' | 'outline';
+  type CropmarkId = 'none' | 'on';
+
+  interface AccentPreset {
+    label: string;
+    action: string;
+    fg: string;
+    hover: string;
+  }
+
+  interface DensityPreset {
+    label: string;
+    gutter: string;
+    pad: string;
+  }
+
+  const accents: Record<AccentId, AccentPreset> = {
+    cobalt: { label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
+    grass: { label: 'Grass', action: '#0e9f6e', fg: '#06110c', hover: '#0b8760' },
+    clay: { label: 'Clay', action: '#f4522d', fg: '#0b0f0e', hover: '#d94322' },
+    sun: { label: 'Sun', action: '#ffc83d', fg: '#0b0f0e', hover: '#eab22c' },
+    plum: { label: 'Plum', action: '#6f3fa3', fg: '#ffffff', hover: '#5b3189' },
+    sky: { label: 'Sky', action: '#10b5e8', fg: '#05151b', hover: '#0da2d1' },
+  };
+
+  const densities: Record<DensityId, DensityPreset> = {
+    tight: { label: 'Tight', gutter: '2px', pad: '0.875rem' },
+    standard: { label: 'Standard', gutter: '4px', pad: '1.25rem' },
+    roomy: { label: 'Roomy', gutter: '8px', pad: '1.75rem' },
+  };
+
+  const defaults: { accent: AccentId; base: BaseId; density: DensityId; edges: EdgeId; cropmarks: CropmarkId } = {
+    accent: 'cobalt',
+    base: 'light',
+    density: 'standard',
+    edges: 'none',
+    cropmarks: 'none',
+  };
+
+  const state = { ...defaults };
+
+  const preview = document.getElementById('preview');
+  const previewMarks = document.getElementById('pg-cropmarks') as (HTMLElement & { disabled: boolean }) | null;
+  const output = document.getElementById('pg-output');
+  const meta = document.querySelector<HTMLElement>('[data-pv-meta]');
+  const eyebrow = document.querySelector<HTMLElement>('[data-pv-eyebrow]');
+
+  function outputCss(): string {
+    const accent = accents[state.accent];
+    const density = densities[state.density];
+    const edge = state.edges === 'outline' ? '2px' : '0px';
+    const baseComment =
+      state.base === 'dark'
+        ? '/* Base theme: ink. Put data-theme="dark" on <html> (or any ancestor). */'
+        : '/* Base theme: paper. This is the default; no attribute needed. */';
+    const marksComment =
+      state.cropmarks === 'on'
+        ? '\n\n/* Crop marks: import \'cropmark/cropmarks\' and wrap the block in <cm-cropmarks>. */'
+        : '';
+
+    return `${baseComment}
+:root {
+  --cm-action: ${accent.action};
+  --cm-action-fg: ${accent.fg};
+  --cm-action-hover: ${accent.hover};
+  --cm-edge: ${edge};
+  --cm-gutter: ${density.gutter};
+  --cm-tile-pad: ${density.pad};
+}${marksComment}`;
+  }
+
+  function render(): void {
+    if (!preview) return;
+    const accent = accents[state.accent];
+    const density = densities[state.density];
+
+    preview.dataset.theme = state.base;
+    preview.style.setProperty('--cm-action', accent.action);
+    preview.style.setProperty('--cm-action-fg', accent.fg);
+    preview.style.setProperty('--cm-action-hover', accent.hover);
+    preview.style.setProperty('--cm-edge', state.edges === 'outline' ? '2px' : '0px');
+    preview.style.setProperty('--cm-gutter', density.gutter);
+    preview.style.setProperty('--cm-tile-pad', density.pad);
+    if (previewMarks) previewMarks.disabled = state.cropmarks !== 'on';
+
+    const themeLabel = state.base === 'dark' ? 'INK' : 'PAPER';
+    if (meta) meta.textContent = `${themeLabel} / ${accent.label.toUpperCase()} / ${density.gutter.toUpperCase()}`;
+    if (eyebrow) eyebrow.textContent = `PREVIEW / ${themeLabel} / ${accent.label.toUpperCase()}`;
+    if (output) output.textContent = outputCss();
+
+    document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.accent === state.accent));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-base]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.base === state.base));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-density]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.density === state.density));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-edges]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.edges === state.edges));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-cropmarks]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.cropmarks === state.cropmarks));
+    });
+  }
+
+  document.querySelector('.pg-controls')?.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('button');
+    if (!button) return;
+
+    if (button.id === 'pg-reset') {
+      Object.assign(state, defaults);
+      render();
+      return;
+    }
+    if (button.dataset.accent && button.dataset.accent in accents) {
+      state.accent = button.dataset.accent as AccentId;
+    } else if (button.dataset.base && (button.dataset.base === 'light' || button.dataset.base === 'dark')) {
+      state.base = button.dataset.base;
+    } else if (button.dataset.density && button.dataset.density in densities) {
+      state.density = button.dataset.density as DensityId;
+    } else if (button.dataset.edges === 'none' || button.dataset.edges === 'outline') {
+      state.edges = button.dataset.edges;
+    } else if (button.dataset.cropmarks === 'none' || button.dataset.cropmarks === 'on') {
+      state.cropmarks = button.dataset.cropmarks;
+    }
+    render();
+  });
+
+  render();
+</script>
+
+<style>
+  .pg-hero {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .pg-hero__inner {
+    padding: clamp(2rem, 4vw, 4rem) var(--site-pad) clamp(2rem, 3.5vw, 3.5rem);
+  }
+
+  .pg-hero__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .pg-hero__top .kicker {
+    color: var(--cm-paper);
+  }
+
+  .pg-hero__top .kicker :global(svg) {
+    color: var(--cm-sun);
+  }
+
+  .pg-hero__meta {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .pg-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    align-items: end;
+  }
+
+  .pg-hero__title {
+    margin-inline-start: -0.045em;
+    color: var(--cm-paper);
+    font-size: clamp(3.4rem, 9vw, 9.5rem);
+    line-height: 0.82;
+    letter-spacing: -0.065em;
+  }
+
+  .pg-hero__lead {
+    max-inline-size: 46ch;
+    justify-self: end;
+    color: #ddd9cd;
+    font-size: clamp(1rem, 1.3vw, 1.18rem);
+    line-height: 1.48;
+  }
+
+  .pg-body {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+    padding-block: 0 clamp(3.5rem, 6vw, 6rem);
+  }
+
+  .pg-body__inner {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    align-items: start;
+    padding-inline: var(--site-pad);
+  }
+
+  .pg-controls {
+    position: sticky;
+    inset-block-start: calc(var(--site-header-h) + 20px);
+  }
+
+  .ctl {
+    --cm-tile-pad: 20px;
+    display: block;
+  }
+
+  .ctl__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block-end: 16px;
+    border-block-end: 2px solid var(--cm-ink);
+  }
+
+  .ctl__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-block-size: 32px;
+    padding: 0 9px;
+    border: 2px solid currentColor;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cm-ink);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .ctl__reset:hover {
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+  }
+
+  .ctl__group {
+    padding-block: 18px;
+    border-block-end: 2px solid color-mix(in srgb, var(--cm-ink), transparent 82%);
+  }
+
+  .ctl__group:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .ctl__label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-end: 12px;
+    color: var(--cm-ink);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ctl__label span {
+    color: #6b6e67;
+    font-size: 0.5625rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+
+  .ctl__accents {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+  }
+
+  .accent-opt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 48px;
+    padding: 5px 8px 5px 5px;
+    border: 0;
+    border-radius: 0;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-ink);
+    font-family: var(--cm-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 620;
+    text-align: start;
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease);
+  }
+
+  .accent-opt:hover {
+    background: #d8d2c2;
+  }
+
+  .accent-opt[aria-pressed='true'] {
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+  }
+
+  .accent-opt__swatch {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 34px;
+    block-size: 34px;
+    font-family: var(--cm-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 780;
+    letter-spacing: -0.04em;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+  }
+
+  .choices:has(.choice:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .choice {
+    box-sizing: border-box;
+    min-block-size: 40px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 0;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-ink);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease);
+  }
+
+  .choice:hover {
+    background: #d8d2c2;
+  }
+
+  .choice[aria-pressed='true'] {
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+  }
+
+  .ctl__hint {
+    margin-block-start: 9px;
+    color: #5d615b;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .ctl__hint code {
+    padding: 1px 4px;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-ink);
+    font-family: var(--cm-font-mono);
+    font-size: 0.9em;
+  }
+
+  .pg-controls__note {
+    margin-block-start: 14px;
+    padding-inline: 2px;
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .pg-stage {
+    min-inline-size: 0;
+  }
+
+  .pg-stage__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-block-size: 36px;
+    padding: 6px 12px;
+    background: #1b2321;
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pg-stage__bar > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pg-stage__dot {
+    display: inline-block;
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--cm-grass);
+  }
+
+  .pg-stage__bar > span:last-child {
+    color: var(--cm-tone-muted);
+  }
+
+  .pg-stage cm-cropmarks {
+    display: block;
+    margin-block-start: 6px;
+  }
+
+  .preview {
+    --cm-tile-pad: 1.25rem;
+    --cm-gutter: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-gutter);
+    padding: var(--cm-gutter);
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-fg);
+    transition: background-color var(--cm-dur) var(--cm-ease);
+  }
+
+  .preview__mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 28px;
+    padding: clamp(1.2rem, 2.2vw, 1.8rem);
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .pv-kicker {
+    display: block;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .pv-kicker--dim {
+    color: var(--cm-tone-fg);
+  }
+
+  .pv-kicker--muted {
+    color: var(--cm-tone-muted);
+  }
+
+  .pv-title {
+    margin-block-start: 10px;
+    font-size: clamp(1.8rem, 3.2vw, 3rem);
+    font-weight: 760;
+    line-height: 0.95;
+    letter-spacing: -0.048em;
+  }
+
+  .pv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preview__board {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(0, 1.05fr) minmax(0, 1.3fr);
+    gap: var(--cm-gutter);
+  }
+
+  .pv-tile {
+    min-block-size: 230px;
+  }
+
+  .pv-tile--dialog {
+    gap: 12px;
+  }
+
+  .pv-tile--dialog .pv-copy {
+    max-inline-size: 24ch;
+    color: var(--cm-tone-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .pv-tile--dialog cm-button {
+    margin-block-start: auto;
+  }
+
+  .pv-tile--menu {
+    gap: 16px;
+  }
+
+  .pv-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-block-start: auto;
+  }
+
+  .pv-progress__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .preview__lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: var(--cm-gutter);
+  }
+
+  .pv-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-inline-size: 0;
+    padding: clamp(1.1rem, 1.9vw, 1.6rem);
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .pv-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 18px 20px;
+    align-items: start;
+  }
+
+  .pv-toggles {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pv-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-block-start: 2px;
+  }
+
+  .pv-tabs {
+    margin-block-start: 2px;
+  }
+
+  .pg-output {
+    padding: clamp(1.25rem, 2.5vw, 2.5rem) var(--site-pad) 0;
+  }
+
+  .token-card {
+    border: 2px solid #34403c;
+    background: #0b0f0e;
+    color: var(--cm-paper);
+  }
+
+  .token-card__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 9px 8px 16px;
+    border-block-end: 1px solid #26302d;
+    color: var(--cm-tone-muted);
+  }
+
+  .token-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 32px;
+    padding: 0 10px;
+    border: 2px solid #3a4541;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease),
+      border-color 90ms var(--site-ease);
+  }
+
+  .token-copy:hover {
+    background: var(--cm-sun);
+    border-color: var(--cm-sun);
+    color: var(--cm-ink);
+  }
+
+  .token-copy[data-copied] {
+    background: var(--cm-grass);
+    border-color: var(--cm-grass);
+    color: var(--cm-ink);
+  }
+
+  #pg-output {
+    margin: 0;
+    padding: 18px 20px 20px;
+    overflow-x: auto;
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    tab-size: 2;
+  }
+
+  @media (max-width: 1180px) {
+    .pg-body__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .pg-controls {
+      position: static;
+    }
+
+    .ctl {
+      display: block;
+    }
+
+    .pg-controls__note {
+      max-inline-size: 62ch;
+    }
+
+    .preview__board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pv-tile {
+      min-block-size: 210px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .pg-hero__grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .pg-hero__lead {
+      justify-self: start;
+    }
+
+    .pg-hero__meta {
+      display: none;
+    }
+
+    .preview__lower,
+    .pv-form {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .preview__board {
+      grid-template-columns: 1fr;
+    }
+
+    .pv-tile {
+      min-block-size: 0;
+    }
+
+    .preview__mast {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .pv-actions {
+      inline-size: 100%;
+    }
+
+    .pg-stage__bar > span:last-child {
+      display: none;
+    }
+
+    #pg-output {
+      padding: 14px;
+      font-size: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+# CROPMARK
+
+**UI components with hard edges.** Square corners, flat colour blocks, tight gutters, oversized type, zero shadows. Built as framework-agnostic web components so the whole design language travels with each element.
+
+Cropmark is a small UI library (`cropmark` on npm) and a documentation / playground site built with the library itself. The name comes from the printer's crop mark: the mark that shows exactly where the edge is cut.
+
+```
+0px corner radius   4px gutters   2 typefaces   0 outlines by default   1 accent at a time
+```
+
+## What's in the repo
+
+| Path | What it is |
+|---|---|
+| `packages/core` | The `cropmark` npm package: tokens, 14 web components, icon set, TypeScript declarations |
+| `apps/site` | The Astro site: landing page, documentation, live playground, and the Broadside Festival programme showcase |
+| `scripts/treeshake-check.mjs` | Builds one component import at a time and fails if another `cm-*` tag leaks into the output |
+| `tests` | Playwright end-to-end and accessibility tests |
+| `refs` | Local visual references, ignored by git and not used by the site |
+
+## Quick start
+
+```bash
+npm install cropmark
+```
+
+```js
+import 'cropmark/tokens.css';
+import 'cropmark/tile';
+import 'cropmark/stat';
+import 'cropmark/button';
+```
+
+```html
+<cm-tile tone="grass">
+  <cm-stat value="48" label="shows on the bill" size="xl"></cm-stat>
+  <cm-button variant="solid">See line-up</cm-button>
+</cm-tile>
+```
+
+Fonts are not bundled. Cropmark references `Archivo` / `Archivo Variable` and `IBM Plex Mono` with system fallbacks; the site self-hosts them via `@fontsource`.
+
+### The parts (v0.1.0)
+
+| Group | Components |
+|---|---|
+| Surface | `tile` |
+| Actions | `button` |
+| Display | `badge`, `stat`, `progress` |
+| Forms | `input`, `checkbox`, `switch` |
+| Navigation | `tabs`, `accordion`, `menu` |
+| Overlays | `dialog`, `tooltip`, `toast` |
+
+Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element. There is no umbrella import that pulls in all fourteen. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks around any block. Nothing in the library carries crop marks by default.
+
+**Why npm imports instead of copy-in?** shadcn's copy-in model gives you ownership, but it ties source to a framework and turns every upstream fix into manual patching. Cropmark is package-first: each component is still small, readable TypeScript under MIT, but bug fixes ship as version bumps, upgrades stay boring, and unused components never enter your bundle. Theme through CSS custom properties; reach internals through documented `::part` hooks.
+
+Not in 0.1: Select, Radio group, data-table component, date pickers, React wrapper package. The festival programme uses a plain semantic table styled with tokens.
+
+## Design system in one minute
+
+- **Tone contexts.** `tone="grass"` on a `<cm-tile>` (or `data-tone="grass"` on any container) sets a flat colour context. Components inside adapt: solid buttons invert the context, outlines use current text colour, inputs sit on transparent fills, menus pop over in the current tone.
+- **Palette.** `ink`, `paper`, `grass`, `cobalt`, `sky`, `sun`, `clay`, `plum`. Every tone defines `bg`, `fg`, `muted`, `quiet`, `quiet-fg`, `strong`, `strong-fg`, and `focus`. Text pairings are contrast-checked (4.5:1) in unit tests.
+- **Zero radius, few edges.** No radius tokens, no gradients, no blur, no decorative shadows. Outlines are off by default: `--cm-edge` stays `0px` for tiles and toasts unless you opt in (globally or per surface). The dialog top rule (`--cm-dialog-edge`, 6px), open accordion rule (`--cm-accordion-edge`, 3px) and menu panel frame (`--cm-menu-edge`, 2px) are independent tokens, each removable. Focus rings, form-field borders and outline button/badge variants are functional and always stay. Depth comes from colour and contrast.
+- **Crop marks are opt-in.** Nothing wears corner crop marks by default. Wrap any block in `<cm-cropmarks>` when a composition calls for them; tune size, weight, offset and colour with `--cm-cropmark-*` variables.
+- **Progress is one line.** `<cm-progress>` is a single 6px track and fill, with no segments or pill ends.
+- **Type does the work.** Archivo for display and interface; IBM Plex Mono for labels, metadata, and code. Large display type uses tight tracking; labels are uppercase mono.
+- **Motion is a switch.** 90–150ms, tiny translations and colour changes, no springs. `prefers-reduced-motion` zeroes durations and removes transforms.
+- **Theme switch.** `[data-theme="dark"]` flips the base tone from paper to ink. Tones set explicitly stay explicit.
+
+The full token contract, framework notes, tree-shaking numbers, and accessibility notes live in the site documentation at `/docs`.
+
+## Development
+
+Requires Node 22.23+ for Astro 7 (built on Node 26 here) and npm workspaces.
+
+```bash
+npm install
+npm run build        # builds packages/core (tsc) then apps/site (astro build)
+npm run dev          # builds core, starts the docs site dev server
+npm run preview      # serves apps/site/dist at http://127.0.0.1:4321
+npm run check        # type-checks packages/core and runs astro check on the site
+npm run test         # core unit tests + tree-shaking check
+npm run test:e2e     # Playwright tests; it serves apps/site/dist with scripts/serve-dist.mjs automatically
+```
+
+The site is static output in `apps/site/dist`. `npm run preview -w cropmark-site -- --host 127.0.0.1 --port 4321` serves the production build.
+
+### Notes for maintainers
+
+- **Astro 7 + Lit SSR.** `@astrojs/lit@4.3.0` expects an older `@lit-labs/ssr`; the root `package.json` overrides it to `3.2.2`. Astro 7 also does not emit the integration's before-hydration script for raw custom-element tags, so the layout imports `@astrojs/lit/hydration-support.js` explicitly and releases `defer-hydration` attributes after the page parses. All public reactive properties reflect to attributes so raw tags retain their values through SSR. If you upgrade Astro or `@astrojs/lit`, revisit those three pieces first.
+- **Playwright browser.** Tests expect Chromium installed via `npx playwright install chromium`. To reuse an existing Chromium binary, set `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
+- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.3 kB, button 7.2 kB, toast 8.6 kB, menu 9.3 kB, cropmarks helper 6.1 kB; `tokens.css` 1.4 kB; `layout.css` 0.4 kB.
+- **Domain.** The site is configured for `https://cropmark.dev` (`site` in `astro.config.mjs`, per-page canonical URLs, and `apps/site/public/CNAME` for GitHub Pages).
+
+## License
+
+Code is MIT licensed (see `LICENSE`). Archivo and IBM Plex Mono are self-hosted via Fontsource under the SIL Open Font License.

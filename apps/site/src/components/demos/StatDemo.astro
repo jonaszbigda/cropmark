@@ -1,0 +1,37 @@
+<div class="demo-grid demo-grid--3 stat-demo">
+  <cm-tile tone="ink" class="stat-demo__tile stat-demo__tile--tall">
+    <cm-stat value="11,454" label="tickets gone" size="lg"></cm-stat>
+  </cm-tile>
+  <cm-tile tone="grass" class="stat-demo__tile stat-demo__tile--tall">
+    <cm-stat value="48" label="shows on the bill" size="lg"></cm-stat>
+  </cm-tile>
+  <cm-tile tone="sun" class="stat-demo__tile stat-demo__tile--tall">
+    <cm-stat value="92%" label="of tickets sold" size="lg"></cm-stat>
+  </cm-tile>
+  <cm-tile variant="quiet" class="stat-demo__tile">
+    <cm-stat value="21" label="sold out shows" note="Of 48 across three days and six stages." size="md"></cm-stat>
+  </cm-tile>
+  <cm-tile variant="quiet" class="stat-demo__tile">
+    <cm-stat value="03" label="late additions" note="Confirmed in the last seven days." size="md"></cm-stat>
+  </cm-tile>
+  <cm-tile variant="quiet" class="stat-demo__tile">
+    <cm-stat value="06" label="stages open" note="Gates at 16:00, first set at 17:30." size="md"></cm-stat>
+  </cm-tile>
+</div>
+
+<style>
+  .stat-demo__tile {
+    --cm-tile-pad: clamp(1rem, 1.8vw, 1.5rem);
+    min-block-size: 132px;
+  }
+
+  .stat-demo__tile--tall {
+    min-block-size: 168px;
+  }
+
+  @media (max-width: 600px) {
+    .stat-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

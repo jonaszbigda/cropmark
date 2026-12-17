@@ -1,0 +1,31 @@
+{
+  "name": "cropmark-repo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "apps/site"
+  ],
+  "scripts": {
+    "build": "npm run build -w cropmark && npm run build -w cropmark-site",
+    "build:core": "npm run build -w cropmark",
+    "build:site": "npm run build -w cropmark-site",
+    "dev": "npm run build -w cropmark && npm run dev -w cropmark-site",
+    "preview": "npm run preview -w cropmark-site",
+    "check": "npm run check -w cropmark && npm run check -w cropmark-site",
+    "check:core": "npm run check -w cropmark",
+    "check:site": "npm run check -w cropmark-site",
+    "test": "npm run build:core && npm run test -w cropmark && npm run test:treeshake",
+    "test:e2e": "playwright test",
+    "test:treeshake": "node scripts/treeshake-check.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "@lit-labs/ssr": "3.2.2"
+  }
+}

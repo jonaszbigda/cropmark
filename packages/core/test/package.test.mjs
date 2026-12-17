@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ICON_NAMES, ICON_PATHS } from '../dist/icons.js';
+
+const root = resolve(import.meta.dirname, '..');
+const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+
+const COMPONENTS = [
+  'tile',
+  'button',
+  'badge',
+  'stat',
+  'progress',
+  'input',
+  'checkbox',
+  'switch',
+  'tabs',
+  'accordion',
+  'menu',
+  'dialog',
+  'tooltip',
+  'toast',
+];
+
+test('package: every component has its own export entry and built module', () => {
+  for (const name of COMPONENTS) {
+    const entry = pkg.exports[`./${name}`];
+    assert.ok(entry, `missing export for ${name}`);
+    assert.ok(existsSync(resolve(root, entry.import)), `missing built module for ${name}: ${entry.import}`);
+    assert.ok(existsSync(resolve(root, entry.types)), `missing declarations for ${name}: ${entry.types}`);
+  }
+});
+
+test('package: helpers have their own export entry and built module', () => {
+  const entry = pkg.exports['./cropmarks'];
+  assert.ok(entry, 'missing export for cropmarks helper');
+  assert.ok(existsSync(resolve(root, entry.import)));
+  assert.ok(existsSync(resolve(root, entry.types)));
+});
+
+test('package: tokens and layout CSS are exported and built', () => {
+  assert.ok(pkg.exports['./tokens.css']);
+  assert.ok(pkg.exports['./layout.css']);
+  assert.ok(existsSync(resolve(root, 'dist/tokens.css')));
+  assert.ok(existsSync(resolve(root, 'dist/layout.css')));
+});
+
+test('package: ESM-only, side-effect entries declared, no runtime dependency beyond Lit', () => {
+  assert.equal(pkg.type, 'module');
+  assert.ok(Array.isArray(pkg.sideEffects));
+  assert.ok(pkg.sideEffects.includes('./dist/components/*.js'));
+  assert.deepEqual(Object.keys(pkg.dependencies), ['lit']);
+});
+
+test('package: there is no root barrel entry that pulls in every component', () => {
+  assert.equal(pkg.exports['.'], undefined);
+  assert.equal(pkg.main, undefined);
+});
+
+test('icons: icon set is populated and every icon has path data', () => {
+  assert.ok(ICON_NAMES.length >= 24);
+  for (const name of ICON_NAMES) {
+    assert.ok(Array.isArray(ICON_PATHS[name]) && ICON_PATHS[name].length > 0, `icon ${name} has no paths`);
+    for (const d of ICON_PATHS[name]) assert.match(d, /^[Mm]/);
+  }
+  for (const required of ['arrow-right', 'check', 'x', 'copy', 'chevron-down', 'rotate', 'warning', 'alert']) {
+    assert.ok(ICON_NAMES.includes(required), `missing required icon ${required}`);
+  }
+});

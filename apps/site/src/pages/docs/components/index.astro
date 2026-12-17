@@ -1,0 +1,67 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DocsLayout from '../../../components/DocsLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { CATEGORIES, COMPONENTS } from '../../../data/components';
+import 'cropmark/button';
+
+const categoryLead: Record<string, string> = {
+  surface: 'The rectangle everything else sits on.',
+  actions: 'Triggers that adapt to the tone they land on.',
+  display: 'Numbers, labels and meters. Nothing decorative.',
+  forms: 'Square fields and toggles with native semantics.',
+  navigation: 'Tabs, accordions and menus for moving around.',
+  overlays: 'Dialogs, tooltips and toasts that sit above the grid.',
+};
+---
+
+<Layout
+  title="Components — Cropmark"
+  description="All fourteen Cropmark components: tiles, buttons, badges, stats, progress, form controls, navigation and overlays."
+  themeToggle
+>
+  <DocsLayout
+    path="/docs/components"
+    section="Index"
+    index="14"
+    title="The parts."
+    lead="Fourteen components built on one rectangle. Each one is a separate entry point, themeable with the same tokens, and documented with a live example you can poke at."
+  >
+    <p class="docs-lead">
+      Start anywhere. Every part page has a working demo, the API, keyboard notes and copyable markup. If you are new
+      here, read the <a href="/docs">getting-started guide</a> first.
+    </p>
+
+    {
+      CATEGORIES.map((category) => {
+        const items = COMPONENTS.filter((component) => component.category === category.id);
+        return (
+          <section class="docs-section part-index-group">
+            <h2>{category.label}</h2>
+            <p class="docs-muted">{categoryLead[category.id]}</p>
+            <div class="part-index">
+              {items.map((component) => (
+                <a href={`/docs/components/${component.slug}`}>
+                  <strong>{component.name}</strong>
+                  <code>{component.tag}</code>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })
+    }
+
+    <div class="docs-actions">
+      <cm-button variant="solid" href="/docs#install">
+        Install Cropmark
+        <Icon slotName="icon" name="arrow-down" size={17} />
+      </cm-button>
+      <cm-button variant="outline" href="/playground">Try the playground</cm-button>
+    </div>
+  </DocsLayout>
+</Layout>
+
+<script>
+  import 'cropmark/button';
+</script>

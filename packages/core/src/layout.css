@@ -1,0 +1,47 @@
+/* Optional layout helpers. Prefer your own CSS for page layout; these keep you on the grid. */
+
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cm-cols, 12), minmax(0, 1fr));
+  gap: var(--cm-gap, var(--cm-gutter));
+}
+
+.cm-grid > * {
+  min-width: 0;
+}
+
+.cm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-gap, var(--cm-space-4));
+}
+
+.cm-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cm-gap, var(--cm-gutter));
+}
+
+.cm-span-1 { grid-column: span 1 / span 1; }
+.cm-span-2 { grid-column: span 2 / span 2; }
+.cm-span-3 { grid-column: span 3 / span 3; }
+.cm-span-4 { grid-column: span 4 / span 4; }
+.cm-span-5 { grid-column: span 5 / span 5; }
+.cm-span-6 { grid-column: span 6 / span 6; }
+.cm-span-7 { grid-column: span 7 / span 7; }
+.cm-span-8 { grid-column: span 8 / span 8; }
+.cm-span-9 { grid-column: span 9 / span 9; }
+.cm-span-10 { grid-column: span 10 / span 10; }
+.cm-span-11 { grid-column: span 11 / span 11; }
+.cm-span-12 { grid-column: span 12 / span 12; }
+
+.cm-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .cm-hide-mobile {
+    display: none !important;
+  }
+}

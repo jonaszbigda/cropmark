@@ -1,0 +1,61 @@
+<div class="demo-stack badge-demo">
+  <div class="demo-panel badge-demo__panel">
+    <p class="demo-label">ON THE BASE SURFACE · SOLID / QUIET / OUTLINE</p>
+    <div class="demo-row">
+      <cm-badge variant="solid">Stable</cm-badge>
+      <cm-badge variant="quiet">4px gutter</cm-badge>
+      <cm-badge variant="outline">ESM only</cm-badge>
+      <cm-badge variant="outline">No radius</cm-badge>
+      <cm-badge variant="quiet">Lit 3</cm-badge>
+    </div>
+  </div>
+
+  <div class="demo-panel badge-demo__panel badge-demo__panel--quiet" data-tone="paper">
+    <p class="demo-label">QUIET VARIANTS · ONE PER TONE</p>
+    <div class="demo-row">
+      <cm-badge tone="grass" variant="quiet">Grass</cm-badge>
+      <cm-badge tone="sky" variant="quiet">Sky</cm-badge>
+      <cm-badge tone="sun" variant="quiet">Sun</cm-badge>
+      <cm-badge tone="clay" variant="quiet">Clay</cm-badge>
+      <cm-badge tone="cobalt" variant="quiet">Cobalt</cm-badge>
+      <cm-badge tone="plum" variant="quiet">Plum</cm-badge>
+      <cm-badge tone="ink" variant="quiet">Ink</cm-badge>
+    </div>
+  </div>
+
+  <div class="demo-panel badge-demo__panel badge-demo__panel--ink" data-tone="ink">
+    <p class="demo-label">ON INK · SOLID / QUIET / OUTLINE</p>
+    <div class="demo-row">
+      <cm-badge tone="ink" variant="solid">P1</cm-badge>
+      <cm-badge tone="ink" variant="quiet">P2</cm-badge>
+      <cm-badge tone="ink" variant="outline">P3</cm-badge>
+      <cm-badge tone="ink" variant="outline">Unassigned</cm-badge>
+    </div>
+  </div>
+</div>
+
+<style>
+  .badge-demo {
+    inline-size: 100%;
+    gap: var(--cm-gutter);
+  }
+
+  .badge-demo__panel {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .badge-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .badge-demo__panel--quiet {
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-quiet-fg);
+  }
+
+  .badge-demo__panel--ink {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+</style>

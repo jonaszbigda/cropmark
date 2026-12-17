@@ -1,0 +1,282 @@
+---
+import CropMark from './CropMark.astro';
+import Icon from './Icon.astro';
+import 'cropmark/menu';
+
+interface Props {
+  path?: string;
+  themeToggle?: boolean;
+}
+
+const { path = '/', themeToggle = false } = Astro.props;
+
+const nav = [
+  { label: 'Components', href: '/docs/components' },
+  { label: 'Docs', href: '/docs' },
+  { label: 'Playground', href: '/playground' },
+  { label: 'Showcase', href: '/showcase/festival' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/docs/components') return path.startsWith('/docs/components');
+  if (href === '/docs') return path.startsWith('/docs') && !path.startsWith('/docs/components');
+  return path.startsWith(href);
+}
+---
+
+<header class="site-header" data-tone="ink">
+  <div class="site-header__inner shell">
+    <a class="brand" href="/" aria-label="Cropmark home">
+      <CropMark size={24} stroke={2.8} />
+      <span class="brand__word">CROPMARK</span>
+      <span class="brand__tag" aria-hidden="true">UI LIBRARY</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      {
+        nav.map((item) => (
+          <a
+            class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-actions">
+      {
+        themeToggle && (
+          <button
+            type="button"
+            class="square-action theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+            title="Switch colour theme"
+          >
+            <span class="theme-icon theme-icon--moon"><Icon name="moon" size={17} /></span>
+            <span class="theme-icon theme-icon--sun"><Icon name="sun" size={17} /></span>
+          </button>
+        )
+      }
+      <span class="version" aria-label="Version 0.1.0">v0.1.0</span>
+      <a class="install-link" href="/docs#install">Install</a>
+    </div>
+
+    <div class="mobile-menu">
+      <cm-menu label="Menu" variant="outline">
+        {
+          nav.map((item) => (
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))
+        }
+        <a href="/docs#install">Install</a>
+      </cm-menu>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 100;
+    background: var(--cm-ink);
+    color: var(--cm-paper);
+    border-block-end: 2px solid #1b2321;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: stretch;
+    min-block-size: var(--site-header-h);
+    padding-inline: var(--site-pad);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    color: var(--cm-paper);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand :global(svg) {
+    color: var(--cm-sun);
+    flex: none;
+  }
+
+  .brand__word {
+    font-family: var(--cm-font-sans);
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    transform: translateY(1px);
+  }
+
+  .brand__tag {
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid #39413e;
+    color: var(--cm-sun);
+    font-family: var(--cm-font-mono);
+    font-size: 0.5625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: stretch;
+    margin-inline-start: auto;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    block-size: calc(var(--site-header-h) - 2px);
+    padding: 0 14px;
+    color: var(--cm-paper);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease);
+  }
+
+  .nav-link:hover {
+    background: var(--cm-grass);
+    color: var(--cm-ink);
+  }
+
+  .nav-link.is-active {
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid var(--cm-sun);
+    outline-offset: -4px;
+  }
+
+  .site-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding-inline-start: 14px;
+  }
+
+  .square-action {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 2px solid var(--cm-paper);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cm-paper);
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease);
+  }
+
+  .square-action:hover {
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+  }
+
+  .theme-icon {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .version {
+    padding: 5px 6px;
+    background: var(--cm-sun);
+    color: var(--cm-ink);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .install-link {
+    display: inline-flex;
+    align-items: center;
+    block-size: 36px;
+    padding: 0 14px;
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 90ms var(--site-ease);
+  }
+
+  .install-link:hover {
+    background: var(--cm-sun);
+  }
+
+  .mobile-menu {
+    display: none;
+    align-items: center;
+    margin-inline-start: auto;
+    padding-inline-start: 10px;
+  }
+
+  @media (max-width: 1020px) {
+    .site-nav {
+      display: none;
+    }
+
+    .site-actions {
+      margin-inline-start: auto;
+      padding-inline-start: 10px;
+    }
+
+    .mobile-menu {
+      display: flex;
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (max-width: 660px) {
+    .brand__tag,
+    .version,
+    .install-link {
+      display: none;
+    }
+
+    .brand {
+      gap: 8px;
+    }
+
+    .brand__word {
+      font-size: 1.1rem;
+    }
+  }
+</style>

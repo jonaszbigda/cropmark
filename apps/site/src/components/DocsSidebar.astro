@@ -1,0 +1,59 @@
+---
+import { CATEGORIES, COMPONENTS } from '../data/components';
+import Icon from './Icon.astro';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+
+const guide = [
+  { label: 'Install', href: '/docs#install' },
+  { label: 'Quick start', href: '/docs#quick-start' },
+  { label: 'Theming & tokens', href: '/docs#theming' },
+  { label: 'Edges & crop marks', href: '/docs#edges' },
+  { label: 'Frameworks', href: '/docs#frameworks' },
+  { label: 'Tree-shaking', href: '/docs#tree-shaking' },
+  { label: 'Accessibility', href: '/docs#accessibility' },
+];
+---
+
+<nav class="side-nav" aria-label="Documentation">
+  <a class="side-nav__home" href="/docs">
+    <span>Documentation</span>
+    <Icon name="arrow-up-right" size={14} />
+  </a>
+
+  <div class="side-nav__group">
+    <p class="side-nav__title">Guide</p>
+    {
+      guide.map((item) => (
+        <a class="side-nav__link" href={item.href}>
+          {item.label}
+        </a>
+      ))
+    }
+  </div>
+
+  {
+    CATEGORIES.map((category) => (
+      <div class="side-nav__group">
+        <p class="side-nav__title">{category.label}</p>
+        {COMPONENTS.filter((component) => component.category === category.id).map((component) => {
+          const href = `/docs/components/${component.slug}`;
+          return (
+            <a
+              class="side-nav__link"
+              href={href}
+              aria-current={path === href ? 'page' : undefined}
+            >
+              <span>{component.name}</span>
+              <code>{component.tag.replace(/[<>]/g, '')}</code>
+            </a>
+          );
+        })}
+      </div>
+    ))
+  }
+</nav>

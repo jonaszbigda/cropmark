@@ -1,0 +1,238 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DocsLayout from '../../../components/DocsLayout.astro';
+import ComponentDemo from '../../../components/ComponentDemo.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+import {
+  COMPONENTS,
+  categoryLabel,
+  componentNumber,
+  type ComponentDoc,
+} from '../../../data/components';
+
+import 'cropmark/tile';
+import 'cropmark/button';
+import 'cropmark/badge';
+import 'cropmark/stat';
+import 'cropmark/progress';
+import 'cropmark/input';
+import 'cropmark/checkbox';
+import 'cropmark/switch';
+import 'cropmark/tabs';
+import 'cropmark/accordion';
+import 'cropmark/menu';
+import 'cropmark/dialog';
+import 'cropmark/tooltip';
+import 'cropmark/toast';
+
+export function getStaticPaths() {
+  return COMPONENTS.map((doc, index) => ({
+    params: { slug: doc.slug },
+    props: { doc, index },
+  }));
+}
+
+interface Props {
+  doc: ComponentDoc;
+  index: number;
+}
+
+const { doc, index } = Astro.props;
+const previous = index > 0 ? COMPONENTS[index - 1] : undefined;
+const next = index < COMPONENTS.length - 1 ? COMPONENTS[index + 1] : undefined;
+const path = `/docs/components/${doc.slug}`;
+const title = `${doc.name} — Cropmark`;
+---
+
+<Layout title={title} description={doc.summary} themeToggle>
+  <DocsLayout
+    path={path}
+    section={categoryLabel(doc.category)}
+    index={componentNumber(doc.slug)}
+    title={doc.name}
+    tag={doc.tag}
+    lead={doc.summary}
+  >
+    <ComponentDemo slug={doc.slug} />
+
+    <section class="docs-section" id="usage">
+      <h2>Usage</h2>
+      <CodeBlock code={doc.example} lang={doc.slug === 'toast' ? 'js' : 'html'} label={doc.slug === 'toast' ? 'JavaScript' : 'HTML'} />
+    </section>
+
+    <section class="docs-section" id="api">
+      <h2>API</h2>
+
+      <h3>Attributes &amp; properties</h3>
+      <div class="table-scroll" tabindex="0">
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th scope="col">Attribute / property</th>
+              <th scope="col">Type</th>
+              <th scope="col">Default</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              doc.attrs.map((attr) => (
+                <tr>
+                  <td><code>{attr.name}</code></td>
+                  <td><code>{attr.type}</code></td>
+                  <td>{attr.default}</td>
+                  <td>{attr.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      {
+        doc.slots.length > 0 && (
+          <>
+            <h3>Slots</h3>
+            <div class="table-scroll" tabindex="0">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Slot</th>
+                    <th scope="col">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {doc.slots.map((slot) => (
+                    <tr>
+                      <td><code>{slot.name}</code></td>
+                      <td>{slot.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )
+      }
+
+      {
+        doc.events.length > 0 && (
+          <>
+            <h3>Events</h3>
+            <div class="table-scroll" tabindex="0">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Event</th>
+                    <th scope="col">Detail</th>
+                    <th scope="col">When it fires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {doc.events.map((event) => (
+                    <tr>
+                      <td><code>{event.name}</code></td>
+                      <td><code>{event.detail}</code></td>
+                      <td>{event.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )
+      }
+
+      {
+        doc.methods && doc.methods.length > 0 && (
+          <>
+            <h3>Methods</h3>
+            <div class="table-scroll" tabindex="0">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col">Signature</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {doc.methods.map((method) => (
+                    <tr>
+                      <td><code>{method.name}</code></td>
+                      <td><code>{method.signature}</code></td>
+                      <td>{method.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )
+      }
+
+      <h3>CSS parts</h3>
+      <div class="stat-line">
+        {doc.parts.map((part) => <span>part={part}</span>)}
+      </div>
+    </section>
+
+    <section class="docs-section" id="accessibility">
+      <h2>Keyboard &amp; accessibility</h2>
+      <h3>Keyboard</h3>
+      <ul class="docs-list">
+        {doc.keyboard.map((item) => <li>{item}</li>)}
+      </ul>
+      <h3>Notes</h3>
+      <ul class="docs-list">
+        {doc.notes.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <nav class="doc-pager" aria-label="Component pages">
+      {
+        previous ? (
+          <a href={`/docs/components/${previous.slug}`}>
+            <span>← Previous · {previous.tag}</span>
+            <strong>{previous.name}</strong>
+          </a>
+        ) : (
+          <a href="/docs/components">
+            <span>← Index</span>
+            <strong>All components</strong>
+          </a>
+        )
+      }
+      {
+        next ? (
+          <a href={`/docs/components/${next.slug}`}>
+            <span>Next · {next.tag} →</span>
+            <strong>{next.name}</strong>
+          </a>
+        ) : (
+          <a href="/docs">
+            <span>Back to guide →</span>
+            <strong>Documentation</strong>
+          </a>
+        )
+      }
+    </nav>
+  </DocsLayout>
+</Layout>
+
+<script>
+  import 'cropmark/tile';
+  import 'cropmark/button';
+  import 'cropmark/badge';
+  import 'cropmark/stat';
+  import 'cropmark/progress';
+  import 'cropmark/input';
+  import 'cropmark/checkbox';
+  import 'cropmark/switch';
+  import 'cropmark/tabs';
+  import 'cropmark/accordion';
+  import 'cropmark/menu';
+  import 'cropmark/dialog';
+  import 'cropmark/tooltip';
+  import 'cropmark/toast';
+</script>

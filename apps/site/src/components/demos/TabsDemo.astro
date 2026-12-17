@@ -1,0 +1,132 @@
+<div class="tabs-demo" data-tone="paper">
+  <cm-tabs value="fri" label="Festival days">
+    <button slot="tab" type="button" data-value="fri">Friday</button>
+    <button slot="tab" type="button" data-value="sat">Saturday</button>
+    <button slot="tab" type="button" data-value="sun">Sunday</button>
+    <button slot="tab" type="button" data-value="mon" disabled>Monday (closed)</button>
+
+    <div slot="panel" data-value="fri" class="tabs-demo__panel">
+      <cm-stat value="16" label="shows on day one" size="lg"></cm-stat>
+      <p class="demo-muted">
+        Gates open at 16:00. Use the arrow keys to move between tabs — selection follows focus, and disabled tabs are
+        skipped.
+      </p>
+    </div>
+
+    <div slot="panel" data-value="sat" class="tabs-demo__panel">
+      <div class="tabs-demo__badges">
+        <cm-badge>Main Stage · 4</cm-badge>
+        <cm-badge variant="quiet">Harbour · 3</cm-badge>
+        <cm-badge variant="quiet">Warehouse · 3</cm-badge>
+        <cm-badge variant="outline">Sold out · 21</cm-badge>
+      </div>
+      <p class="demo-muted">
+        Saturday is the big one: eighteen shows across six stages, with the late room running past 01:00.
+      </p>
+    </div>
+
+    <div slot="panel" data-value="sun" class="tabs-demo__panel">
+      <div class="tabs-demo__routes">
+        <div><span class="demo-kicker">MAIN STAGE</span><strong>Closing set</strong><span>21:30 · sold out</span></div>
+        <div><span class="demo-kicker">HARBOUR</span><strong>Sunset session</strong><span>19:45 · on sale</span></div>
+        <div><span class="demo-kicker">CHAPEL</span><strong>Late choir</strong><span>22:00 · free</span></div>
+      </div>
+    </div>
+
+    <div slot="panel" data-value="mon" class="tabs-demo__panel">
+      <p class="demo-muted">The grounds are closed on Monday. Disabled tabs stay out of the keyboard order.</p>
+    </div>
+  </cm-tabs>
+
+  <p class="demo-muted tabs-demo__event">Selected value: <code data-tabs-value>fri</code></p>
+</div>
+
+<script>
+  const demo = document.querySelector('.tabs-demo');
+  const label = demo?.querySelector<HTMLElement>('[data-tabs-value]');
+  demo?.addEventListener('cm-tab-change', (event) => {
+    if (label) label.textContent = String((event as CustomEvent<{ value: string }>).detail.value);
+  });
+</script>
+
+<style>
+  .tabs-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    inline-size: 100%;
+    padding: 22px;
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .tabs-demo__panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 18px 28px;
+  }
+
+  .tabs-demo__panel .demo-muted {
+    max-inline-size: 44ch;
+  }
+
+  .tabs-demo__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-block-size: 76px;
+  }
+
+  .tabs-demo__routes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+    inline-size: 100%;
+  }
+
+  .tabs-demo__routes > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-quiet-fg);
+  }
+
+  .tabs-demo__routes strong {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .tabs-demo__routes span:last-child {
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+  }
+
+  .tabs-demo__event {
+    margin: 0;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+  }
+
+  .tabs-demo__event code {
+    background: var(--cm-tone-strong);
+    color: var(--cm-tone-strong-fg);
+    padding: 3px 6px;
+  }
+
+  @media (max-width: 640px) {
+    .tabs-demo {
+      padding: 16px;
+    }
+
+    .tabs-demo__routes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

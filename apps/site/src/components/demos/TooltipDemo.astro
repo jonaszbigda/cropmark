@@ -1,0 +1,73 @@
+---
+import Icon from '../Icon.astro';
+---
+
+<div class="tooltip-demo">
+  <div class="demo-panel tooltip-demo__panel">
+    <p class="demo-label">HOVER OR FOCUS A BUTTON</p>
+    <div class="demo-row">
+      <cm-tooltip text="Search the line-up">
+        <button class="demo-icon-btn" type="button" aria-label="Search the line-up">
+          <Icon name="search" size={18} />
+        </button>
+      </cm-tooltip>
+      <cm-tooltip text="Copy the sharing link">
+        <button class="demo-icon-btn" type="button" aria-label="Copy the sharing link">
+          <Icon name="copy" size={18} />
+        </button>
+      </cm-tooltip>
+      <cm-tooltip text="Download the pocket guide">
+        <button class="demo-icon-btn" type="button" aria-label="Download the pocket guide">
+          <Icon name="download" size={18} />
+        </button>
+      </cm-tooltip>
+      <cm-tooltip text="Filter by stage">
+        <button class="demo-icon-btn" type="button" aria-label="Filter by stage">
+          <Icon name="filter" size={18} />
+        </button>
+      </cm-tooltip>
+      <cm-tooltip text="Disabled tooltips do not open">
+        <button class="demo-icon-btn" type="button" aria-label="Unavailable action" disabled>
+          <Icon name="sliders" size={18} />
+        </button>
+      </cm-tooltip>
+    </div>
+    <p class="demo-muted">
+      Hover waits 350ms. Keyboard focus opens immediately. Escape hides it. The tip is a top-layer popover, so it is
+      never clipped by a tile edge.
+    </p>
+  </div>
+</div>
+
+<style>
+  .tooltip-demo {
+    inline-size: 100%;
+  }
+
+  .tooltip-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .tooltip-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .tooltip-demo__panel .demo-muted {
+    max-inline-size: 54ch;
+  }
+
+  .tooltip-demo .demo-icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .tooltip-demo .demo-icon-btn:disabled:hover {
+    background: transparent;
+    color: inherit;
+  }
+
+  .tooltip-demo .demo-icon-btn:disabled:hover :global(svg) {
+    color: inherit;
+  }
+</style>

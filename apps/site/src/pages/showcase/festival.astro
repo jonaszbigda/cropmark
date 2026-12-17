@@ -1,0 +1,1038 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CropMark from '../../components/CropMark.astro';
+import Icon from '../../components/Icon.astro';
+
+import 'cropmark/tile';
+import 'cropmark/button';
+import 'cropmark/badge';
+import 'cropmark/stat';
+import 'cropmark/progress';
+import 'cropmark/input';
+import 'cropmark/switch';
+import 'cropmark/tabs';
+import 'cropmark/menu';
+import 'cropmark/dialog';
+
+type StageId = 'main' | 'harbour' | 'chapel' | 'warehouse' | 'garden' | 'late';
+type ActStatus = 'Sold out' | 'On sale' | 'Free' | 'Late add';
+type DayId = 'Day 2' | 'Day 3';
+
+interface Act {
+  time: string;
+  artist: string;
+  stage: StageId;
+  stageLabel: string;
+  day: DayId;
+  status: ActStatus;
+}
+
+const acts: Act[] = [
+  { time: '18:00', artist: 'Mara Vane', stage: 'main', stageLabel: 'Main Stage', day: 'Day 2', status: 'Sold out' },
+  { time: '19:30', artist: 'Kite Theory', stage: 'harbour', stageLabel: 'Harbour', day: 'Day 2', status: 'On sale' },
+  { time: '20:00', artist: 'The Long Rooms', stage: 'chapel', stageLabel: 'Chapel', day: 'Day 2', status: 'Sold out' },
+  { time: '20:15', artist: 'Osei & The Quiet', stage: 'main', stageLabel: 'Main Stage', day: 'Day 2', status: 'On sale' },
+  { time: '21:00', artist: 'Glasshouse Choir', stage: 'warehouse', stageLabel: 'Warehouse', day: 'Day 2', status: 'On sale' },
+  { time: '21:30', artist: 'Lumen Field', stage: 'harbour', stageLabel: 'Harbour', day: 'Day 2', status: 'Sold out' },
+  { time: '22:00', artist: 'Paper Satellites', stage: 'garden', stageLabel: 'Garden', day: 'Day 2', status: 'Free' },
+  { time: '22:15', artist: 'Nadia Sol', stage: 'main', stageLabel: 'Main Stage', day: 'Day 2', status: 'Sold out' },
+  { time: '22:45', artist: 'Low Atlas', stage: 'chapel', stageLabel: 'Chapel', day: 'Day 2', status: 'On sale' },
+  { time: '23:15', artist: 'Static Bloom', stage: 'warehouse', stageLabel: 'Warehouse', day: 'Day 2', status: 'Late add' },
+  { time: '23:45', artist: 'Juniper Radio', stage: 'garden', stageLabel: 'Garden', day: 'Day 2', status: 'On sale' },
+  { time: '00:30', artist: 'DJ Morrow', stage: 'late', stageLabel: 'Late Room', day: 'Day 3', status: 'Late add' },
+];
+
+const stageFilters = [
+  { id: 'all', label: 'All' },
+  { id: 'main', label: 'Main Stage' },
+  { id: 'harbour', label: 'Harbour' },
+  { id: 'chapel', label: 'Chapel' },
+  { id: 'warehouse', label: 'Warehouse' },
+  { id: 'garden', label: 'Garden' },
+  { id: 'late', label: 'Late Room' },
+];
+
+const filterCounts: Record<string, number> = { all: acts.length, main: 0, harbour: 0, chapel: 0, warehouse: 0, garden: 0, late: 0 };
+for (const act of acts) filterCounts[act.stage] = (filterCounts[act.stage] ?? 0) + 1;
+
+const statusTone: Record<ActStatus, string> = {
+  'Sold out': 'clay',
+  'On sale': 'grass',
+  Free: 'ink',
+  'Late add': 'sun',
+};
+
+const stages = [
+  { id: '01', name: 'Main Stage', meta: '5,000 capacity · 96% sold', progress: 96, status: 'Open', tone: 'grass' },
+  { id: '02', name: 'Harbour', meta: '2,500 capacity · 88% sold', progress: 88, status: 'Open', tone: 'grass' },
+  { id: '03', name: 'Chapel', meta: '1,000 capacity · 100% sold', progress: 100, status: 'Sold out', tone: 'clay' },
+  { id: '04', name: 'Warehouse', meta: '1,800 capacity · 91% sold', progress: 91, status: 'Open', tone: 'grass' },
+  { id: '05', name: 'Garden', meta: '1,450 capacity · 87% sold', progress: 87, status: 'Open', tone: 'grass' },
+  { id: '06', name: 'Late Room', meta: '700 capacity · 96% sold', progress: 96, status: 'Open', tone: 'grass' },
+];
+---
+
+<Layout
+  title="Broadside Festival — Cropmark showcase"
+  description="A working festival programme built entirely from Cropmark components: tabs, stat tiles, stage filters, a line-up table, a menu, a dialog and toasts."
+>
+  <!-- HERO -->
+  <section class="fest-hero" data-tone="ink">
+    <div class="fest-hero__inner shell band">
+      <div class="fest-hero__top">
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> BROADSIDE / FESTIVAL OF SOUND</span>
+        <span class="fest-hero__stamp">22–24 MAY 2026 · HARBOUR DISTRICT · DAY 2</span>
+      </div>
+      <h1 class="display fest-hero__title">48 acts.<br />6 stages. 3 days.</h1>
+      <div class="fest-hero__copy">
+        <p class="fest-hero__lead">
+          Day two is underway across six stages in the Harbour District. Twenty-one of forty-eight shows are sold out,
+          three acts were added late, and 92% of tickets are gone.
+        </p>
+        <p class="fest-hero__note">
+          This is a live Cropmark showcase, not a screenshot. Filter the line-up by stage, wander through the stages, add
+          a late addition, export the programme — every control is a real component from the library wearing nothing but
+          the tokens.
+        </p>
+        <div class="fest-hero__actions">
+          <cm-button variant="solid" href="#programme">
+            Jump to the programme
+            <Icon slotName="icon" name="arrow-down" size={17} />
+          </cm-button>
+          <cm-button variant="outline" href="/docs/components">See the parts</cm-button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNAPSHOT -->
+  <section class="fest-snap" data-tone="grass">
+    <div class="fest-snap__inner shell band">
+      <div class="fest-snap__head">
+        <h2 class="fest-snap__title">Where the festival stands</h2>
+        <span class="kicker">SNAPSHOT / 14:20</span>
+      </div>
+
+      <div class="fest-snap__tiles">
+        <cm-tile tone="ink" class="snap-tile">
+          <cm-stat data-kpi-shows value="48" label="shows on the bill" size="lg"></cm-stat>
+        </cm-tile>
+        <cm-tile variant="quiet" class="snap-tile">
+          <cm-stat value="06" label="stages open" size="lg"></cm-stat>
+        </cm-tile>
+        <cm-tile variant="quiet" class="snap-tile">
+          <cm-stat data-kpi-soldout value="21" label="shows sold out" size="lg"></cm-stat>
+        </cm-tile>
+        <cm-tile variant="quiet" class="snap-tile">
+          <cm-stat data-kpi-late value="03" label="late additions" size="lg"></cm-stat>
+        </cm-tile>
+        <cm-tile tone="sun" class="snap-tile">
+          <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
+        </cm-tile>
+      </div>
+
+      <div class="fest-snap__notes">
+        <p>Music, talks and late-night sets across three days by the harbour.</p>
+        <p>All six stages are running on schedule.</p>
+        <p>Twenty-one of forty-eight shows have no tickets left.</p>
+        <p>Three acts were confirmed in the last seven days.</p>
+        <p>11,454 of 12,450 tickets are gone. Doors at 16:00.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMME -->
+  <section class="fest-log" id="programme" data-tone="paper">
+    <div class="fest-log__inner shell band">
+      <div class="fest-log__head">
+        <div>
+          <p class="kicker"><span class="kicker__no">LIVE</span> PROGRAMME / UPDATED 14:20</p>
+          <h2 class="h2 fest-log__title">What’s on, right now.</h2>
+        </div>
+        <div class="fest-log__tools">
+          <cm-menu label="Export programme" data-menu-toast="Programme export queued" data-menu-tone="grass">
+            <button type="button" data-value="CSV line-up">CSV line-up</button>
+            <button type="button" data-value="JSON timetable">JSON timetable</button>
+            <hr role="separator" />
+            <button type="button" data-value="Pocket guide PDF">Pocket guide PDF</button>
+          </cm-menu>
+          <cm-button variant="accent" data-open-dialog="add-dialog">
+            Add late addition
+            <Icon slotName="icon" name="plus" size={17} />
+          </cm-button>
+        </div>
+      </div>
+
+      <cm-tabs value="lineup" label="Festival views" class="fest-tabs">
+        <button slot="tab" type="button" data-value="lineup">Line-up</button>
+        <button slot="tab" type="button" data-value="stages">Stages</button>
+
+        <div slot="panel" data-value="lineup" class="fest-panel">
+          <div class="fest-filters">
+            <div class="fest-filters__btns" role="group" aria-label="Filter line-up by stage">
+              {
+                stageFilters.map((filter) => (
+                  <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter={filter.id}
+                    aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+                  >
+                    {filter.label} <span data-filter-count={filter.id}>{filterCounts[filter.id]}</span>
+                  </button>
+                ))
+              }
+            </div>
+            <span class="fest-visible" data-visible-count>Showing {acts.length} of {acts.length}</span>
+          </div>
+
+          <p class="fest-scroll-hint">Swipe the table sideways for stage, day and ticket status →</p>
+          <div
+            class="fest-table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="Festival line-up table. Scroll horizontally for stage, day and ticket status."
+          >
+            <table class="fest-table" id="lineup-table">
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Artist</th>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Day</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  acts.map((act) => (
+                    <tr data-stage={act.stage}>
+                      <td class="fest-table__time">{act.time}</td>
+                      <td class="fest-table__title">{act.artist}</td>
+                      <td>{act.stageLabel}</td>
+                      <td>{act.day}</td>
+                      <td>
+                        <cm-badge tone={statusTone[act.status]} variant="quiet">{act.status}</cm-badge>
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div slot="panel" data-value="stages" class="fest-panel">
+          <div class="stage-grid">
+            {
+              stages.map((stage) => (
+                <cm-tile variant="quiet" class="stage-card">
+                  <div class="stage-card__top">
+                    <span class="stage-card__id">STAGE {stage.id}</span>
+                    <cm-badge tone={stage.tone} variant="quiet">{stage.status}</cm-badge>
+                  </div>
+                  <h3 class="stage-card__name">{stage.name}</h3>
+                  <p class="stage-card__meta">{stage.meta}</p>
+                  <div class="stage-card__progress">
+                    <div class="stage-card__progress-meta">
+                      <span>Capacity sold</span>
+                      <span>{stage.progress}%</span>
+                    </div>
+                    <cm-progress value={stage.progress} label={`${stage.name}: ${stage.progress} percent of capacity sold`}></cm-progress>
+                  </div>
+                </cm-tile>
+              ))
+            }
+          </div>
+        </div>
+      </cm-tabs>
+
+      <div class="fest-log__foot">
+        <p>
+          <span class="kicker">HOW THIS IS BUILT</span>
+          <span>
+            Tabs, tiles, badges, progress, inputs, switch, menu, dialog, toasts and buttons — all from
+            <code class="inline-code">cropmark</code>. The line-up table is plain semantic HTML styled with tokens; the
+            only page-specific script is filtering and adding a late act.
+          </span>
+        </p>
+        <div class="fest-log__links">
+          <cm-button variant="outline" href="/docs/components">Read the docs</cm-button>
+          <cm-button variant="outline" href="/playground">Tune the tokens</cm-button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <cm-dialog id="add-dialog" heading="Add a late addition" eyebrow="PROGRAMME / NEW ACT" size="md">
+    <form id="act-form" class="fest-form">
+      <cm-input
+        label="Artist or act"
+        name="artist"
+        required
+        placeholder="e.g. Low Atlas"
+        hint="One line. It lands at the top of the line-up with a new badge."></cm-input>
+      <div class="fest-form__row">
+        <label class="fest-field">
+          <span class="fest-field__label">Stage</span>
+          <span class="fest-select-wrap">
+            <select class="fest-select" name="stage">
+              <option value="main">Main Stage</option>
+              <option value="harbour">Harbour</option>
+              <option value="chapel">Chapel</option>
+              <option value="warehouse">Warehouse</option>
+              <option value="garden">Garden</option>
+              <option value="late">Late Room</option>
+            </select>
+            <Icon name="chevron-down" size={16} />
+          </span>
+        </label>
+        <label class="fest-field">
+          <span class="fest-field__label">Day</span>
+          <span class="fest-select-wrap">
+            <select class="fest-select" name="day">
+              <option value="Day 2">Day 2 · Saturday</option>
+              <option value="Day 3">Day 3 · Sunday</option>
+            </select>
+            <Icon name="chevron-down" size={16} />
+          </span>
+        </label>
+      </div>
+      <div class="fest-form__switch">
+        <cm-switch
+          name="soldout"
+          value="soldout"
+          label="Already sold out"
+          hint="Marks it as Sold out instead of Late add."></cm-switch>
+      </div>
+    </form>
+    <div slot="footer">
+      <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+      <cm-button variant="solid" data-submit-act>Add to line-up</cm-button>
+    </div>
+  </cm-dialog>
+</Layout>
+
+<script>
+  import 'cropmark/tile';
+  import 'cropmark/button';
+  import 'cropmark/badge';
+  import 'cropmark/stat';
+  import 'cropmark/progress';
+  import 'cropmark/input';
+  import 'cropmark/switch';
+  import 'cropmark/tabs';
+  import 'cropmark/menu';
+  import 'cropmark/dialog';
+
+  type StageId = 'main' | 'harbour' | 'chapel' | 'warehouse' | 'garden' | 'late';
+  type ActStatus = 'Sold out' | 'On sale' | 'Free' | 'Late add';
+  type DayId = 'Day 2' | 'Day 3';
+
+  const STAGE_LABELS: Record<StageId, string> = {
+    main: 'Main Stage',
+    harbour: 'Harbour',
+    chapel: 'Chapel',
+    warehouse: 'Warehouse',
+    garden: 'Garden',
+    late: 'Late Room',
+  };
+
+  const STATUS_TONES: Record<ActStatus, string> = {
+    'Sold out': 'clay',
+    'On sale': 'grass',
+    Free: 'ink',
+    'Late add': 'sun',
+  };
+
+  const table = document.getElementById('lineup-table') as HTMLTableElement | null;
+  const tbody = table?.querySelector('tbody') ?? null;
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const visibleCount = document.querySelector<HTMLElement>('[data-visible-count]');
+  const form = document.getElementById('act-form') as HTMLFormElement | null;
+  const dialog = document.getElementById('add-dialog') as (HTMLElement & { close?: (value?: string) => void }) | null;
+  const submitButton = document.querySelector<HTMLElement>('[data-submit-act]');
+  const tabs = document.querySelector<HTMLElement & { value: string }>('.fest-tabs');
+
+  let showCount = 48;
+  let soldOutCount = 21;
+  let lateCount = 3;
+
+  function badge(text: string, tone: string): HTMLElement {
+    const element = document.createElement('cm-badge');
+    element.setAttribute('tone', tone);
+    element.setAttribute('variant', 'quiet');
+    element.textContent = text;
+    return element;
+  }
+
+  function updateVisibleCount(): void {
+    if (!table || !tbody) return;
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+    const visible = rows.filter((row) => !row.hidden).length;
+    if (visibleCount) visibleCount.textContent = `Showing ${visible} of ${rows.length}`;
+  }
+
+  function applyFilter(filter: string): void {
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+    for (const row of rows) {
+      row.hidden = filter !== 'all' && row.dataset.stage !== filter;
+    }
+    for (const button of filterButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+    }
+    updateVisibleCount();
+  }
+
+  function updateCounts(): void {
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+    const counts: Record<string, number> = { all: rows.length, main: 0, harbour: 0, chapel: 0, warehouse: 0, garden: 0, late: 0 };
+    for (const row of rows) {
+      const stage = row.dataset.stage ?? '';
+      counts[stage] = (counts[stage] ?? 0) + 1;
+    }
+    for (const [key, value] of Object.entries(counts)) {
+      const target = document.querySelector<HTMLElement>(`[data-filter-count="${key}"]`);
+      if (target) target.textContent = String(value);
+    }
+  }
+
+  function addActRow(time: string, artist: string, stage: StageId, day: DayId, status: ActStatus): void {
+    if (!tbody) return;
+
+    const row = document.createElement('tr');
+    row.dataset.stage = stage;
+
+    const timeCell = document.createElement('td');
+    timeCell.className = 'fest-table__time';
+    timeCell.textContent = time;
+
+    const artistCell = document.createElement('td');
+    artistCell.className = 'fest-table__title';
+    artistCell.textContent = artist;
+
+    const stageCell = document.createElement('td');
+    stageCell.textContent = STAGE_LABELS[stage];
+
+    const dayCell = document.createElement('td');
+    dayCell.textContent = day;
+
+    const statusCell = document.createElement('td');
+    statusCell.append(badge(status, STATUS_TONES[status]));
+
+    row.append(timeCell, artistCell, stageCell, dayCell, statusCell);
+    tbody.prepend(row);
+  }
+
+  document.querySelector('.fest-filters__btns')?.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('.filter-btn');
+    if (!button?.dataset.filter) return;
+    applyFilter(button.dataset.filter);
+  });
+
+  submitButton?.addEventListener('click', () => {
+    form?.requestSubmit();
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const artist = String(data.get('artist') ?? '').trim();
+    if (!artist) return;
+    const stageValue = String(data.get('stage') ?? 'main');
+    const stage = (stageValue in STAGE_LABELS ? stageValue : 'main') as StageId;
+    const day: DayId = String(data.get('day') ?? 'Day 2') === 'Day 3' ? 'Day 3' : 'Day 2';
+    const alreadySoldOut = Boolean(data.get('soldout'));
+    const status: ActStatus = alreadySoldOut ? 'Sold out' : 'Late add';
+
+    addActRow('TBA', artist, stage, day, status);
+
+    showCount += 1;
+    lateCount += 1;
+    if (alreadySoldOut) soldOutCount += 1;
+    document.querySelectorAll<HTMLElement>('[data-kpi-shows]').forEach((stat) => stat.setAttribute('value', String(showCount)));
+    document.querySelectorAll<HTMLElement>('[data-kpi-soldout]').forEach((stat) => stat.setAttribute('value', String(soldOutCount)));
+    document.querySelectorAll<HTMLElement>('[data-kpi-late]').forEach((stat) => stat.setAttribute('value', String(lateCount).padStart(2, '0')));
+
+    updateCounts();
+    if (tabs) tabs.value = 'lineup';
+    applyFilter('all');
+    dialog?.close?.('added');
+    form.reset();
+
+    const { toast } = await import('cropmark/toast');
+    toast({
+      heading: 'Late addition added',
+      message: `${artist} · ${STAGE_LABELS[stage]} · ${day}. ${status}.`,
+      tone: 'grass',
+    });
+  });
+</script>
+
+<style>
+    /* HERO */
+  .fest-hero {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .fest-hero__inner {
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2.25rem, 4.5vw, 4rem);
+  }
+
+  .fest-hero__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: clamp(1.75rem, 4vw, 3.25rem);
+  }
+
+  .fest-hero__top .kicker {
+    color: var(--cm-paper);
+  }
+
+  .fest-hero__top .kicker :global(svg) {
+    color: var(--cm-sun);
+  }
+
+  .fest-hero__stamp {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .fest-hero__title {
+    margin-inline-start: -0.045em;
+    color: var(--cm-paper);
+    font-size: clamp(3rem, 8vw, 9rem);
+    line-height: 0.84;
+    letter-spacing: -0.06em;
+  }
+
+  .fest-hero__copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    column-gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+    margin-block-start: clamp(2rem, 3.8vw, 3.25rem);
+  }
+
+  .fest-hero__lead {
+    max-inline-size: 43ch;
+    color: var(--cm-paper);
+    font-size: clamp(1.05rem, 1.45vw, 1.28rem);
+    font-weight: 440;
+    line-height: 1.45;
+  }
+
+  .fest-hero__note {
+    max-inline-size: 48ch;
+    color: var(--cm-tone-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .fest-hero__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 26px;
+  }
+
+  /* SNAPSHOT */
+  .fest-snap {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+    padding-block: clamp(2.75rem, 5vw, 5.5rem);
+  }
+
+  .fest-snap__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: clamp(1.4rem, 2.5vw, 2.25rem);
+  }
+
+  .fest-snap__title {
+    font-family: var(--cm-font-sans);
+    font-size: clamp(1.8rem, 3.2vw, 3.3rem);
+    font-weight: 740;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .fest-snap__tiles {
+    display: grid;
+    grid-template-columns: 0.95fr 0.9fr 1.05fr 1.2fr 1.35fr;
+    gap: var(--cm-gutter);
+  }
+
+  .snap-tile {
+    --cm-tile-pad: clamp(1rem, 1.65vw, 1.65rem);
+    min-block-size: clamp(178px, 16vw, 230px);
+  }
+
+  .fest-snap__notes {
+    display: grid;
+    grid-template-columns: 0.95fr 0.9fr 1.05fr 1.2fr 1.35fr;
+    gap: var(--cm-gutter);
+    margin-block-start: 15px;
+  }
+
+  .fest-snap__notes p {
+    max-inline-size: 34ch;
+    padding-inline-end: 14px;
+    font-size: clamp(0.8125rem, 0.95vw, 0.9rem);
+    font-weight: 480;
+    line-height: 1.45;
+  }
+
+  /* LOG */
+  .fest-log {
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+    padding-block: clamp(3rem, 5.5vw, 6rem);
+  }
+
+  .fest-log__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin-block-end: clamp(1.5rem, 2.8vw, 2.5rem);
+  }
+
+  .fest-log__head .kicker {
+    margin-block-end: 16px;
+  }
+
+  .fest-log__title {
+    font-size: clamp(2.1rem, 4vw, 4.1rem);
+  }
+
+  .fest-log__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fest-tabs {
+    margin-block-end: 4px;
+  }
+
+  .fest-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    inline-size: 100%;
+  }
+
+  .fest-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+  }
+
+  .fest-filters__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cm-gutter);
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-block-size: 36px;
+    padding: 0 10px;
+    border: 2px solid var(--cm-tone-fg);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cm-tone-fg);
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease);
+  }
+
+  .filter-btn span {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 18px;
+    block-size: 18px;
+    padding-inline: 3px;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-quiet-fg);
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+
+  .filter-btn:hover {
+    background: var(--cm-tone-quiet);
+  }
+
+  .filter-btn[aria-pressed='true'] {
+    background: var(--cm-tone-strong);
+    color: var(--cm-tone-strong-fg);
+    border-color: var(--cm-tone-strong);
+  }
+
+  .filter-btn[aria-pressed='true'] span {
+    background: var(--cm-tone-strong-fg);
+    color: var(--cm-tone-strong);
+  }
+
+  .fest-visible {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .fest-scroll-hint {
+    display: none;
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .fest-table-wrap {
+    inline-size: 100%;
+    overflow-x: auto;
+    border-block-start: 2px solid var(--cm-tone-fg);
+  }
+
+  .fest-table {
+    inline-size: 100%;
+    min-inline-size: 760px;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  .fest-table th {
+    padding: 11px 14px 10px 0;
+    border-block-end: 2px solid var(--cm-tone-fg);
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .fest-table td {
+    padding: 11px 14px 11px 0;
+    border-block-end: 1px solid color-mix(in srgb, var(--cm-tone-fg), transparent 80%);
+    font-size: 0.875rem;
+    vertical-align: middle;
+  }
+
+  .fest-table th:last-child,
+  .fest-table td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .fest-table tbody tr {
+    transition: background-color 90ms var(--site-ease);
+  }
+
+  .fest-table tbody tr:hover {
+    background: var(--cm-tone-quiet);
+  }
+
+  .fest-table tr[hidden] {
+    display: none !important;
+  }
+
+  .fest-table__ref {
+    font-family: var(--cm-font-mono);
+    font-size: 0.72rem !important;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .fest-table__title {
+    min-inline-size: 260px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .fest-table__time {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.72rem !important;
+    white-space: nowrap;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+  }
+
+  .stage-card {
+    --cm-tile-pad: clamp(1rem, 1.7vw, 1.45rem);
+    min-block-size: 200px;
+  }
+
+  .stage-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stage-card__id {
+    color: var(--cm-tone-muted);
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .stage-card__name {
+    margin-block-start: 12px;
+    font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+    font-weight: 720;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .stage-card__meta {
+    margin-block-start: 7px;
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .stage-card__progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-block-start: auto;
+    padding-block-start: 18px;
+  }
+
+  .stage-card__progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .fest-log__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-block-start: clamp(1.75rem, 3vw, 2.5rem);
+    padding-block-start: 0;
+    border-block-start: 2px solid var(--cm-tone-fg);
+  }
+
+  .fest-log__foot p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    max-inline-size: 82ch;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .fest-log__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* DIALOG FORM */
+  .fest-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .fest-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .fest-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .fest-field__label {
+    font-family: var(--cm-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fest-select-wrap {
+    position: relative;
+    display: block;
+  }
+
+  .fest-select-wrap :global(svg) {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 12px;
+    color: inherit;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .fest-select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0 36px 0 12px;
+    border: 2px solid currentColor;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--cm-font-sans);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    appearance: none;
+  }
+
+  .fest-select:focus-visible {
+    outline: 2px solid var(--cm-tone-focus);
+    outline-offset: 2px;
+  }
+
+  .fest-form__switch {
+    padding-block-start: 0;
+  }
+
+  @media (max-width: 1060px) {
+    .fest-hero__copy {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .fest-snap__tiles,
+    .fest-snap__notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .snap-tile {
+      min-block-size: 175px;
+    }
+
+    .snap-tile:last-child {
+      grid-column: span 2;
+      min-block-size: 160px;
+    }
+
+    .fest-snap__notes p:last-child {
+      grid-column: span 2;
+      max-inline-size: 56ch;
+    }
+
+    .stage-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .fest-hero__stamp {
+      display: none;
+    }
+
+    .fest-snap__head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .fest-form__row {
+      grid-template-columns: 1fr;
+    }
+
+    .fest-form__switch {
+      padding-block-start: 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .fest-snap__notes {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .fest-snap__notes p {
+      padding-inline-end: 0;
+    }
+
+    .fest-snap__notes p:last-child {
+      grid-column: auto;
+    }
+
+    .fest-log__tools {
+      inline-size: 100%;
+    }
+
+    .fest-log__tools > * {
+      flex: 1 1 auto;
+    }
+
+    .fest-filters {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .fest-visible {
+      order: 2;
+    }
+
+    .fest-scroll-hint {
+      display: block;
+    }
+  }
+</style>

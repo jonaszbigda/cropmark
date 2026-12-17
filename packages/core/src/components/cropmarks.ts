@@ -1,0 +1,107 @@
+import { LitElement, css, html } from 'lit';
+import { defineElement } from '../internal/ui.js';
+
+/**
+ * `<cm-cropmarks>` — optional corner crop marks around any block.
+ *
+ * Crop marks are deliberately absent from every component by default. Wrap a
+ * tile, a panel or a composition when a design calls for them:
+ *
+ *   <cm-cropmarks>
+ *     <cm-tile tone="sun">…</cm-tile>
+ *   </cm-cropmarks>
+ *
+ * Tune with CSS custom properties on the wrapper:
+ *   --cm-cropmark-size: 14px
+ *   --cm-cropmark-width: 3px
+ *   --cm-cropmark-offset: -3px
+ *   --cm-cropmark-color: currentColor
+ *
+ * Add `disabled` to hide the marks without removing the wrapper.
+ */
+export class CmCropmarks extends LitElement {
+  static properties = {
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.disabled = false;
+  }
+
+  static styles = css`
+    :host {
+      --cm-cropmark-size: 14px;
+      --cm-cropmark-width: 3px;
+      --cm-cropmark-offset: -3px;
+      --cm-cropmark-color: currentColor;
+      position: relative;
+      display: block;
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    .mark {
+      position: absolute;
+      z-index: 3;
+      inline-size: var(--cm-cropmark-size);
+      block-size: var(--cm-cropmark-size);
+      border: 0 solid var(--cm-cropmark-color);
+      pointer-events: none;
+    }
+
+    .mark--tl {
+      inset-block-start: var(--cm-cropmark-offset);
+      inset-inline-start: var(--cm-cropmark-offset);
+      border-block-start-width: var(--cm-cropmark-width);
+      border-inline-start-width: var(--cm-cropmark-width);
+    }
+
+    .mark--tr {
+      inset-block-start: var(--cm-cropmark-offset);
+      inset-inline-end: var(--cm-cropmark-offset);
+      border-block-start-width: var(--cm-cropmark-width);
+      border-inline-end-width: var(--cm-cropmark-width);
+    }
+
+    .mark--bl {
+      inset-block-end: var(--cm-cropmark-offset);
+      inset-inline-start: var(--cm-cropmark-offset);
+      border-block-end-width: var(--cm-cropmark-width);
+      border-inline-start-width: var(--cm-cropmark-width);
+    }
+
+    .mark--br {
+      inset-block-end: var(--cm-cropmark-offset);
+      inset-inline-end: var(--cm-cropmark-offset);
+      border-block-end-width: var(--cm-cropmark-width);
+      border-inline-end-width: var(--cm-cropmark-width);
+    }
+
+    :host([disabled]) .mark {
+      display: none;
+    }
+  `;
+
+  override render() {
+    return html`
+      <slot></slot>
+      <span part="mark mark-tl" class="mark mark--tl" aria-hidden="true"></span>
+      <span part="mark mark-tr" class="mark mark--tr" aria-hidden="true"></span>
+      <span part="mark mark-bl" class="mark mark--bl" aria-hidden="true"></span>
+      <span part="mark mark-br" class="mark mark--br" aria-hidden="true"></span>
+    `;
+  }
+}
+
+defineElement('cm-cropmarks', CmCropmarks);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'cm-cropmarks': CmCropmarks;
+  }
+}

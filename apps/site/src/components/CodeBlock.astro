@@ -1,0 +1,150 @@
+---
+import { codeToHtml } from 'shiki';
+import Icon from './Icon.astro';
+import CropMark from './CropMark.astro';
+import { cropmarkCodeTheme } from '../lib/code-theme';
+
+interface Props {
+  code: string;
+  lang?: string;
+  label?: string;
+  class?: string;
+}
+
+const { code, lang = 'html', label, class: className } = Astro.props;
+const highlighted = await codeToHtml(code.trim(), {
+  lang,
+  theme: cropmarkCodeTheme as never,
+});
+---
+
+<figure class:list={['codeblock', className]} data-codeblock>
+  <figcaption class="codeblock__bar">
+    <span class="codeblock__id">
+      <CropMark size={14} stroke={2.7} />
+      <span>{label ?? lang}</span>
+    </span>
+    <button type="button" class="codeblock__copy" data-copy-code aria-label="Copy code">
+      <Icon name="copy" size={13} />
+      <span class="copy-label">Copy</span>
+    </button>
+  </figcaption>
+  <div class="codeblock__body" set:html={highlighted} />
+</figure>
+
+<style>
+  .codeblock {
+    margin: 0;
+    min-inline-size: 0;
+    background: #0b0f0e;
+    color: #f4f1e7;
+    border-block-start: 4px solid #0e9f6e;
+  }
+
+  .codeblock__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-block-size: 42px;
+    padding: 6px 7px 6px 14px;
+    border-block-end: 1px solid #26302d;
+    background: #0b0f0e;
+  }
+
+  .codeblock__id {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #a8afa8;
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .codeblock__id :global(svg) {
+    color: #ffc83d;
+  }
+
+  .codeblock__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    block-size: 28px;
+    padding: 0 9px;
+    border: 2px solid #3a4541;
+    border-radius: 0;
+    background: transparent;
+    color: #f4f1e7;
+    font-family: var(--cm-font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background-color 90ms var(--site-ease),
+      color 90ms var(--site-ease),
+      border-color 90ms var(--site-ease);
+  }
+
+  .codeblock__copy:hover {
+    background: #ffc83d;
+    border-color: #ffc83d;
+    color: #0b0f0e;
+  }
+
+  .codeblock__copy:focus-visible {
+    outline: 2px solid #ffc83d;
+    outline-offset: 2px;
+  }
+
+  .codeblock__copy[data-copied] {
+    background: #0e9f6e;
+    border-color: #0e9f6e;
+    color: #06110c;
+  }
+
+  .codeblock__body {
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background: #0b0f0e;
+  }
+
+  .codeblock__body :global(pre) {
+    margin: 0;
+    padding: 18px 20px 20px;
+    background: transparent !important;
+    font-family: var(--cm-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    tab-size: 2;
+  }
+
+  .codeblock__body :global(pre:focus-visible) {
+    outline: 2px solid #ffc83d;
+    outline-offset: -2px;
+  }
+
+  .codeblock__body :global(code) {
+    font-family: inherit;
+  }
+
+  .codeblock__body :global(.line) {
+    display: inline-block;
+    min-inline-size: 100%;
+  }
+
+  @media (max-width: 560px) {
+    .codeblock__body :global(pre) {
+      padding: 14px 14px 16px;
+      font-size: 0.75rem;
+      line-height: 1.65;
+    }
+  }
+</style>
