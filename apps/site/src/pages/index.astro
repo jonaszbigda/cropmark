@@ -15,6 +15,10 @@ import 'cropmark/input';
 import 'cropmark/dialog';
 import 'cropmark/progress';
 import 'cropmark/menu';
+import 'cropmark/select';
+import 'cropmark/radio-group';
+import 'cropmark/textarea';
+import 'cropmark/callout';
 
 const installSnippet = `npm install cropmark`;
 
@@ -45,8 +49,8 @@ const palette = [
   <section class="hero" data-tone="ink">
     <div class="hero__inner shell">
       <div class="hero__meta">
-        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.1.0</span>
-        <span class="hero__meta-right">14 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.2.0</span>
+        <span class="hero__meta-right">18 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
       </div>
 
       <h1 class="hero__title display">
@@ -74,7 +78,7 @@ const palette = [
               <span class="kicker">01 <span class="dim">/ INSTALL</span></span>
               <cm-badge variant="outline">ESM</cm-badge>
             </div>
-            <p class="install-tile__label">One package. Fourteen parts. Import only the ones you use.</p>
+            <p class="install-tile__label">One package. Eighteen parts. Import only the ones you use.</p>
             <div class="install-tile__cmd">
               <code>npm install cropmark</code>
               <cm-button variant="solid" size="md" data-copy-text="npm install cropmark">
@@ -147,10 +151,10 @@ const palette = [
         </div>
         <div class="parts__head-copy">
           <p class="lead">
-            Fourteen components, all built on the same rectangle. Poke at the ones below — the toggles, tabs, form and
-            menu are the real thing.
+            Eighteen components, all built on the same rectangle. Poke at the ones below — the selects, radios, toggles,
+            tabs and menu are the real thing.
           </p>
-          <a class="text-link" href="/docs/components">Browse all 14 parts <Icon name="arrow-right" size={15} /></a>
+          <a class="text-link" href="/docs/components">Browse all 18 parts <Icon name="arrow-right" size={15} /></a>
         </div>
       </div>
 
@@ -297,6 +301,43 @@ const palette = [
             </div>
           </div>
         </cm-tile>
+
+        <cm-tile tone="plum" class="part part--select">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">SELECT / RADIO</span>
+              <h3 class="part__title">Pick one. Square.</h3>
+              <p class="part__desc">The listbox drops into the top layer; radio groups manage form value and arrows.</p>
+            </div>
+            <div class="part__body part__columns">
+              <cm-select label="Stage" name="landing-stage" value="main" hint="Top-layer listbox.">
+                <option value="main">Main Stage</option>
+                <option value="harbour">Harbour</option>
+                <option value="chapel">Chapel</option>
+              </cm-select>
+              <cm-radio-group label="Ticket type" name="landing-ticket" value="standard">
+                <cm-radio value="standard" label="Standard"></cm-radio>
+                <cm-radio value="concession" label="Concession"></cm-radio>
+              </cm-radio-group>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile variant="quiet" class="part part--callout">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">TEXTAREA / CALLOUT</span>
+              <h3 class="part__title">Say more. Stay flat.</h3>
+              <p class="part__desc">Multiline fields with label, hint and error; inline notices with a tone.</p>
+            </div>
+            <div class="part__body">
+              <cm-textarea label="Programme note" name="landing-note" rows="2" placeholder="Anything we should know?"></cm-textarea>
+              <cm-callout heading="Late addition saved" tone="grass">
+                Low Atlas joins the Chapel on Saturday.
+              </cm-callout>
+            </div>
+          </div>
+        </cm-tile>
       </div>
 
       <cm-dialog
@@ -340,7 +381,7 @@ const palette = [
             <cm-stat value="1" label="runtime dependency" note="Lit 3. That is the entire list." size="md"></cm-stat>
           </cm-tile>
           <cm-tile variant="quiet" class="fact">
-            <cm-stat value="14" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
+            <cm-stat value="18" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
           </cm-tile>
           <cm-tile variant="quiet" class="fact">
             <cm-stat value="100%" label="self-contained styles" note="Shadow DOM keeps your CSS out of ours." size="md"></cm-stat>
@@ -356,7 +397,7 @@ const palette = [
       <div class="build__foot">
         <p>
           <span class="kicker">TREE-SHAKING</span>
-          <span>Fifteen files in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
+          <span>Eighteen entry points in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
         </p>
         <a class="text-link text-link--paper" href="/docs#tree-shaking">Read the build notes <Icon name="arrow-right" size={15} /></a>
       </div>
@@ -442,6 +483,10 @@ const palette = [
   import 'cropmark/dialog';
   import 'cropmark/progress';
   import 'cropmark/menu';
+  import 'cropmark/select';
+  import 'cropmark/radio-group';
+  import 'cropmark/textarea';
+  import 'cropmark/callout';
 
   const forms = document.querySelectorAll<HTMLFormElement>('[data-demo-form]');
   for (const form of forms) {
@@ -780,6 +825,18 @@ const palette = [
     grid-column: span 4;
   }
 
+  .part--select,
+  .part--callout {
+    grid-column: span 6;
+  }
+
+  .part__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
   .part__inner {
     display: flex;
     flex: 1 1 auto;
@@ -1101,7 +1158,9 @@ const palette = [
     .part--dialog,
     .part--tabs,
     .part--form,
-    .part--menu {
+    .part--menu,
+    .part--select,
+    .part--callout {
       grid-column: span 6;
     }
 
@@ -1182,7 +1241,9 @@ const palette = [
     .part--dialog,
     .part--tabs,
     .part--form,
-    .part--menu {
+    .part--menu,
+    .part--select,
+    .part--callout {
       grid-column: span 12;
       min-block-size: 0;
     }
@@ -1258,6 +1319,10 @@ const palette = [
 
     .tb-row__name {
       font-size: 0.78rem;
+    }
+
+    .part__columns {
+      grid-template-columns: 1fr;
     }
   }
 </style>

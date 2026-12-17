@@ -13,6 +13,7 @@ import 'cropmark/switch';
 import 'cropmark/tabs';
 import 'cropmark/menu';
 import 'cropmark/dialog';
+import 'cropmark/select';
 
 type StageId = 'main' | 'harbour' | 'chapel' | 'warehouse' | 'garden' | 'late';
 type ActStatus = 'Sold out' | 'On sale' | 'Free' | 'Late add';
@@ -251,7 +252,7 @@ const stages = [
         <p>
           <span class="kicker">HOW THIS IS BUILT</span>
           <span>
-            Tabs, tiles, badges, progress, inputs, switch, menu, dialog, toasts and buttons — all from
+            Tabs, tiles, badges, progress, inputs, selects, switch, menu, dialog, toasts and buttons — all from
             <code class="inline-code">cropmark</code>. The line-up table is plain semantic HTML styled with tokens; the
             only page-specific script is filtering and adding a late act.
           </span>
@@ -273,30 +274,18 @@ const stages = [
         placeholder="e.g. Low Atlas"
         hint="One line. It lands at the top of the line-up with a new badge."></cm-input>
       <div class="fest-form__row">
-        <label class="fest-field">
-          <span class="fest-field__label">Stage</span>
-          <span class="fest-select-wrap">
-            <select class="fest-select" name="stage">
-              <option value="main">Main Stage</option>
-              <option value="harbour">Harbour</option>
-              <option value="chapel">Chapel</option>
-              <option value="warehouse">Warehouse</option>
-              <option value="garden">Garden</option>
-              <option value="late">Late Room</option>
-            </select>
-            <Icon name="chevron-down" size={16} />
-          </span>
-        </label>
-        <label class="fest-field">
-          <span class="fest-field__label">Day</span>
-          <span class="fest-select-wrap">
-            <select class="fest-select" name="day">
-              <option value="Day 2">Day 2 · Saturday</option>
-              <option value="Day 3">Day 3 · Sunday</option>
-            </select>
-            <Icon name="chevron-down" size={16} />
-          </span>
-        </label>
+        <cm-select label="Stage" name="stage" value="main">
+          <option value="main">Main Stage</option>
+          <option value="harbour">Harbour</option>
+          <option value="chapel">Chapel</option>
+          <option value="warehouse">Warehouse</option>
+          <option value="garden">Garden</option>
+          <option value="late">Late Room</option>
+        </cm-select>
+        <cm-select label="Day" name="day" value="Day 2">
+          <option value="Day 2">Day 2 · Saturday</option>
+          <option value="Day 3">Day 3 · Sunday</option>
+        </cm-select>
       </div>
       <div class="fest-form__switch">
         <cm-switch
@@ -324,6 +313,7 @@ const stages = [
   import 'cropmark/tabs';
   import 'cropmark/menu';
   import 'cropmark/dialog';
+  import 'cropmark/select';
 
   type StageId = 'main' | 'harbour' | 'chapel' | 'warehouse' | 'garden' | 'late';
   type ActStatus = 'Sold out' | 'On sale' | 'Free' | 'Late add';
@@ -891,54 +881,6 @@ const stages = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
-  }
-
-  .fest-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .fest-field__label {
-    font-family: var(--cm-font-sans);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .fest-select-wrap {
-    position: relative;
-    display: block;
-  }
-
-  .fest-select-wrap :global(svg) {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-end: 12px;
-    color: inherit;
-    pointer-events: none;
-    transform: translateY(-50%);
-  }
-
-  .fest-select {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-block-size: 44px;
-    padding: 0 36px 0 12px;
-    border: 2px solid currentColor;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font-family: var(--cm-font-sans);
-    font-size: 0.9375rem;
-    font-weight: 550;
-    appearance: none;
-  }
-
-  .fest-select:focus-visible {
-    outline: 2px solid var(--cm-tone-focus);
-    outline-offset: 2px;
   }
 
   .fest-form__switch {

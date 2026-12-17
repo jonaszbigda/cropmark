@@ -318,29 +318,9 @@
   background: var(--cm-tone-fg);
 }
 
-.docs-callout {
-  display: flex;
-  gap: 12px;
+.docs-content cm-callout {
   max-inline-size: 76ch;
   margin: 20px 0;
-  padding: 15px 17px;
-  background: var(--cm-tone-quiet);
-  color: var(--cm-tone-quiet-fg);
-  border-inline-start: 4px solid var(--cm-grass);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.docs-callout strong {
-  font-weight: 700;
-}
-
-.docs-callout--sun {
-  border-inline-start-color: var(--cm-sun);
-}
-
-.docs-callout--clay {
-  border-inline-start-color: var(--cm-clay);
 }
 
 .docs-actions {

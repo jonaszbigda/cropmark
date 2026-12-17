@@ -20,6 +20,7 @@ export const CATEGORIES = [
   { id: 'surface', label: 'Surface' },
   { id: 'actions', label: 'Actions' },
   { id: 'display', label: 'Display' },
+  { id: 'feedback', label: 'Feedback' },
   { id: 'forms', label: 'Forms' },
   { id: 'navigation', label: 'Navigation' },
   { id: 'overlays', label: 'Overlays' },
@@ -179,6 +180,37 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state in 0.1.', 'Set --cm-gradient on the progress element to fill the bar with a gradient.'],
   },
   {
+    slug: 'callout',
+    name: 'Callout',
+    tag: '<cm-callout>',
+    category: 'feedback',
+    summary: 'An inline flat notice block for persistent information. Tones, icons and an optional dismiss button, without the overlay machinery of a toast.',
+    example: `<cm-callout heading="Line-up saved" tone="grass">
+  The late addition is live on the programme.
+</cm-callout>
+
+<cm-callout tone="sun" dismissible>
+  <strong>Tickets are low.</strong> Fewer than 40 remain for the late room.
+</cm-callout>
+
+<cm-callout variant="solid" tone="cobalt" icon="info">
+  Solid callouts accept --cm-gradient like other filled surfaces.
+</cm-callout>`,
+    attrs: [
+      { name: 'heading', type: 'string', default: '—', description: 'Optional bold heading above the body content.' },
+      { name: 'tone', type: 'ink | paper | grass | cobalt | sky | sun | clay | plum | custom', default: 'inherited', description: 'Applies a tone context. Omit it to inherit the nearest tone.' },
+      { name: 'variant', type: '"quiet" | "solid"', default: '"quiet"', description: 'Quiet sits on the tone tint; solid uses the tone background and accepts --cm-gradient.' },
+      { name: 'icon', type: 'icon name', default: 'by tone', description: 'Overrides the default status icon (grass = check, sun = warning, clay = alert, others = info).' },
+      { name: 'dismissible', type: 'boolean', default: 'false', description: 'Adds a square close button that removes the callout and fires cm-callout-dismiss.' },
+    ],
+    slots: [{ name: 'default', description: 'Body content. Inline text, strong, links or short paragraphs.' }],
+    events: [{ name: 'cm-callout-dismiss', detail: '{ callout: CmCallout }', description: 'Fires before a dismissible callout removes itself.' }],
+    methods: [{ name: 'dismiss()', signature: '() => void', description: 'Fires cm-callout-dismiss and removes the element from the DOM.' }],
+    parts: ['base', 'icon', 'content', 'heading', 'body', 'close'],
+    keyboard: ['Without dismissible it is non-interactive.', 'With dismissible, Tab reaches the close button; Enter or Space dismisses it.'],
+    notes: ['Quiet is the default: it uses the tone quiet surface, so it reads as a calm inline note inside a tile or band.', 'The left rule is controlled by --cm-callout-edge (default 4px). Set it to 0px for a borderless block, or tune --cm-callout-edge-color.', 'Clay and sun use role="alert"; the rest use role="status".', 'The solid variant paints --cm-gradient over its tone background. Quiet callouts stay flat.'],
+  },
+  {
     slug: 'input',
     name: 'Input',
     tag: '<cm-input>',
@@ -267,6 +299,123 @@ export const COMPONENTS: ComponentDoc[] = [
     parts: ['base', 'control', 'hint'],
     keyboard: ['Space toggles when focused. Exposed to assistive tech as role="switch".'],
     notes: ['Form-associated; submits value when checked.', 'Movement is removed under prefers-reduced-motion.'],
+  },
+  {
+    slug: 'select',
+    name: 'Select',
+    tag: '<cm-select>',
+    category: 'forms',
+    summary: 'A form-associated select with a flat top-layer listbox instead of the OS popup. Options are plain native option elements.',
+    example: `<cm-select label="Stage" name="stage" placeholder="Choose a stage" required>
+  <option value="main">Main Stage</option>
+  <option value="harbour">Harbour</option>
+  <option value="chapel">Chapel</option>
+  <option value="warehouse">Warehouse</option>
+  <option value="garden">Garden</option>
+  <option value="late">Late Room</option>
+</cm-select>
+
+<cm-select label="Day" name="day" value="Day 2" hint="The programme runs across three days.">
+  <option value="Day 2">Day 2 · Saturday</option>
+  <option value="Day 3">Day 3 · Sunday</option>
+</cm-select>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '—', description: 'Visible label rendered above the control.' },
+      { name: 'aria-label', type: 'string', default: '—', description: 'Accessible name when no visible label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and current value.' },
+      { name: 'placeholder', type: 'string', default: '"Select an option"', description: 'Text shown when no option is selected.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+    ],
+    slots: [{ name: 'default', description: 'Native <option> children (and optional <optgroup> elements). They are the source of truth.' }],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires when the selected option changes.' },
+      { name: 'change', detail: 'Event', description: 'Fires after the selected option is committed.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => void', description: 'Opens the listbox at the current selection or first enabled option.' },
+      { name: 'close(refocus?)', signature: '(refocus?: boolean) => void', description: 'Closes the listbox and optionally returns focus to the trigger.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows the browser validation bubble anchored to the control.' },
+    ],
+    parts: ['field', 'label', 'control', 'panel', 'option', 'hint', 'error'],
+    keyboard: ['Enter, Space, Arrow Down or Arrow Up opens the listbox.', 'Arrow keys move the active option; Home and End jump to the ends; typing letters jumps by label.', 'Enter or Space selects the active option; Escape closes and returns focus; Tab closes and moves on.'],
+    notes: ['Form-associated through ElementInternals: it submits with a surrounding form, supports required, resets with form.reset() and participates in validation.', 'The panel opens in the browser top layer like the menu, so it never gets clipped by a tile or dialog. Its frame follows --cm-select-edge (default 2px).', 'Use show() and close() from script if you need to drive it. The active option is announced through aria-activedescendant.'],
+  },
+  {
+    slug: 'radio-group',
+    name: 'Radio group',
+    tag: '<cm-radio-group>',
+    category: 'forms',
+    summary: 'A form-associated radio group built from square cm-radio options. One value submits; arrow keys move and select together.',
+    example: `<cm-radio-group label="Ticket type" name="ticket" value="standard" required hint="Prices include the booking fee.">
+  <cm-radio value="standard" label="Standard"></cm-radio>
+  <cm-radio value="concession" label="Concession" hint="Valid ID required at the gate."></cm-radio>
+  <cm-radio value="vip" label="VIP"></cm-radio>
+</cm-radio-group>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'On cm-radio-group: visible group label or accessible name.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'On cm-radio-group: form field name and selected value.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'On cm-radio-group: helper text or error message.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'On cm-radio-group: disables every option or requires a selection.' },
+      { name: 'value', type: 'string', default: '""', description: 'On cm-radio: the value submitted when this option is selected.' },
+      { name: 'label / hint', type: 'string', default: '—', description: 'On cm-radio: visible option label and optional hint.' },
+      { name: 'disabled / checked', type: 'boolean', default: 'false', description: 'On cm-radio: disable a single option or preselect it.' },
+    ],
+    slots: [
+      { name: 'default', description: 'On cm-radio-group: cm-radio children.' },
+      { name: 'default (cm-radio)', description: 'Replaces the option label text.' },
+    ],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires on the group when the selected value changes.' },
+      { name: 'change', detail: 'Event', description: 'Fires on the group after a selection is committed.' },
+    ],
+    methods: [
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the group is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback for a required group.' },
+    ],
+    parts: ['field', 'label', 'group', 'hint', 'error', 'base', 'control'],
+    keyboard: ['Tab enters the group at the checked option, or the first enabled option if none is checked.', 'Arrow keys move to and select the previous or next enabled option; Home and End jump to the ends.', 'Space selects the focused option.'],
+    notes: ['The entry cropmark/radio-group registers both cm-radio-group and cm-radio.', 'The group owns the form value, validation, reset and events. Individual cm-radio elements do not submit on their own.', 'The indicator is a 24px square with a 12px inner block — no circles, matching the checkbox and switch.', 'Disabling the group disables every child option without overwriting a child option’s own disabled state.'],
+  },
+  {
+    slug: 'textarea',
+    name: 'Textarea',
+    tag: '<cm-textarea>',
+    category: 'forms',
+    summary: 'A form-associated multiline field that mirrors cm-input: label, hint, error and native validation built in.',
+    example: `<form>
+  <cm-textarea
+    label="Programme notes"
+    name="notes"
+    rows="4"
+    placeholder="Anything we should know?"
+    hint="Optional. Only used for this demo."
+  ></cm-textarea>
+  <cm-button variant="solid" type="submit">Send notes</cm-button>
+</form>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '—', description: 'Visible label rendered above the control.' },
+      { name: 'aria-label', type: 'string', default: '—', description: 'Accessible name when no visible label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and current value.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'placeholder / autocomplete', type: 'string', default: '—', description: 'Passed to the native textarea.' },
+      { name: 'rows', type: 'number', default: '4', description: 'Visible number of text lines.' },
+      { name: 'disabled / required / readonly', type: 'boolean', default: 'false', description: 'Native constraint flags.' },
+      { name: 'minlength / maxlength', type: 'number', default: '—', description: 'Native length constraints.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires on every edit. Bubbles and crosses the shadow boundary.' },
+      { name: 'change', detail: 'Event', description: 'Fires when the value is committed.' },
+    ],
+    methods: [
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows the browser validation bubble anchored to the control.' },
+    ],
+    parts: ['field', 'label', 'control', 'hint', 'error'],
+    keyboard: ['Standard textarea keys: Enter inserts a newline, Tab moves focus.', 'The focus outline is a 2px square ring.'],
+    notes: ['Form-associated through ElementInternals: it submits with a surrounding form, supports required, and resets with form.reset().', 'Vertical resize is enabled by default; disabled textareas cannot be resized.', 'Set error="…" to show an error state linked with aria-describedby and aria-invalid.'],
   },
   {
     slug: 'tabs',

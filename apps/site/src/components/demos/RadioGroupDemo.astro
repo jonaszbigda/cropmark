@@ -1,0 +1,90 @@
+<div class="demo-grid demo-grid--2 radio-demo">
+  <div class="demo-panel radio-demo__panel">
+    <p class="demo-label">PAPER · WITH HINTS</p>
+    <cm-radio-group
+      id="radio-ticket-demo"
+      label="Ticket type"
+      name="ticket"
+      value="standard"
+      hint="Prices include the booking fee."
+    >
+      <cm-radio value="standard" label="Standard" hint="General admission for the day."></cm-radio>
+      <cm-radio value="concession" label="Concession" hint="Valid ID required at the gate."></cm-radio>
+      <cm-radio value="vip" label="VIP" hint="Front-of-stage platform access."></cm-radio>
+    </cm-radio-group>
+    <p class="demo-muted" data-radio-value>Selected: standard.</p>
+  </div>
+
+  <cm-tile tone="grass" class="radio-demo__panel radio-demo__tone">
+    <p class="demo-label">INSIDE GRASS · ONE DISABLED OPTION</p>
+    <cm-radio-group label="Delivery" name="delivery" value="digital" hint="Wristbands are collected at the gate.">
+      <cm-radio value="digital" label="Digital ticket"></cm-radio>
+      <cm-radio value="print" label="Print at home"></cm-radio>
+      <cm-radio value="post" label="Posted (sold out)" disabled></cm-radio>
+    </cm-radio-group>
+  </cm-tile>
+</div>
+
+<div class="demo-panel radio-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="radio-form-demo" class="demo-row radio-demo__form-row">
+    <cm-radio-group id="radio-form-group" label="Ticket type" name="ticket" required hint="Choose one to continue.">
+      <cm-radio value="standard" label="Standard"></cm-radio>
+      <cm-radio value="concession" label="Concession"></cm-radio>
+    </cm-radio-group>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <span class="demo-muted" data-radio-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const ticketDemo = document.querySelector<HTMLElement & { value: string }>('#radio-ticket-demo');
+  const valueOutput = document.querySelector<HTMLElement>('[data-radio-value]');
+  ticketDemo?.addEventListener('change', () => {
+    if (valueOutput) valueOutput.textContent = `Selected: ${ticketDemo.value}.`;
+  });
+
+  const form = document.getElementById('radio-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-radio-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const ticket = String(new FormData(form).get('ticket') ?? '');
+    if (status) status.textContent = `Submitted: ${ticket}.`;
+  });
+</script>
+
+<style>
+  .radio-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .radio-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .radio-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .radio-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .radio-demo__tone .demo-label,
+  .radio-demo__tone .demo-muted {
+    color: #03271a;
+  }
+
+  .radio-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .radio-demo__form-row {
+    align-items: flex-start;
+    gap: 12px 18px;
+  }
+</style>

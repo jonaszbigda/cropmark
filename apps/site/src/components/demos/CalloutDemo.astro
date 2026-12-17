@@ -1,0 +1,46 @@
+<div class="demo-stack callout-demo">
+  <cm-callout heading="Fonts are yours to host" tone="grass">
+    Cropmark uses Archivo for every interface and display label, and keeps IBM Plex Mono strictly for code. Both have
+    system fallbacks.
+  </cm-callout>
+
+  <cm-callout heading="Tickets are low" tone="sun">
+    <strong>Fewer than 40 tickets remain</strong> for the Saturday late room. Sun callouts use <code>role="alert"</code>.
+  </cm-callout>
+
+  <cm-callout heading="Box office offline" tone="clay" variant="solid">
+    Card readers are reconnecting. Solid callouts accept <code>--cm-gradient</code> like other filled surfaces.
+  </cm-callout>
+
+  <cm-callout id="dismissible-callout" heading="Dismissible notice" dismissible>
+    Click the square close button to remove this callout and fire <code>cm-callout-dismiss</code>.
+  </cm-callout>
+
+  <cm-tile tone="ink" class="callout-demo__tone">
+    <p class="demo-label">INHERITS INK</p>
+    <cm-callout heading="Inherited tone">
+      Inside a tone block the quiet surface follows the host — paper on ink, with no extra classes.
+    </cm-callout>
+  </cm-tile>
+</div>
+
+<style>
+  .callout-demo {
+    inline-size: 100%;
+    max-inline-size: 760px;
+  }
+
+  .callout-demo .demo-label {
+    margin-block-end: 0;
+  }
+
+  .callout-demo__tone {
+    --cm-tile-pad: 20px;
+    gap: 12px;
+    min-block-size: 0;
+  }
+
+  .callout-demo__tone .demo-label {
+    color: #a8afa8;
+  }
+</style>

@@ -22,6 +22,10 @@ const COMPONENTS = [
   'dialog',
   'tooltip',
   'toast',
+  'select',
+  'radio-group',
+  'textarea',
+  'callout',
 ];
 
 test('package: every component has its own export entry and built module', () => {

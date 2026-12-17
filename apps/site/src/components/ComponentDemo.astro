@@ -13,6 +13,10 @@ import MenuDemo from './demos/MenuDemo.astro';
 import DialogDemo from './demos/DialogDemo.astro';
 import TooltipDemo from './demos/TooltipDemo.astro';
 import ToastDemo from './demos/ToastDemo.astro';
+import SelectDemo from './demos/SelectDemo.astro';
+import RadioGroupDemo from './demos/RadioGroupDemo.astro';
+import TextareaDemo from './demos/TextareaDemo.astro';
+import CalloutDemo from './demos/CalloutDemo.astro';
 
 interface Props {
   slug: string;
@@ -41,5 +45,9 @@ const { slug } = Astro.props;
     {slug === 'dialog' && <DialogDemo />}
     {slug === 'tooltip' && <TooltipDemo />}
     {slug === 'toast' && <ToastDemo />}
+    {slug === 'select' && <SelectDemo />}
+    {slug === 'radio-group' && <RadioGroupDemo />}
+    {slug === 'textarea' && <TextareaDemo />}
+    {slug === 'callout' && <CalloutDemo />}
   </div>
 </div>

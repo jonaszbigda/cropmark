@@ -17,7 +17,8 @@
     "check:site": "npm run check -w cropmark-site",
     "test": "npm run build:core && npm run test -w cropmark && npm run test:treeshake",
     "test:e2e": "playwright test",
-    "test:treeshake": "node scripts/treeshake-check.mjs"
+    "test:treeshake": "node scripts/treeshake-check.mjs",
+    "readme:screenshots": "node scripts/capture-readme.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

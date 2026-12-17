@@ -16,6 +16,10 @@ const cases = [
   { name: 'button', source: "import 'cropmark/button';", tag: 'cm-button', forbidden: ['cm-tile', 'cm-dialog', 'cm-tabs', 'cm-toast', 'cm-menu'] },
   { name: 'toast', source: "import { toast } from 'cropmark/toast'; globalThis.show = toast;", tag: 'cm-toast', forbidden: ['cm-button', 'cm-dialog', 'cm-tabs', 'cm-tile'] },
   { name: 'menu', source: "import 'cropmark/menu';", tag: 'cm-menu', forbidden: ['cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast', 'cm-tooltip'] },
+  { name: 'select', source: "import 'cropmark/select';", tag: 'cm-select', forbidden: ['cm-menu', 'cm-button', 'cm-dialog', 'cm-input', 'cm-radio-group'] },
+  { name: 'radio', source: "import 'cropmark/radio-group';", tag: 'cm-radio-group', required: ['cm-radio'], forbidden: ['cm-select', 'cm-button', 'cm-checkbox', 'cm-dialog'] },
+  { name: 'textarea', source: "import 'cropmark/textarea';", tag: 'cm-textarea', forbidden: ['cm-input', 'cm-select', 'cm-button', 'cm-dialog'] },
+  { name: 'callout', source: "import 'cropmark/callout';", tag: 'cm-callout', forbidden: ['cm-toast', 'cm-tile', 'cm-button', 'cm-dialog'] },
   { name: 'marks', source: "import 'cropmark/cropmarks';", tag: 'cm-cropmarks', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast'] },
 ];
 
@@ -40,11 +44,12 @@ for (const testCase of cases) {
   const text = code.toString('utf8');
   const gzip = gzipSync(code, { level: 9 }).length;
   const hasTag = text.includes(testCase.tag);
+  const missingRequired = (testCase.required ?? []).filter((tag) => !text.includes(tag));
   const leaked = testCase.forbidden.filter((tag) => text.includes(tag));
-  const ok = hasTag && leaked.length === 0;
+  const ok = hasTag && missingRequired.length === 0 && leaked.length === 0;
   if (!ok) failed = true;
 
-  results.push({ name: testCase.name, rawKb: code.length / 1024, gzipKb: gzip / 1024, hasTag, leaked, ok });
+  results.push({ name: testCase.name, rawKb: code.length / 1024, gzipKb: gzip / 1024, hasTag, missingRequired, leaked, ok });
 }
 
 const tokens = readFileSync(resolve(root, 'packages/core/dist/tokens.css'));
@@ -57,7 +62,9 @@ for (const result of results) {
   const status = result.ok ? 'PASS' : 'FAIL';
   console.log(
     `${status}  ${result.name.padEnd(7)} ${result.rawKb.toFixed(1).padStart(5)} kB min  ${result.gzipKb.toFixed(1).padStart(4)} kB gzip  ` +
-      (result.ok ? 'only its own element' : `missing=${!result.hasTag} leaked=${result.leaked.join(',') || 'none'}`),
+      (result.ok
+        ? 'only its own element'
+        : `missing=${[...(!result.hasTag ? ['tag'] : []), ...result.missingRequired].join(',') || 'none'} leaked=${result.leaked.join(',') || 'none'}`),
   );
 }
 console.log(`\nCSS   tokens.css ${(tokens.length / 1024).toFixed(1)} kB min / ${(tokensGzip / 1024).toFixed(1)} kB gzip`);

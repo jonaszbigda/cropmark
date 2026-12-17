@@ -19,7 +19,7 @@ test.describe('landing page', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('h1')).toContainText('CUT THE');
-    await expect(page.locator('.part')).toHaveCount(6);
+    await expect(page.locator('.part')).toHaveCount(8);
     await expect(page.locator('[defer-hydration]')).toHaveCount(0);
 
     // Tabs switch panels.
@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'input', 'checkbox', 'switch', 'tabs', 'accordion', 'menu', 'dialog', 'tooltip', 'toast'];
+  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'callout', 'input', 'checkbox', 'switch', 'select', 'radio-group', 'textarea', 'tabs', 'accordion', 'menu', 'dialog', 'tooltip', 'toast'];
 
-  test('all fourteen pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all eighteen pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -282,6 +282,167 @@ test.describe('component documentation', () => {
     await block.locator('[data-copy-code]').click();
     await expect(block.locator('.copy-label')).toHaveText('Copied');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('cm-tabs');
+  });
+});
+
+test.describe('forms completion and callouts', () => {
+  test('select opens a top-layer listbox, supports pointer and keyboard selection', async ({ page }) => {
+    await page.goto('/docs/components/select/', { waitUntil: 'networkidle' });
+    const select = page.locator('#select-stage-demo');
+    const trigger = select.locator('[part="control"]');
+    const panel = select.locator('[part="panel"]');
+
+    await expect(trigger).toHaveAttribute('role', 'combobox');
+    await expect(trigger).toContainText('Choose a stage');
+    await expect(panel).toBeHidden();
+
+    await trigger.click();
+    await expect(select).toHaveJSProperty('open', true);
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute('role', 'listbox');
+    expect((await panel.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+
+    await select.locator('[part="option"]', { hasText: 'Harbour' }).click();
+    await expect(select).toHaveJSProperty('value', 'harbour');
+    await expect(trigger).toContainText('Harbour');
+    await expect(panel).toBeHidden();
+    await expect(page.locator('[data-select-value]')).toHaveText('Selected: harbour');
+
+    // Arrow navigation from the selected option and Enter to commit.
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(select).toHaveJSProperty('value', 'chapel');
+
+    // Typeahead jumps to the first matching option.
+    await page.keyboard.press('g');
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(select).toHaveJSProperty('value', 'garden');
+
+    // Escape closes without committing.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(select).toHaveJSProperty('value', 'garden');
+  });
+
+  test('select is form-associated, validates, submits and resets', async ({ page }) => {
+    await page.goto('/docs/components/select/', { waitUntil: 'networkidle' });
+    const form = page.locator('#select-form-demo');
+    const select = form.locator('cm-select');
+    const status = page.locator('[data-select-form-status]');
+
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+
+    await select.locator('[part="control"]').click();
+    await select.locator('[part="option"]', { hasText: 'Harbour' }).click();
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('stage'))).toBe('harbour');
+
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: harbour.');
+
+    await form.evaluate((element: HTMLFormElement) => element.reset());
+    await expect(select).toHaveJSProperty('value', '');
+  });
+
+  test('radio group selects with pointer and arrow keys, validates, submits and resets', async ({ page }) => {
+    await page.goto('/docs/components/radio-group/', { waitUntil: 'networkidle' });
+    const group = page.locator('#radio-ticket-demo');
+    const radios = group.locator('cm-radio');
+
+    await expect(group).toHaveJSProperty('value', 'standard');
+    await expect(radios.nth(0)).toHaveJSProperty('checked', true);
+    await expect(radios.nth(1)).toHaveJSProperty('checked', false);
+
+    await radios.nth(1).locator('label').click();
+    await expect(group).toHaveJSProperty('value', 'concession');
+    await expect(radios.nth(1)).toHaveJSProperty('checked', true);
+    await expect(radios.nth(0)).toHaveJSProperty('checked', false);
+    await expect(page.locator('[data-radio-value]')).toHaveText('Selected: concession.');
+
+    await radios.nth(1).locator('input').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(group).toHaveJSProperty('value', 'vip');
+    await expect(radios.nth(2)).toHaveJSProperty('checked', true);
+    await expect(radios.nth(2).locator('input')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(group).toHaveJSProperty('value', 'standard');
+    await expect(radios.nth(0).locator('input')).toBeFocused();
+
+    // Disabled options are skipped by Home/End navigation.
+    const delivery = page.locator('cm-radio-group[label="Delivery"]');
+    await delivery.locator('cm-radio').nth(0).locator('input').focus();
+    await page.keyboard.press('End');
+    await expect(delivery).toHaveJSProperty('value', 'print');
+    await expect(delivery.locator('cm-radio').nth(1).locator('input')).toBeFocused();
+
+    const form = page.locator('#radio-form-demo');
+    const formGroup = page.locator('#radio-form-group');
+    const status = page.locator('[data-radio-form-status]');
+
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+
+    await formGroup.locator('cm-radio').nth(1).locator('label').click();
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('ticket'))).toBe('concession');
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: concession.');
+
+    await form.evaluate((element: HTMLFormElement) => element.reset());
+    await expect(formGroup).toHaveJSProperty('value', '');
+  });
+
+  test('textarea updates value, validates, submits and resets', async ({ page }) => {
+    await page.goto('/docs/components/textarea/', { waitUntil: 'networkidle' });
+    const form = page.locator('#textarea-form-demo');
+    const field = form.locator('cm-textarea');
+    const status = page.locator('[data-textarea-form-status]');
+
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+
+    await field.locator('textarea').fill('Low Atlas');
+    await expect(field).toHaveJSProperty('value', 'Low Atlas');
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('bio'))).toBe('Low Atlas');
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: Low Atlas.');
+
+    await form.evaluate((element: HTMLFormElement) => element.reset());
+    await expect(field).toHaveJSProperty('value', '');
+    await expect(field.locator('textarea')).toHaveValue('');
+
+    const errorField = page.locator('.demo-form cm-textarea').nth(1);
+    await expect(errorField.locator('[part="error"]')).toBeVisible();
+    await expect(errorField.locator('textarea')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('callout tones map to roles and dismissible callouts fire an event and remove themselves', async ({ page }) => {
+    await page.goto('/docs/components/callout/', { waitUntil: 'networkidle' });
+    const callouts = page.locator('.demo-frame cm-callout');
+    await expect(callouts).toHaveCount(5);
+    await expect(callouts.nth(0).locator('[part="base"]')).toHaveAttribute('role', 'status');
+    await expect(callouts.nth(1).locator('[part="base"]')).toHaveAttribute('role', 'alert');
+    await expect(callouts.nth(2).locator('[part="base"]')).toHaveClass(/variant-solid/);
+
+    await page.evaluate(() => {
+      const target = window as unknown as { __callouts: string[] };
+      target.__callouts = [];
+      document.querySelector('cm-callout[dismissible]')?.addEventListener('cm-callout-dismiss', () => {
+        target.__callouts.push('dismiss');
+      });
+    });
+    await page.locator('#dismissible-callout [part="close"]').click();
+    await expect(page.locator('#dismissible-callout')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { __callouts: string[] }).__callouts)).toEqual(['dismiss']);
   });
 });
 
@@ -600,8 +761,12 @@ test.describe('festival showcase', () => {
     await expect(dialog).toHaveJSProperty('open', true);
 
     await page.locator('#act-form cm-input input').fill('Low Atlas');
-    await page.locator('#act-form select[name="stage"]').selectOption('chapel');
-    await page.locator('#act-form select[name="day"]').selectOption('Day 3');
+    const stageSelect = page.locator('#act-form cm-select[name="stage"]');
+    await stageSelect.locator('[part="control"]').click();
+    await stageSelect.locator('[part="option"]', { hasText: 'Chapel' }).click();
+    const daySelect = page.locator('#act-form cm-select[name="day"]');
+    await daySelect.locator('[part="control"]').click();
+    await daySelect.locator('[part="option"]', { hasText: 'Day 3' }).click();
     await page.locator('[data-submit-act]').click();
 
     await expect(dialog).toHaveJSProperty('open', false);
@@ -627,7 +792,8 @@ test.describe('festival showcase', () => {
     await page.locator('[data-open-dialog="add-dialog"]').click();
     await expect(dialog).toHaveJSProperty('open', true);
     await page.locator('#act-form cm-input input').fill('Extra Act');
-    await page.locator('#act-form select[name="stage"]').selectOption('garden');
+    await stageSelect.locator('[part="control"]').click();
+    await stageSelect.locator('[part="option"]', { hasText: 'Garden' }).click();
     await page.locator('#act-form cm-switch').click();
     await page.locator('[data-submit-act]').click();
     await expect(dialog).toHaveJSProperty('open', false);

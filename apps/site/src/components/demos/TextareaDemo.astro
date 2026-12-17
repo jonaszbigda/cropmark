@@ -1,0 +1,74 @@
+<div class="demo-form">
+  <cm-textarea
+    label="Programme notes"
+    name="notes"
+    rows="4"
+    placeholder="Anything we should know?"
+    hint="Optional. Up to 240 characters."
+    maxlength="240"
+  ></cm-textarea>
+
+  <div class="demo-form__wide">
+    <cm-textarea
+      label="Access requirements"
+      name="access"
+      rows="3"
+      error="Tell us what you need so we can plan."
+    ></cm-textarea>
+  </div>
+
+  <cm-textarea label="Locked field" name="locked" value="Read only" readonly rows="2"></cm-textarea>
+  <cm-textarea
+    label="Disabled field"
+    name="disabled"
+    value="Not taking notes right now."
+    disabled
+    rows="2"
+  ></cm-textarea>
+</div>
+
+<div class="demo-panel textarea-demo__form">
+  <p class="demo-label">FORM-ASSOCIATED + REQUIRED VALIDATION</p>
+  <form id="textarea-form-demo" class="demo-row textarea-demo__form-row">
+    <cm-textarea
+      label="Artist bio"
+      name="bio"
+      required
+      rows="3"
+      placeholder="One or two lines for the programme."
+      hint="Required before the act can be added."
+    ></cm-textarea>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <span class="demo-muted" data-textarea-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('textarea-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-textarea-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const bio = String(new FormData(form).get('bio') ?? '').trim();
+    if (status) status.textContent = `Submitted: ${bio || 'empty'}.`;
+  });
+</script>
+
+<style>
+  .textarea-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .textarea-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .textarea-demo__form-row cm-textarea {
+    inline-size: min(420px, 100%);
+  }
+
+  .textarea-demo__form-row .demo-muted {
+    flex: 1 1 220px;
+  }
+</style>

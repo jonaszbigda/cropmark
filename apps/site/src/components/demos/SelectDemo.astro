@@ -1,0 +1,118 @@
+<div class="demo-grid demo-grid--2 select-demo">
+  <div class="demo-panel select-demo__panel">
+    <p class="demo-label">PAPER · PLACEHOLDER + HINT</p>
+    <cm-select
+      id="select-stage-demo"
+      label="Stage"
+      name="stage"
+      placeholder="Choose a stage"
+      hint="Pick where the late act lands."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+      <option value="warehouse">Warehouse</option>
+      <option value="garden">Garden</option>
+      <option value="late">Late Room</option>
+    </cm-select>
+    <p class="demo-muted" data-select-value>Selected: nothing yet.</p>
+  </div>
+
+  <cm-tile tone="ink" class="select-demo__panel select-demo__tone">
+    <p class="demo-label">INSIDE INK · PRESELECTED + ERROR</p>
+    <cm-select
+      id="select-day-demo"
+      label="Day"
+      name="day"
+      value="Day 2"
+      hint="The programme runs across three days."
+    >
+      <option value="Day 2">Day 2 · Saturday</option>
+      <option value="Day 3">Day 3 · Sunday</option>
+    </cm-select>
+    <cm-select
+      label="Ticket tier"
+      name="tier"
+      value="standard"
+      error="That tier is no longer available."
+    >
+      <option value="standard">Standard</option>
+      <option value="vip">VIP</option>
+    </cm-select>
+  </cm-tile>
+</div>
+
+<div class="demo-panel select-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="select-form-demo" class="demo-row select-demo__form-row">
+    <cm-select
+      label="Stage"
+      name="stage"
+      placeholder="Choose a stage"
+      required
+      hint="Required before adding to the line-up."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+    </cm-select>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <span class="demo-muted" data-select-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const stageDemo = document.querySelector<HTMLElement & { value: string }>('#select-stage-demo');
+  const valueOutput = document.querySelector<HTMLElement>('[data-select-value]');
+  stageDemo?.addEventListener('change', () => {
+    if (valueOutput) valueOutput.textContent = `Selected: ${stageDemo.value || 'nothing yet.'}`;
+  });
+
+  const form = document.getElementById('select-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-select-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const stage = String(new FormData(form).get('stage') ?? '');
+    if (status) status.textContent = `Submitted: ${stage}.`;
+  });
+</script>
+
+<style>
+  .select-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .select-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .select-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .select-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .select-demo__tone .demo-label,
+  .select-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .select-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .select-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .select-demo__form-row cm-select {
+    inline-size: min(320px, 100%);
+  }
+</style>

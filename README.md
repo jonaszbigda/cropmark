@@ -4,6 +4,10 @@
 
 Cropmark is a small UI library (`cropmark` on npm) and a documentation / playground site built with the library itself. The name comes from the printer's crop mark: the mark that shows exactly where the edge is cut.
 
+![Cropmark landing page — UI components with hard edges](https://cropmark.dev/readme/hero.png)
+
+![Cropmark live components grid](https://cropmark.dev/readme/live-parts.png)
+
 ```
 0px corner radius   4px gutters   2 typefaces   0 outlines by default   1 accent at a time
 ```
@@ -12,9 +16,10 @@ Cropmark is a small UI library (`cropmark` on npm) and a documentation / playgro
 
 | Path | What it is |
 |---|---|
-| `packages/core` | The `cropmark` npm package: tokens, 14 web components, icon set, TypeScript declarations |
+| `packages/core` | The `cropmark` npm package: tokens, 18 components, icon set, TypeScript declarations |
 | `apps/site` | The Astro site: landing page, documentation, live playground, and the Broadside Festival programme showcase |
 | `scripts/treeshake-check.mjs` | Builds one component import at a time and fails if another `cm-*` tag leaks into the output |
+| `PLAYBOOK.md` | Release checklist, including regenerating the README screenshots before every release |
 | `tests` | Playwright end-to-end and accessibility tests |
 | `refs` | Local visual references, ignored by git and not used by the site |
 
@@ -40,32 +45,33 @@ import 'cropmark/button';
 
 Fonts are not bundled. Cropmark references `Archivo` / `Archivo Variable` and `IBM Plex Mono` with system fallbacks; the site self-hosts them via `@fontsource`.
 
-### The parts (v0.1.0)
+### The parts (v0.2.0)
 
 | Group | Components |
 |---|---|
 | Surface | `tile` |
 | Actions | `button` |
 | Display | `badge`, `stat`, `progress` |
-| Forms | `input`, `checkbox`, `switch` |
+| Feedback | `callout` |
+| Forms | `input`, `checkbox`, `switch`, `select`, `radio-group`, `textarea` |
 | Navigation | `tabs`, `accordion`, `menu` |
 | Overlays | `dialog`, `tooltip`, `toast` |
 
-Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element. There is no umbrella import that pulls in all fourteen. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks inside any block. Nothing in the library carries crop marks by default.
+Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element. There is no umbrella import that pulls in all eighteen. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks inside any block. Nothing in the library carries crop marks by default.
 
 **Why npm imports instead of copy-in?** shadcn's copy-in model gives you ownership, but it ties source to a framework and turns every upstream fix into manual patching. Cropmark is package-first: each component is still small, readable TypeScript under MIT, but bug fixes ship as version bumps, upgrades stay boring, and unused components never enter your bundle. Theme through CSS custom properties; reach internals through documented `::part` hooks.
 
-Not in 0.1: Select, Radio group, data-table component, date pickers, React wrapper package. The festival programme uses a plain semantic table styled with tokens.
+Not in 0.2: data-table component, date pickers, React wrapper package. The festival programme uses a plain semantic table styled with tokens.
 
 ## Design system in one minute
 
-- **Tone contexts.** `tone="grass"` on a `<cm-tile>` (or `data-tone="grass"` on any container) sets a flat colour context. Components inside adapt: solid buttons invert the context, outlines use current text colour, inputs sit on transparent fills, menus pop over in the current tone.
+- **Tone contexts.** `tone="grass"` on a `<cm-tile>` (or `data-tone="grass"` on any container) sets a flat colour context. Components inside adapt: solid buttons invert the context, outlines use current text colour, inputs sit on transparent fills, selects open their listbox in the current tone, callouts sit on the tone quiet surface, menus pop over in the current tone.
 - **Palette.** `ink`, `paper`, `grass`, `cobalt`, `sky`, `sun`, `clay`, `plum`. Every tone defines `bg`, `fg`, `muted`, `quiet`, `quiet-fg`, `strong`, `strong-fg`, and `focus`. Text pairings are contrast-checked (4.5:1) in unit tests.
-- **Zero radius, few edges.** No radius tokens, no gradients by default, no blur, no decorative shadows. Outlines are off by default: `--cm-edge` stays `0px` for tiles and toasts unless you opt in (globally or per surface). The dialog top rule (`--cm-dialog-edge`, 6px), open accordion rule (`--cm-accordion-edge`, 3px) and menu panel frame (`--cm-menu-edge`, 2px) are independent tokens, each removable. Focus rings, form-field borders and outline button/badge variants are functional and always stay. Depth comes from colour and contrast.
+- **Zero radius, few edges.** No radius tokens, no gradients by default, no blur, no decorative shadows. Outlines are off by default: `--cm-edge` stays `0px` for tiles and toasts unless you opt in (globally or per surface). The dialog top rule (`--cm-dialog-edge`, 6px), open accordion rule (`--cm-accordion-edge`, 3px), menu and select panel frames (`--cm-menu-edge`, `--cm-select-edge`, 2px) and callout left rule (`--cm-callout-edge`, 4px) are independent tokens, each removable. Focus rings, form-field borders and outline button/badge variants are functional and always stay. Depth comes from colour and contrast.
 - **Crop marks are opt-in and inset.** Nothing wears corner crop marks by default. Wrap any block in `<cm-cropmarks>` when a composition calls for them; the marks sit inside the block's bounds so gutters stay aligned. Tune size, weight, inset and colour with `--cm-cropmark-*` variables.
 - **Progress is one line.** `<cm-progress>` is a single 6px track and fill, with no segments or pill ends.
 - **Custom colours are first-class.** Rebrand the semantic accent with `--cm-action`, `--cm-action-fg` and `--cm-action-hover`. Use `tone="custom"` with `--cm-custom-bg` / `--cm-custom-fg` (plus optional quiet, strong, muted and focus tokens) for one-off colour blocks.
-- **Gradients are native, opt-in, and everywhere they make sense.** Set `--cm-gradient` to any CSS gradient on a tile, filled button, solid badge, dialog, menu, toast or progress fill; it paints over the flat tone colour, which remains as fallback and hover tint. Built-in tones reset the gradient so a base-surface gradient never bleeds into toned tiles unless you set it there. For text, add `gradient` to `<cm-stat>` or the `cm-gradient-text` class to any element, with a safe flat fallback. The playground has custom accent + gradient controls; `/docs#custom-colors` shows surfaces and text.
+- **Gradients are native, opt-in, and everywhere they make sense.** Set `--cm-gradient` to any CSS gradient on a tile, filled button, solid badge, solid callout, dialog, menu, select panel, toast or progress fill; it paints over the flat tone colour, which remains as fallback and hover tint. Built-in tones reset the gradient so a base-surface gradient never bleeds into toned tiles unless you set it there. For text, add `gradient` to `<cm-stat>` or the `cm-gradient-text` class to any element, with a safe flat fallback. The playground has custom accent + gradient controls; `/docs#custom-colors` shows surfaces and text.
 - **Flat by default.** Buttons, menu triggers and the site’s filter controls default to fill-only treatments. The `outline` button / menu / badge variants remain available and appear in the component specimens when you want a bordered control.
 - **Type does the work.** Archivo handles display, interface, navigation, labels, metadata and tables. IBM Plex Mono is kept strictly for code: pre blocks, inline code and tag names. Large display type uses tight tracking.
 - **Motion is a switch.** 90–150ms, tiny translations and colour changes, no springs. `prefers-reduced-motion` zeroes durations and removes transforms.
@@ -85,6 +91,7 @@ npm run preview      # serves apps/site/dist at http://127.0.0.1:4321
 npm run check        # type-checks packages/core and runs astro check on the site
 npm run test         # core unit tests + tree-shaking check
 npm run test:e2e     # Playwright tests; it serves apps/site/dist with scripts/serve-dist.mjs automatically
+npm run readme:screenshots  # regenerates apps/site/public/readme/*.png from the build (run after build)
 ```
 
 The site is static output in `apps/site/dist`. `npm run preview -w cropmark-site -- --host 127.0.0.1 --port 4321` serves the production build.
@@ -93,7 +100,8 @@ The site is static output in `apps/site/dist`. `npm run preview -w cropmark-site
 
 - **Astro 7 + Lit SSR.** `@astrojs/lit@4.3.0` expects an older `@lit-labs/ssr`; the root `package.json` overrides it to `3.2.2`. Astro 7 also does not emit the integration's before-hydration script for raw custom-element tags, so the layout imports `@astrojs/lit/hydration-support.js` explicitly and releases `defer-hydration` attributes after the page parses. All public reactive properties reflect to attributes so raw tags retain their values through SSR. If you upgrade Astro or `@astrojs/lit`, revisit those three pieces first.
 - **Playwright browser.** Tests expect Chromium installed via `npx playwright install chromium`. To reuse an existing Chromium binary, set `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
-- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.3 kB, toast 8.6 kB, menu 9.3 kB, cropmarks helper 6.1 kB; `tokens.css` 1.9 kB; `layout.css` 0.4 kB.
+- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.3 kB, toast 8.6 kB, menu 9.3 kB, select 10.4 kB, radio-group 9.0 kB, textarea 8.2 kB, callout 7.7 kB, cropmarks helper 6.1 kB; `tokens.css` 1.9 kB; `layout.css` 0.4 kB.
+- **README screenshots.** Run `npm run build && npm run readme:screenshots` before every release to refresh `apps/site/public/readme/hero.png` and `apps/site/public/readme/live-parts.png`. The images are referenced from the README with absolute `https://cropmark.dev/readme/...` URLs so the copied npm README renders them too. The full pre-release checklist lives in `PLAYBOOK.md`.
 - **Domain.** The site is configured for `https://cropmark.dev` (`site` in `astro.config.mjs`, per-page canonical URLs, and `apps/site/public/CNAME` for GitHub Pages).
 
 ## License

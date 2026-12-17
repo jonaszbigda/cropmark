@@ -53,6 +53,8 @@
   --cm-dialog-edge: 6px;
   --cm-accordion-edge: 3px;
   --cm-menu-edge: 2px;
+  --cm-select-edge: 2px;
+  --cm-callout-edge: 4px;
 
   /* Motion: a switch, not a bounce */
   --cm-dur-fast: 90ms;

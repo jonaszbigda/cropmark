@@ -9,6 +9,7 @@ import 'cropmark/button';
 import 'cropmark/stat';
 import 'cropmark/tabs';
 import 'cropmark/badge';
+import 'cropmark/callout';
 import 'cropmark/cropmarks';
 
 const installCode = `npm install cropmark`;
@@ -36,6 +37,8 @@ cm-toast { --cm-edge: 2px; }
   --cm-dialog-edge: 6px;      /* dialog top rule */
   --cm-accordion-edge: 3px;   /* open accordion item */
   --cm-menu-edge: 2px;        /* menu panel frame */
+  --cm-select-edge: 2px;      /* select listbox frame */
+  --cm-callout-edge: 4px;     /* callout left rule */
   --cm-edge: 0px;             /* tiles and toasts stay flat */
 }`;
 
@@ -191,6 +194,10 @@ const metrics = [
   { entry: "import 'cropmark/button'", js: '7.3 kB', regs: 'cm-button' },
   { entry: "import 'cropmark/toast'", js: '8.6 kB', regs: 'cm-toast, cm-toaster' },
   { entry: "import 'cropmark/menu'", js: '9.3 kB', regs: 'cm-menu' },
+  { entry: "import 'cropmark/select'", js: '10.4 kB', regs: 'cm-select' },
+  { entry: "import 'cropmark/radio-group'", js: '9.0 kB', regs: 'cm-radio-group, cm-radio' },
+  { entry: "import 'cropmark/textarea'", js: '8.2 kB', regs: 'cm-textarea' },
+  { entry: "import 'cropmark/callout'", js: '7.7 kB', regs: 'cm-callout' },
   { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
 ];
 ---
@@ -202,7 +209,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v0.1.0"
+    section="Guide / v0.2.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -223,7 +230,7 @@ const metrics = [
       <h2>Install</h2>
       <p>
         Cropmark ships as a single npm package with one entry point per component. It is ESM-only and targets current
-        evergreen browsers. There is no umbrella import that registers all fourteen elements.
+        evergreen browsers. There is no umbrella import that registers all eighteen components.
       </p>
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
@@ -232,12 +239,10 @@ const metrics = [
         Then import the component entries you use — each import registers its element.
       </p>
       <CodeBlock label="app.js" lang="js" code={loadCode} />
-      <div class="docs-callout">
-        <div>
-          <strong>Fonts are yours to host.</strong> Cropmark uses Archivo for every interface and display label, and keeps
-          IBM Plex Mono strictly for code. Both have system fallbacks; this site self-hosts them from Fontsource.
-        </div>
-      </div>
+      <cm-callout>
+        <strong>Fonts are yours to host.</strong> Cropmark uses Archivo for every interface and display label, and keeps
+        IBM Plex Mono strictly for code. Both have system fallbacks; this site self-hosts them from Fontsource.
+      </cm-callout>
     </section>
 
     <section class="docs-section" id="quick-start">
@@ -278,21 +283,22 @@ const metrics = [
     <section class="docs-section" id="components">
       <h2>The parts</h2>
       <p>
-        Fourteen components across six groups: one surface, one action, three display parts, three form controls, three
-        navigation parts and three overlays. Every component page has a live example, API tables, keyboard notes and
-        copyable markup.
+        Eighteen components across seven groups: one surface, one action, three display parts, one feedback part, six
+        form controls, three navigation parts and three overlays. Every component page has a live example, API tables,
+        keyboard notes and copyable markup.
       </p>
       <div class="stat-line">
         <span>Surface · 1</span>
         <span>Actions · 1</span>
         <span>Display · 3</span>
-        <span>Forms · 3</span>
+        <span>Feedback · 1</span>
+        <span>Forms · 6</span>
         <span>Navigation · 3</span>
         <span>Overlays · 3</span>
       </div>
       <div class="docs-actions">
         <cm-button variant="solid" href="/docs/components">
-          See all 14 parts
+          See all 18 parts
           <Icon slotName="icon" name="arrow-right" size={17} />
         </cm-button>
       </div>
@@ -367,8 +373,8 @@ const metrics = [
       <p>
         Outlines are <strong>off by default</strong>. Tiles and toasts draw no border unless <code>--cm-edge</code> is set
         to a width like <code>2px</code>; set it on <code>:root</code> for every surface or inline on a single tile or
-        toast. The dialog’s top rule, the open accordion item’s rule and the menu panel frame keep their own edge tokens
-        so each can stay, change or disappear independently. Focus rings, form-field borders and the
+        toast. The dialog’s top rule, the open accordion item’s rule, the menu and select panel frames and the callout’s
+        left rule keep their own edge tokens so each can stay, change or disappear independently. Focus rings, form-field borders and the
         <code>outline</code> button / badge variants are functional, not decorative, and always stay.
       </p>
       <CodeBlock label="Edges" lang="css" code={edgeCode} />
@@ -461,13 +467,11 @@ const metrics = [
         never disappears when no gradient is defined. With custom gradients you own the contrast against every stop.
       </p>
 
-      <div class="docs-callout docs-callout--sun">
-        <div>
-          <strong>Light and dark.</strong> This documentation page reads its base from <code>[data-theme="dark"]</code>.
-          Use the sun / moon button in the header to switch. Sections with an explicit tone stay that colour, so colour
-          bands keep their identity in either theme.
-        </div>
-      </div>
+      <cm-callout tone="sun">
+        <strong>Light and dark.</strong> This documentation page reads its base from <code>[data-theme="dark"]</code>.
+        Use the sun / moon button in the header to switch. Sections with an explicit tone stay that colour, so colour
+        bands keep their identity in either theme.
+      </cm-callout>
     </section>
 
     <section class="docs-section" id="frameworks">
@@ -564,15 +568,13 @@ const metrics = [
         <li><strong>Visible square focus.</strong> Every interactive control uses a 2px outline, offset 2px, in a colour chosen per tone. No focus shadows, no blurs.</li>
         <li><strong>Contrast checked per tone.</strong> Text, muted text, inverted surfaces and action colours are checked against their backgrounds for each palette pairing. Colour is never the only signal: errors pair a clay icon with text.</li>
         <li><strong>Reduced motion respected.</strong> <code>prefers-reduced-motion</code> zeroes the motion tokens and removes the few translations and transitions that remain.</li>
-        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus are real popovers placed in the top layer.</li>
-        <li><strong>Forms submit and reset.</strong> Input, Checkbox and Switch are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
+        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus and selects are real popovers placed in the top layer.</li>
+        <li><strong>Forms submit and reset.</strong> Input, Checkbox, Switch, Select, Radio group and Textarea are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
       </ul>
-      <div class="docs-callout docs-callout--clay">
-        <div>
-          <strong>Found an issue?</strong> Accessibility is never finished. If something fails with your keyboard,
-          screen reader or zoom level, treat it as a bug and note the component, browser and steps.
-        </div>
-      </div>
+      <cm-callout tone="clay">
+        <strong>Found an issue?</strong> Accessibility is never finished. If something fails with your keyboard,
+        screen reader or zoom level, treat it as a bug and note the component, browser and steps.
+      </cm-callout>
     </section>
   </DocsLayout>
 </Layout>
@@ -583,6 +585,7 @@ const metrics = [
   import 'cropmark/stat';
   import 'cropmark/tabs';
   import 'cropmark/badge';
+  import 'cropmark/callout';
   import 'cropmark/cropmarks';
 </script>
 
