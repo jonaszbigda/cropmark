@@ -99,7 +99,7 @@ const stages = [
             Jump to the programme
             <Icon slotName="icon" name="arrow-down" size={17} />
           </cm-button>
-          <cm-button variant="outline" href="/docs/components">See the parts</cm-button>
+          <cm-button variant="quiet" href="/docs/components">See the parts</cm-button>
         </div>
       </div>
     </div>
@@ -257,8 +257,8 @@ const stages = [
           </span>
         </p>
         <div class="fest-log__links">
-          <cm-button variant="outline" href="/docs/components">Read the docs</cm-button>
-          <cm-button variant="outline" href="/playground">Tune the tokens</cm-button>
+          <cm-button variant="quiet" href="/docs/components">Read the docs</cm-button>
+          <cm-button variant="quiet" href="/playground">Tune the tokens</cm-button>
         </div>
       </div>
     </div>
@@ -307,7 +307,7 @@ const stages = [
       </div>
     </form>
     <div slot="footer">
-      <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+      <cm-button variant="quiet" data-close-dialog>Cancel</cm-button>
       <cm-button variant="solid" data-submit-act>Add to line-up</cm-button>
     </div>
   </cm-dialog>
@@ -477,7 +477,7 @@ const stages = [
 <style>
     /* HERO */
   .fest-hero {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -551,7 +551,7 @@ const stages = [
 
   /* SNAPSHOT */
   .fest-snap {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
     padding-block: clamp(2.75rem, 5vw, 5.5rem);
   }
@@ -600,7 +600,7 @@ const stages = [
 
   /* LOG */
   .fest-log {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
     padding-block: clamp(3rem, 5.5vw, 6rem);
   }
@@ -658,12 +658,12 @@ const stages = [
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-block-size: 36px;
-    padding: 0 10px;
-    border: 2px solid var(--cm-tone-fg);
+    min-block-size: 40px;
+    padding: 0 11px;
+    border: 0;
     border-radius: 0;
-    background: transparent;
-    color: var(--cm-tone-fg);
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-quiet-fg);
     font-family: var(--cm-font-mono);
     font-size: 0.6875rem;
     font-weight: 600;
@@ -682,20 +682,19 @@ const stages = [
     min-inline-size: 18px;
     block-size: 18px;
     padding-inline: 3px;
-    background: var(--cm-tone-quiet);
-    color: var(--cm-tone-quiet-fg);
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
     font-size: 0.625rem;
     letter-spacing: 0;
   }
 
   .filter-btn:hover {
-    background: var(--cm-tone-quiet);
+    background: color-mix(in srgb, var(--cm-tone-quiet), var(--cm-tone-fg) 10%);
   }
 
   .filter-btn[aria-pressed='true'] {
     background: var(--cm-tone-strong);
     color: var(--cm-tone-strong-fg);
-    border-color: var(--cm-tone-strong);
   }
 
   .filter-btn[aria-pressed='true'] span {

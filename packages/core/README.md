@@ -51,7 +51,7 @@ Fonts are not bundled. Cropmark references `Archivo` / `Archivo Variable` and `I
 | Navigation | `tabs`, `accordion`, `menu` |
 | Overlays | `dialog`, `tooltip`, `toast` |
 
-Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element. There is no umbrella import that pulls in all fourteen. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks around any block. Nothing in the library carries crop marks by default.
+Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element. There is no umbrella import that pulls in all fourteen. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks inside any block. Nothing in the library carries crop marks by default.
 
 **Why npm imports instead of copy-in?** shadcn's copy-in model gives you ownership, but it ties source to a framework and turns every upstream fix into manual patching. Cropmark is package-first: each component is still small, readable TypeScript under MIT, but bug fixes ship as version bumps, upgrades stay boring, and unused components never enter your bundle. Theme through CSS custom properties; reach internals through documented `::part` hooks.
 
@@ -62,8 +62,10 @@ Not in 0.1: Select, Radio group, data-table component, date pickers, React wrapp
 - **Tone contexts.** `tone="grass"` on a `<cm-tile>` (or `data-tone="grass"` on any container) sets a flat colour context. Components inside adapt: solid buttons invert the context, outlines use current text colour, inputs sit on transparent fills, menus pop over in the current tone.
 - **Palette.** `ink`, `paper`, `grass`, `cobalt`, `sky`, `sun`, `clay`, `plum`. Every tone defines `bg`, `fg`, `muted`, `quiet`, `quiet-fg`, `strong`, `strong-fg`, and `focus`. Text pairings are contrast-checked (4.5:1) in unit tests.
 - **Zero radius, few edges.** No radius tokens, no gradients, no blur, no decorative shadows. Outlines are off by default: `--cm-edge` stays `0px` for tiles and toasts unless you opt in (globally or per surface). The dialog top rule (`--cm-dialog-edge`, 6px), open accordion rule (`--cm-accordion-edge`, 3px) and menu panel frame (`--cm-menu-edge`, 2px) are independent tokens, each removable. Focus rings, form-field borders and outline button/badge variants are functional and always stay. Depth comes from colour and contrast.
-- **Crop marks are opt-in.** Nothing wears corner crop marks by default. Wrap any block in `<cm-cropmarks>` when a composition calls for them; tune size, weight, offset and colour with `--cm-cropmark-*` variables.
+- **Crop marks are opt-in and inset.** Nothing wears corner crop marks by default. Wrap any block in `<cm-cropmarks>` when a composition calls for them; the marks sit inside the block's bounds so gutters stay aligned. Tune size, weight, inset and colour with `--cm-cropmark-*` variables.
 - **Progress is one line.** `<cm-progress>` is a single 6px track and fill, with no segments or pill ends.
+- **Custom colours and gradients are supported.** Rebrand the semantic accent with `--cm-action`, `--cm-action-fg` and `--cm-action-hover`. Use `tone="custom"` with `--cm-custom-bg` / `--cm-custom-fg` (plus optional quiet, strong, muted and focus tokens) for one-off colour blocks. Gradients are opt-in through `--cm-tone-bg-image`, layered over the flat `--cm-tone-bg`; built-in tones reset the image to `none`, so gradients never bleed into toned tiles unless you set them there. The playground has a custom accent picker and gradient controls; `/docs#custom-colors` shows both.
+- **Flat by default.** Buttons, menu triggers and the site’s filter controls default to fill-only treatments. The `outline` button / menu / badge variants remain available and appear in the component specimens when you want a bordered control.
 - **Type does the work.** Archivo for display and interface; IBM Plex Mono for labels, metadata, and code. Large display type uses tight tracking; labels are uppercase mono.
 - **Motion is a switch.** 90–150ms, tiny translations and colour changes, no springs. `prefers-reduced-motion` zeroes durations and removes transforms.
 - **Theme switch.** `[data-theme="dark"]` flips the base tone from paper to ink. Tones set explicitly stay explicit.
@@ -90,7 +92,7 @@ The site is static output in `apps/site/dist`. `npm run preview -w cropmark-site
 
 - **Astro 7 + Lit SSR.** `@astrojs/lit@4.3.0` expects an older `@lit-labs/ssr`; the root `package.json` overrides it to `3.2.2`. Astro 7 also does not emit the integration's before-hydration script for raw custom-element tags, so the layout imports `@astrojs/lit/hydration-support.js` explicitly and releases `defer-hydration` attributes after the page parses. All public reactive properties reflect to attributes so raw tags retain their values through SSR. If you upgrade Astro or `@astrojs/lit`, revisit those three pieces first.
 - **Playwright browser.** Tests expect Chromium installed via `npx playwright install chromium`. To reuse an existing Chromium binary, set `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
-- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.3 kB, button 7.2 kB, toast 8.6 kB, menu 9.3 kB, cropmarks helper 6.1 kB; `tokens.css` 1.4 kB; `layout.css` 0.4 kB.
+- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.2 kB, toast 8.6 kB, menu 9.3 kB, cropmarks helper 6.1 kB; `tokens.css` 1.7 kB; `layout.css` 0.4 kB.
 - **Domain.** The site is configured for `https://cropmark.dev` (`site` in `astro.config.mjs`, per-page canonical URLs, and `apps/site/public/CNAME` for GitHub Pages).
 
 ## License

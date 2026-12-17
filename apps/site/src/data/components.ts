@@ -337,7 +337,7 @@ export const COMPONENTS: ComponentDoc[] = [
 </cm-menu>`,
     attrs: [
       { name: 'label', type: 'string', default: '—', description: 'Trigger text and accessible name for the menu.' },
-      { name: 'variant', type: '"outline" | "solid" | "accent"', default: '"outline"', description: 'Trigger style. The panel always uses the current tone.' },
+      { name: 'variant', type: '"solid" | "outline" | "accent"', default: '"solid"', description: 'Trigger style. Solid is flat and inverts the current tone; outline adds a 2px border; accent uses the action colour.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the trigger and closes an open menu.' },
       { name: 'open', type: 'boolean (property only)', default: 'false', description: 'Current open state. Use show() and close() to change it.' },
     ],

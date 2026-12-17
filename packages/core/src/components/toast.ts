@@ -2,7 +2,7 @@ import { LitElement, css, html } from 'lit';
 import { defineElement, icon, type Tone } from '../internal/ui.js';
 import type { IconName } from '../icons.js';
 
-export type ToastTone = Extract<Tone, 'ink' | 'paper' | 'grass' | 'cobalt' | 'sun' | 'clay' | 'plum'>;
+export type ToastTone = Extract<Tone, 'ink' | 'paper' | 'grass' | 'cobalt' | 'sun' | 'clay' | 'plum' | 'custom'>;
 
 export interface ToastOptions {
   heading?: string;
@@ -23,6 +23,7 @@ const STATUS_ICONS: Record<ToastTone, IconName> = {
   sun: 'warning',
   clay: 'alert',
   plum: 'info',
+  custom: 'info',
 };
 
 /**
@@ -76,7 +77,7 @@ export class CmToast extends LitElement {
       gap: 12px;
       overflow: hidden;
       padding: 14px 12px 16px 14px;
-      background: var(--cm-tone-bg);
+      background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       border: var(--cm-edge) solid var(--cm-edge-color);
       animation: cm-toast-in var(--cm-dur) var(--cm-ease);

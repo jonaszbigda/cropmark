@@ -553,7 +553,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: clamp(1rem, 2vw, 1.5rem);
-  background: var(--cm-tone-bg);
+  background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
   color: var(--cm-tone-fg);
 }
 
@@ -581,10 +581,10 @@
   block-size: 44px;
   margin: 0;
   padding: 0;
-  border: 2px solid currentColor;
+  border: 0;
   border-radius: 0;
-  background: transparent;
-  color: inherit;
+  background: var(--cm-tone-quiet);
+  color: var(--cm-tone-quiet-fg);
   cursor: pointer;
   appearance: none;
   transition:
@@ -594,12 +594,8 @@
 
 .demo-icon-btn:hover,
 .demo-icon-btn:focus-visible {
-  background: currentColor;
-}
-
-.demo-icon-btn:hover svg,
-.demo-icon-btn:focus-visible svg {
-  color: var(--cm-tone-bg);
+  background: var(--cm-tone-strong);
+  color: var(--cm-tone-strong-fg);
 }
 
 .demo-form {
@@ -684,7 +680,7 @@
   justify-content: space-between;
   min-block-size: 112px;
   padding: 14px;
-  background: var(--cm-tone-bg);
+  background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
   color: var(--cm-tone-fg);
 }
 
@@ -781,7 +777,7 @@
   .docs-mobile-index {
     display: block;
     border: 2px solid var(--cm-tone-fg);
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
   }
 
   .docs-mobile-index summary {

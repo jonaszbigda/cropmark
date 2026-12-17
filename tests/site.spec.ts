@@ -285,8 +285,12 @@ test.describe('playground', () => {
     await expect(preview).toHaveAttribute('data-theme', 'light');
     await expect(output).toContainText('--cm-action: #1d4ed8;');
     await expect(output).toContainText('--cm-edge: 0px;');
+    await expect(output).toContainText('--cm-tone-bg-image: none;');
     await expect(page.locator('[data-pv-meta]')).toHaveText('PAPER / COBALT / 4PX');
     await expect(page.locator('#pg-cropmarks')).toHaveAttribute('disabled', '');
+    // Paper is actually paper, even though the playground sits in an ink section.
+    await expect(page.locator('#preview .preview__mast')).toHaveCSS('background-color', 'rgb(244, 241, 231)');
+    await expect(page.locator('#preview .pv-panel').first()).toHaveCSS('background-color', 'rgb(244, 241, 231)');
 
     await page.locator('.accent-opt[data-accent="grass"]').click();
     await page.locator('.choice[data-base="dark"]').click();
@@ -296,6 +300,7 @@ test.describe('playground', () => {
 
     await expect(preview).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('[data-pv-meta]')).toHaveText('INK / GRASS / 8PX');
+    await expect(page.locator('#preview .preview__mast')).toHaveCSS('background-color', 'rgb(11, 15, 14)');
     await expect(page.locator('.accent-opt[data-accent="grass"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.choice[data-base="dark"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.choice[data-edges="outline"]')).toHaveAttribute('aria-pressed', 'true');
@@ -308,6 +313,7 @@ test.describe('playground', () => {
     await expect(output).toContainText('--cm-tile-pad: 1.75rem;');
     await expect(output).toContainText('data-theme="dark"');
     await expect(output).toContainText('<cm-cropmarks>');
+    await expect(preview).toHaveCSS('background-color', 'rgb(27, 35, 33)');
 
     const computed = await preview.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -353,6 +359,61 @@ test.describe('playground', () => {
     await expect(page.locator('.choice[data-edges="none"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.choice[data-cropmarks="none"]')).toHaveAttribute('aria-pressed', 'true');
   });
+
+  test('custom accent colours and gradients flow into the preview and output', async ({ page }) => {
+    await page.goto('/playground/', { waitUntil: 'networkidle' });
+    const preview = page.locator('#preview');
+    const output = page.locator('#pg-output');
+
+    // Custom accent: choose the swatch, then pick a colour.
+    await page.locator('.accent-opt[data-accent="custom"]').click();
+    await expect(page.locator('.accent-opt[data-accent="custom"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(output).toContainText('--cm-action: #c2185b;');
+    await expect(output).toContainText('--cm-action-fg: #ffffff;');
+    await expect(output).toContainText('--cm-action-hover: #a3144c;');
+
+    await page.locator('#pg-accent-color').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '#ffc83d';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(output).toContainText('--cm-action: #ffc83d;');
+    await expect(output).toContainText('--cm-action-fg: #0b0f0e;');
+    expect(
+      await preview.evaluate((element) => getComputedStyle(element).getPropertyValue('--cm-action').trim()),
+    ).toBe('#ffc83d');
+
+    // Dusk gradient adapts to the base theme.
+    await page.locator('.choice[data-gradient="dusk"]').click();
+    await expect(page.locator('.choice[data-gradient="dusk"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(output).toContainText('--cm-tone-bg-image: linear-gradient(135deg, #ffc83d 0%, #ff7a5c 100%);');
+    await expect(page.locator('[data-gradient-preview]')).toHaveAttribute('data-active', '');
+    const lightMastImage = await page.locator('#preview .preview__mast').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(lightMastImage).toContain('linear-gradient');
+
+    await page.locator('.choice[data-base="dark"]').click();
+    await expect(output).toContainText('--cm-tone-bg-image: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);');
+
+    // Custom gradient colours switch the mode to Custom automatically.
+    await page.locator('#pg-grad-from').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '#123456';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.locator('#pg-grad-to').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '#abcdef';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('.choice[data-gradient="custom"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(output).toContainText('--cm-tone-bg-image: linear-gradient(135deg, #123456 0%, #abcdef 100%);');
+
+    await page.locator('#pg-reset').click();
+    await expect(output).toContainText('--cm-action: #1d4ed8;');
+    await expect(output).toContainText('--cm-tone-bg-image: none;');
+    await expect(page.locator('.choice[data-gradient="none"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.accent-opt[data-accent="cobalt"]')).toHaveAttribute('aria-pressed', 'true');
+  });
 });
 
 test.describe('edges, outlines and crop marks', () => {
@@ -380,10 +441,26 @@ test.describe('edges, outlines and crop marks', () => {
     await page.goto('/docs/', { waitUntil: 'networkidle' });
     const cropmarks = page.locator('cm-cropmarks').first();
     await expect(cropmarks.locator('.mark--tl')).toBeVisible();
+    // Marks sit inside the wrapped block so gutters stay unchanged.
+    const inside = await cropmarks.evaluate((wrapper) => {
+      const mark = wrapper.shadowRoot!.querySelector('.mark--tl')!.getBoundingClientRect();
+      const target = wrapper.querySelector('cm-tile')!.getBoundingClientRect();
+      return mark.left >= target.left && mark.top >= target.top && mark.right <= target.right && mark.bottom <= target.bottom;
+    });
+    expect(inside).toBe(true);
+    // Contrast stays valid on dark docs too: ink marks on the sun tile.
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+    });
+    const markColor = await cropmarks.locator('.mark--tl').evaluate((element) => getComputedStyle(element).borderTopColor);
+    expect(markColor).toBe('rgb(11, 15, 14)');
     await cropmarks.evaluate((element) => {
       (element as HTMLElement & { disabled: boolean }).disabled = true;
     });
     await expect(cropmarks.locator('.mark--tl')).toBeHidden();
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.theme;
+    });
   });
 
   test('progress is a single track and fill, with no segments', async ({ page }) => {

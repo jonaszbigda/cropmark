@@ -40,7 +40,7 @@ export class CmMenu extends LitElement {
   constructor() {
     super();
     this.label = '';
-    this.variant = 'outline';
+    this.variant = 'solid';
     this.disabled = false;
     this.open = false;
   }
@@ -144,7 +144,7 @@ export class CmMenu extends LitElement {
       border: var(--cm-menu-edge) solid var(--cm-tone-fg);
       border-radius: 0;
       overflow-y: auto;
-      background: var(--cm-tone-bg);
+      background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       accent-color: var(--cm-action);
     }

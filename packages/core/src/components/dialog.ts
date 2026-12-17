@@ -59,7 +59,7 @@ export class CmDialog extends LitElement {
       border-radius: 0;
       overflow: auto;
       overscroll-behavior: contain;
-      background: var(--cm-tone-bg);
+      background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       accent-color: var(--cm-action);
     }

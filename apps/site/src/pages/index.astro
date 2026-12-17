@@ -189,7 +189,7 @@ const palette = [
                 <cm-badge variant="solid">No radius</cm-badge>
                 <cm-badge variant="quiet">4px gutter</cm-badge>
                 <cm-badge variant="outline">ESM only</cm-badge>
-                <cm-button variant="outline" icon-only label="Open the documentation" href="/docs">
+                <cm-button variant="solid" icon-only label="Open the documentation" href="/docs">
                   <Icon slotName="icon" name="arrow-up-right" size={18} />
                 </cm-button>
               </div>
@@ -304,7 +304,7 @@ const palette = [
         </p>
         <p>Cropmark handles the rectangle: flat scrim, 8px viewport margin, zero blur.</p>
         <div slot="footer">
-          <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+          <cm-button variant="quiet" data-close-dialog>Cancel</cm-button>
           <cm-button variant="solid" data-close-dialog>Got it</cm-button>
         </div>
       </cm-dialog>
@@ -386,14 +386,14 @@ const palette = [
               <p class="teaser-board__headline">48 acts. 6 stages.<br />3 days by the harbour.</p>
               <span class="teaser-board__meta">22–24 MAY 2026 · HARBOUR DISTRICT · DAY 2</span>
             </div>
-            <div class="teaser-board__stats" data-tone="grass">
+            <div class="teaser-board__stats">
               <cm-tile tone="ink" class="tb-tile">
                 <cm-stat value="48" label="shows on the bill" size="md"></cm-stat>
               </cm-tile>
-              <cm-tile variant="quiet" class="tb-tile">
+              <cm-tile tone="grass" variant="quiet" class="tb-tile">
                 <cm-stat value="06" label="stages open" size="md"></cm-stat>
               </cm-tile>
-              <cm-tile variant="quiet" class="tb-tile">
+              <cm-tile tone="grass" variant="quiet" class="tb-tile">
                 <cm-stat value="21" label="shows sold out" size="md"></cm-stat>
               </cm-tile>
               <cm-tile tone="sun" class="tb-tile">
@@ -457,7 +457,7 @@ const palette = [
 <style>
   /* ---------- HERO ---------- */
   .hero {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -619,7 +619,7 @@ const palette = [
 
   /* ---------- RULES ---------- */
   .rules {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
     padding-block: clamp(3.5rem, 6.5vw, 7rem);
   }
@@ -676,7 +676,7 @@ const palette = [
 
   /* ---------- LIVE PARTS ---------- */
   .parts {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -862,7 +862,7 @@ const palette = [
 
   /* ---------- BUILD ---------- */
   .build {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -940,7 +940,7 @@ const palette = [
 
   /* ---------- TEASER ---------- */
   .teaser {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -979,7 +979,7 @@ const palette = [
     flex-direction: column;
     gap: 14px;
     padding: clamp(1.25rem, 2.2vw, 2rem);
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -1007,8 +1007,8 @@ const palette = [
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--cm-gutter);
-    padding: var(--cm-gutter);
-    background: var(--cm-tone-bg);
+    padding: 0;
+    background: transparent;
   }
 
   .tb-tile {

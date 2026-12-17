@@ -68,6 +68,7 @@
 
   /* Default tone context (paper) */
   --cm-tone-bg: var(--cm-paper);
+  --cm-tone-bg-image: none;
   --cm-tone-fg: var(--cm-ink);
   --cm-tone-muted: #535a54;
   --cm-tone-quiet: #e6e1d3;
@@ -81,6 +82,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --cm-tone-bg: var(--cm-ink);
+  --cm-tone-bg-image: none;
   --cm-tone-fg: var(--cm-paper);
   --cm-tone-muted: #a8afa8;
   --cm-tone-quiet: #1b2321;
@@ -88,6 +90,21 @@
   --cm-tone-strong: var(--cm-paper);
   --cm-tone-strong-fg: var(--cm-ink);
   --cm-tone-focus: var(--cm-sun);
+}
+
+/* Explicit light resets let a themed island (for example a preview) opt back
+   into paper even when it sits inside a dark section. */
+[data-theme="light"] {
+  color-scheme: light;
+  --cm-tone-bg: var(--cm-paper);
+  --cm-tone-bg-image: none;
+  --cm-tone-fg: var(--cm-ink);
+  --cm-tone-muted: #535a54;
+  --cm-tone-quiet: #e6e1d3;
+  --cm-tone-quiet-fg: var(--cm-ink);
+  --cm-tone-strong: var(--cm-ink);
+  --cm-tone-strong-fg: var(--cm-paper);
+  --cm-tone-focus: var(--cm-cobalt);
 }
 
 /*
@@ -98,6 +115,7 @@
 [tone="ink"],
 [data-tone="ink"] {
   --cm-tone-bg: #0b0f0e;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #f4f1e7;
   --cm-tone-muted: #a8afa8;
   --cm-tone-quiet: #1b2321;
@@ -111,6 +129,7 @@
 [tone="paper"],
 [data-tone="paper"] {
   --cm-tone-bg: #f4f1e7;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #0b0f0e;
   --cm-tone-muted: #535a54;
   --cm-tone-quiet: #e6e1d3;
@@ -124,6 +143,7 @@
 [tone="grass"],
 [data-tone="grass"] {
   --cm-tone-bg: #0e9f6e;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #06110c;
   --cm-tone-muted: #03271a;
   --cm-tone-quiet: #1ab380;
@@ -137,6 +157,7 @@
 [tone="cobalt"],
 [data-tone="cobalt"] {
   --cm-tone-bg: #1d4ed8;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #ffffff;
   --cm-tone-muted: #d6e0ff;
   --cm-tone-quiet: #173fb6;
@@ -150,6 +171,7 @@
 [tone="sky"],
 [data-tone="sky"] {
   --cm-tone-bg: #10b5e8;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #05151b;
   --cm-tone-muted: #053244;
   --cm-tone-quiet: #3ac7f0;
@@ -163,6 +185,7 @@
 [tone="sun"],
 [data-tone="sun"] {
   --cm-tone-bg: #ffc83d;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #0b0f0e;
   --cm-tone-muted: #513700;
   --cm-tone-quiet: #ffd86b;
@@ -176,6 +199,7 @@
 [tone="clay"],
 [data-tone="clay"] {
   --cm-tone-bg: #f4522d;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #0b0f0e;
   --cm-tone-muted: #3b1206;
   --cm-tone-quiet: #ff7150;
@@ -189,6 +213,7 @@
 [tone="plum"],
 [data-tone="plum"] {
   --cm-tone-bg: #6f3fa3;
+  --cm-tone-bg-image: none;
   --cm-tone-fg: #ffffff;
   --cm-tone-muted: #e7d8fa;
   --cm-tone-quiet: #5b3189;
@@ -196,6 +221,25 @@
   --cm-tone-strong: #0b0f0e;
   --cm-tone-strong-fg: #f4f1e7;
   --cm-tone-focus: #ffc83d;
+  color: var(--cm-tone-fg);
+}
+
+/*
+ * Custom tone.
+ * Use tone="custom" on a tile, badge or toast and feed it your own colours.
+ * Any token can be set; muted and quiet are derived if you leave them out.
+ */
+[tone="custom"],
+[data-tone="custom"] {
+  --cm-tone-bg: var(--cm-custom-bg, #d14b8f);
+  --cm-tone-fg: var(--cm-custom-fg, #ffffff);
+  --cm-tone-muted: var(--cm-custom-muted, color-mix(in srgb, var(--cm-tone-fg) 76%, var(--cm-tone-bg)));
+  --cm-tone-quiet: var(--cm-custom-quiet, color-mix(in srgb, var(--cm-tone-bg) 82%, var(--cm-tone-fg)));
+  --cm-tone-quiet-fg: var(--cm-tone-fg);
+  --cm-tone-strong: var(--cm-custom-strong, #0b0f0e);
+  --cm-tone-strong-fg: var(--cm-custom-strong-fg, #f4f1e7);
+  --cm-tone-focus: var(--cm-custom-focus, var(--cm-tone-fg));
+  --cm-tone-bg-image: none;
   color: var(--cm-tone-fg);
 }
 

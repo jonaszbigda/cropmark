@@ -39,6 +39,31 @@ cm-toast { --cm-edge: 2px; }
   --cm-edge: 0px;             /* tiles and toasts stay flat */
 }`;
 
+const customCode = `/* 1. Rebrand the semantic action colour. */
+:root {
+  --cm-action: #c2185b;
+  --cm-action-fg: #ffffff;
+  --cm-action-hover: #a3144c;
+}
+
+/* 2. A custom tone is just the tone contract, filled in by you. */
+[data-tone="custom"] {
+  --cm-custom-bg: #c2185b;
+  --cm-custom-fg: #ffffff;
+  --cm-custom-muted: #ffdceb;
+  --cm-custom-quiet: #9e1245;
+  --cm-custom-strong: #350a1e;
+  --cm-custom-strong-fg: #ffffff;
+}
+
+/* 3. Gradients are opt-in: set a background image on the tile or section. */
+.gradient-tile {
+  --cm-tone-bg: #6f3fa3;
+  --cm-tone-bg-image: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);
+}
+
+/* <cm-tile class="gradient-tile" tone="ink">…</cm-tile> */`;
+
 const cropCode = `import 'cropmark/cropmarks';
 
 <cm-cropmarks>
@@ -47,12 +72,12 @@ const cropCode = `import 'cropmark/cropmarks';
   </cm-tile>
 </cm-cropmarks>
 
-<!-- Tune size, weight, offset and colour with CSS. -->
+<!-- Tune size, weight, inset and colour with CSS. -->
 <cm-cropmarks style="
   --cm-cropmark-size: 18px;
   --cm-cropmark-width: 4px;
-  --cm-cropmark-offset: -6px;
-  --cm-cropmark-color: var(--cm-sun);
+  --cm-cropmark-offset: 6px;
+  --cm-cropmark-color: var(--cm-ink);
 ">
   …
 </cm-cropmarks>`;
@@ -157,7 +182,7 @@ const tones = [
 ];
 
 const metrics = [
-  { entry: "import 'cropmark/tile'", js: '6.3 kB', regs: 'cm-tile' },
+  { entry: "import 'cropmark/tile'", js: '6.4 kB', regs: 'cm-tile' },
   { entry: "import 'cropmark/button'", js: '7.2 kB', regs: 'cm-button' },
   { entry: "import 'cropmark/toast'", js: '8.6 kB', regs: 'cm-toast, cm-toaster' },
   { entry: "import 'cropmark/menu'", js: '9.3 kB', regs: 'cm-menu' },
@@ -185,7 +210,7 @@ const metrics = [
         Install
         <Icon slotName="icon" name="arrow-down" size={17} />
       </cm-button>
-      <cm-button variant="outline" href="/docs/components">Browse the parts</cm-button>
+      <cm-button variant="quiet" href="/docs/components">Browse the parts</cm-button>
       <cm-button variant="quiet" href="/playground">Open the playground</cm-button>
     </div>
 
@@ -198,7 +223,7 @@ const metrics = [
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
       <p>
-        Tokens are one small CSS file (1.4 kB gzipped). Import them once, usually in your root layout.
+        Tokens are one small CSS file (1.7 kB gzipped). Import them once, usually in your root layout.
         Then import the component entries you use — each import registers its element.
       </p>
       <CodeBlock label="app.js" lang="js" code={loadCode} />
@@ -362,10 +387,53 @@ const metrics = [
 
       <p>
         Crop marks come from a tiny opt-in helper, <code>&lt;cm-cropmarks&gt;</code> (exported as
-        <code>cropmark/cropmarks</code>). It wraps any block and draws four corner marks outside it, with no padding or
-        layout shift. Wrap nothing and nothing appears; wrap a tile, a chart or a modal when the design calls for it.
+        <code>cropmark/cropmarks</code>). It wraps any block and draws four corner marks <em>inside</em> its bounds, so a
+        marked tile and an unmarked neighbour keep the same 4px gutter. Wrap nothing and nothing appears; wrap a tile, a
+        chart or a modal when the design calls for it. Set <code>--cm-cropmark-color</code> to a colour that contrasts
+        with the wrapped surface — <code>currentColor</code> is only useful when the block and the page disagree.
       </p>
       <CodeBlock label="Crop marks" lang="html" code={cropCode} />
+
+      <h3 id="custom-colors">Custom colours &amp; gradients</h3>
+      <p>
+        Every colour is a CSS custom property, so custom palettes never require forking a component. Rebrand the
+        semantic accent with the three <code>--cm-action*</code> tokens. For a one-off colour block, use
+        <code>tone="custom"</code> and set the <code>--cm-custom-*</code> tokens; muted and quiet shades are derived
+        from your background and foreground if you leave them out. For a brand-wide tone, override that tone’s
+        <code>--cm-tone-*</code> tokens in your own stylesheet.
+      </p>
+      <CodeBlock label="Custom theme" lang="css" code={customCode} />
+
+      <div class="custom-demo">
+        <cm-tile
+          tone="custom"
+          class="custom-demo__tile"
+          style="--cm-custom-bg:#c2185b; --cm-custom-fg:#ffffff; --cm-custom-muted:#ffdceb; --cm-custom-quiet:#9e1245; --cm-custom-strong:#350a1e; --cm-custom-strong-fg:#ffffff;"
+        >
+          <span class="demo-kicker">TONE="CUSTOM"</span>
+          <p class="custom-demo__copy">Any colour can be a tone once it has foreground, quiet and strong partners.</p>
+          <cm-button variant="solid" class="custom-demo__action">Flat action</cm-button>
+        </cm-tile>
+
+        <cm-tile
+          tone="ink"
+          class="custom-demo__tile"
+          style="--cm-tone-bg-image: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%); --cm-tone-muted: #e6e8ff;"
+        >
+          <span class="demo-kicker">GRADIENT · OPT-IN</span>
+          <p class="custom-demo__copy">
+            A custom <code>--cm-tone-bg-image</code> paints over the tone colour. You own the contrast against every stop.
+          </p>
+          <cm-button variant="solid" class="custom-demo__action">Still flat inside</cm-button>
+        </cm-tile>
+      </div>
+
+      <p>
+        Gradients are optional, not part of the default look. Set <code>--cm-tone-bg-image</code> to any CSS background
+        image on a tile or section; flat colour remains underneath as <code>--cm-tone-bg</code> for hover tints and
+        fallbacks. Built-in tones reset the image to <code>none</code>, so a gradient on the base surface never bleeds
+        into neighbouring toned tiles unless you set it on them directly.
+      </p>
 
       <div class="docs-callout docs-callout--sun">
         <div>
@@ -441,7 +509,7 @@ const metrics = [
             }
             <tr>
               <td><code>cropmark/tokens.css</code></td>
-              <td>1.4 kB</td>
+              <td>1.7 kB</td>
               <td>Custom properties only</td>
             </tr>
           </tbody>
@@ -543,8 +611,8 @@ const metrics = [
   .edge-demo__marks {
     --cm-cropmark-size: 16px;
     --cm-cropmark-width: 3px;
-    --cm-cropmark-offset: -3px;
-    color: var(--cm-ink);
+    --cm-cropmark-offset: 6px;
+    --cm-cropmark-color: var(--cm-ink);
   }
 
   .edge-demo__copy {
@@ -558,8 +626,34 @@ const metrics = [
     color: var(--cm-tone-muted);
   }
 
+  .custom-demo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-block: 18px 22px;
+  }
+
+  .custom-demo__tile {
+    --cm-tile-pad: 20px;
+    gap: 12px;
+    min-block-size: 196px;
+  }
+
+  .custom-demo__copy {
+    max-inline-size: 36ch;
+    color: var(--cm-tone-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .custom-demo__action {
+    margin-block-start: auto;
+    align-self: flex-start;
+  }
+
   @media (max-width: 760px) {
-    .edge-demo {
+    .edge-demo,
+    .custom-demo {
       grid-template-columns: 1fr;
     }
   }

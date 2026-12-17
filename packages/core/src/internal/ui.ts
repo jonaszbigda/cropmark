@@ -1,8 +1,8 @@
 import { html, svg, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { ICON_PATHS, type IconName } from '../icons.js';
 
-export type Tone = 'ink' | 'paper' | 'grass' | 'cobalt' | 'sky' | 'sun' | 'clay' | 'plum';
-export const TONES: readonly Tone[] = ['ink', 'paper', 'grass', 'cobalt', 'sky', 'sun', 'clay', 'plum'];
+export type Tone = 'ink' | 'paper' | 'grass' | 'cobalt' | 'sky' | 'sun' | 'clay' | 'plum' | 'custom';
+export const TONES: readonly Tone[] = ['ink', 'paper', 'grass', 'cobalt', 'sky', 'sun', 'clay', 'plum', 'custom'];
 
 export type Size = 'sm' | 'md' | 'lg';
 

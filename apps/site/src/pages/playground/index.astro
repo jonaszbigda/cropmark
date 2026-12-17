@@ -79,6 +79,13 @@ const densities = [
                   </button>
                 ))
               }
+              <div class="accent-custom">
+                <button type="button" class="accent-opt accent-opt--custom" data-accent="custom" aria-pressed="false">
+                  <span class="accent-opt__swatch" data-custom-swatch style="background:#c2185b;color:#ffffff">Aa</span>
+                  <span>Custom</span>
+                </button>
+                <input type="color" id="pg-accent-color" value="#c2185b" aria-label="Custom accent colour" />
+              </div>
             </div>
           </div>
 
@@ -125,7 +132,28 @@ const densities = [
               <button type="button" class="choice" data-cropmarks="none" aria-pressed="true">None</button>
               <button type="button" class="choice" data-cropmarks="on" aria-pressed="false">Corners</button>
             </div>
-            <p class="ctl__hint">A separate helper wrapped around the preview. Nothing carries crop marks unless you ask.</p>
+            <p class="ctl__hint">A separate helper wrapped around the preview. Its marks sit inside the corners, so gutters are untouched. Nothing carries crop marks unless you ask.</p>
+          </div>
+
+          <div class="ctl__group">
+            <p class="ctl__label">06 / Gradient <span>--cm-tone-bg-image</span></p>
+            <div class="choices">
+              <button type="button" class="choice" data-gradient="none" aria-pressed="true">None</button>
+              <button type="button" class="choice" data-gradient="dusk" aria-pressed="false">Dusk</button>
+              <button type="button" class="choice" data-gradient="custom" aria-pressed="false">Custom</button>
+            </div>
+            <div class="gradient-picker">
+              <label>
+                <span>From</span>
+                <input type="color" id="pg-grad-from" value="#ffc83d" aria-label="Gradient from colour" />
+              </label>
+              <label>
+                <span>To</span>
+                <input type="color" id="pg-grad-to" value="#ff7a5c" aria-label="Gradient to colour" />
+              </label>
+              <span class="gradient-swatch" data-gradient-preview aria-hidden="true"></span>
+            </div>
+            <p class="ctl__hint">Off by default. Paints a custom gradient over base paper / ink surfaces. Toned tiles stay flat unless you set --cm-tone-bg-image on them.</p>
           </div>
         </cm-tile>
         <p class="pg-controls__note">
@@ -226,7 +254,7 @@ const densities = [
               chose for the accent and base theme applies here too.
             </p>
             <div slot="footer">
-              <cm-button variant="outline" data-close-dialog>Cancel</cm-button>
+              <cm-button variant="quiet" data-close-dialog>Cancel</cm-button>
               <cm-button variant="accent" data-close-dialog>Looks right</cm-button>
             </div>
           </cm-dialog>
@@ -266,11 +294,12 @@ const densities = [
   import 'cropmark/dialog';
   import 'cropmark/cropmarks';
 
-  type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky';
+  type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky' | 'custom';
   type BaseId = 'light' | 'dark';
   type DensityId = 'tight' | 'standard' | 'roomy';
   type EdgeId = 'none' | 'outline';
   type CropmarkId = 'none' | 'on';
+  type GradientId = 'none' | 'dusk' | 'custom';
 
   interface AccentPreset {
     label: string;
@@ -285,7 +314,7 @@ const densities = [
     pad: string;
   }
 
-  const accents: Record<AccentId, AccentPreset> = {
+  const presetAccents: Record<Exclude<AccentId, 'custom'>, AccentPreset> = {
     cobalt: { label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
     grass: { label: 'Grass', action: '#0e9f6e', fg: '#06110c', hover: '#0b8760' },
     clay: { label: 'Clay', action: '#f4522d', fg: '#0b0f0e', hover: '#d94322' },
@@ -300,12 +329,30 @@ const densities = [
     roomy: { label: 'Roomy', gutter: '8px', pad: '1.75rem' },
   };
 
-  const defaults: { accent: AccentId; base: BaseId; density: DensityId; edges: EdgeId; cropmarks: CropmarkId } = {
+  const DEFAULT_CUSTOM_ACCENT = '#c2185b';
+  const FALLBACK_GRADIENT_FROM = '#ffc83d';
+  const FALLBACK_GRADIENT_TO = '#ff7a5c';
+
+  const defaults: {
+    accent: AccentId;
+    base: BaseId;
+    density: DensityId;
+    edges: EdgeId;
+    cropmarks: CropmarkId;
+    gradient: GradientId;
+    customAccent: string;
+    gradientFrom: string;
+    gradientTo: string;
+  } = {
     accent: 'cobalt',
     base: 'light',
     density: 'standard',
     edges: 'none',
     cropmarks: 'none',
+    gradient: 'none',
+    customAccent: DEFAULT_CUSTOM_ACCENT,
+    gradientFrom: FALLBACK_GRADIENT_FROM,
+    gradientTo: FALLBACK_GRADIENT_TO,
   };
 
   const state = { ...defaults };
@@ -315,15 +362,78 @@ const densities = [
   const output = document.getElementById('pg-output');
   const meta = document.querySelector<HTMLElement>('[data-pv-meta]');
   const eyebrow = document.querySelector<HTMLElement>('[data-pv-eyebrow]');
+  const customSwatch = document.querySelector<HTMLElement>('[data-custom-swatch]');
+  const customAccentInput = document.getElementById('pg-accent-color') as HTMLInputElement | null;
+  const gradientFromInput = document.getElementById('pg-grad-from') as HTMLInputElement | null;
+  const gradientToInput = document.getElementById('pg-grad-to') as HTMLInputElement | null;
+  const gradientPreview = document.querySelector<HTMLElement>('[data-gradient-preview]');
+
+  const HEX = /^#[0-9a-f]{6}$/i;
+
+  function hexToRgb(hex: string): [number, number, number] {
+    const value = Number.parseInt(hex.slice(1), 16);
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  }
+
+  function rgbToHex(r: number, g: number, b: number): string {
+    const part = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0');
+    return `#${part(r)}${part(g)}${part(b)}`;
+  }
+
+  function mixHex(a: string, b: string, amount: number): string {
+    const [ar, ag, ab] = hexToRgb(a);
+    const [br, bg, bb] = hexToRgb(b);
+    return rgbToHex(ar + (br - ar) * amount, ag + (bg - ag) * amount, ab + (bb - ab) * amount);
+  }
+
+  function luminance(hex: string): number {
+    const channel = (v: number) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const [r, g, b] = hexToRgb(hex).map(channel) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function contrast(a: string, b: string): number {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
+  }
+
+  function customAccent(): AccentPreset {
+    const action = HEX.test(state.customAccent) ? state.customAccent : DEFAULT_CUSTOM_ACCENT;
+    const fg = contrast(action, '#0b0f0e') >= contrast(action, '#ffffff') ? '#0b0f0e' : '#ffffff';
+    return { label: 'Custom', action, fg, hover: mixHex(action, '#000000', 0.16) };
+  }
+
+  function currentAccent(): AccentPreset {
+    return state.accent === 'custom' ? customAccent() : presetAccents[state.accent];
+  }
+
+  function gradientImage(): string {
+    if (state.gradient === 'none') return 'none';
+    if (state.gradient === 'dusk') {
+      const dark = state.base === 'dark';
+      return dark
+        ? 'linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%)'
+        : 'linear-gradient(135deg, #ffc83d 0%, #ff7a5c 100%)';
+    }
+    const from = HEX.test(state.gradientFrom) ? state.gradientFrom : FALLBACK_GRADIENT_FROM;
+    const to = HEX.test(state.gradientTo) ? state.gradientTo : FALLBACK_GRADIENT_TO;
+    return `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
+  }
 
   function outputCss(): string {
-    const accent = accents[state.accent];
+    const accent = currentAccent();
     const density = densities[state.density];
     const edge = state.edges === 'outline' ? '2px' : '0px';
+    const gradient = gradientImage();
     const baseComment =
       state.base === 'dark'
         ? '/* Base theme: ink. Put data-theme="dark" on <html> (or any ancestor). */'
         : '/* Base theme: paper. This is the default; no attribute needed. */';
+    const gradientComment =
+      gradient === 'none' ? '' : '\n/* Gradient paints over base paper / ink surfaces; toned tiles stay flat. */';
     const marksComment =
       state.cropmarks === 'on'
         ? '\n\n/* Crop marks: import \'cropmark/cropmarks\' and wrap the block in <cm-cropmarks>. */'
@@ -335,29 +445,48 @@ const densities = [
   --cm-action-fg: ${accent.fg};
   --cm-action-hover: ${accent.hover};
   --cm-edge: ${edge};
+  --cm-tone-bg-image: ${gradient};
   --cm-gutter: ${density.gutter};
   --cm-tile-pad: ${density.pad};
-}${marksComment}`;
+}${gradientComment}${marksComment}`;
   }
 
   function render(): void {
     if (!preview) return;
-    const accent = accents[state.accent];
+    const accent = currentAccent();
     const density = densities[state.density];
+    const gradient = gradientImage();
 
     preview.dataset.theme = state.base;
     preview.style.setProperty('--cm-action', accent.action);
     preview.style.setProperty('--cm-action-fg', accent.fg);
     preview.style.setProperty('--cm-action-hover', accent.hover);
     preview.style.setProperty('--cm-edge', state.edges === 'outline' ? '2px' : '0px');
+    preview.style.setProperty('--cm-tone-bg-image', gradient);
     preview.style.setProperty('--cm-gutter', density.gutter);
     preview.style.setProperty('--cm-tile-pad', density.pad);
-    if (previewMarks) previewMarks.disabled = state.cropmarks !== 'on';
+
+    if (previewMarks) {
+      previewMarks.disabled = state.cropmarks !== 'on';
+      previewMarks.style.setProperty('--cm-cropmark-color', state.base === 'dark' ? '#f4f1e7' : '#0b0f0e');
+    }
 
     const themeLabel = state.base === 'dark' ? 'INK' : 'PAPER';
     if (meta) meta.textContent = `${themeLabel} / ${accent.label.toUpperCase()} / ${density.gutter.toUpperCase()}`;
     if (eyebrow) eyebrow.textContent = `PREVIEW / ${themeLabel} / ${accent.label.toUpperCase()}`;
     if (output) output.textContent = outputCss();
+    if (customSwatch) {
+      customSwatch.style.background = accent.action;
+      customSwatch.style.color = accent.fg;
+    }
+    if (customAccentInput) customAccentInput.value = state.customAccent;
+    if (gradientFromInput) gradientFromInput.value = state.gradientFrom;
+    if (gradientToInput) gradientToInput.value = state.gradientTo;
+    if (gradientPreview) {
+      gradientPreview.style.background =
+        gradient !== 'none' ? gradient : `linear-gradient(135deg, ${state.gradientFrom} 0%, ${state.gradientTo} 100%)`;
+      gradientPreview.toggleAttribute('data-active', gradient !== 'none');
+    }
 
     document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.accent === state.accent));
@@ -374,9 +503,14 @@ const densities = [
     document.querySelectorAll<HTMLButtonElement>('[data-cropmarks]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.cropmarks === state.cropmarks));
     });
+    document.querySelectorAll<HTMLButtonElement>('[data-gradient]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.gradient === state.gradient));
+    });
   }
 
-  document.querySelector('.pg-controls')?.addEventListener('click', (event) => {
+  const controls = document.querySelector('.pg-controls');
+
+  controls?.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const button = target.closest<HTMLButtonElement>('button');
@@ -387,9 +521,13 @@ const densities = [
       render();
       return;
     }
-    if (button.dataset.accent && button.dataset.accent in accents) {
-      state.accent = button.dataset.accent as AccentId;
-    } else if (button.dataset.base && (button.dataset.base === 'light' || button.dataset.base === 'dark')) {
+
+    const accent = button.dataset.accent;
+    if (accent === 'custom') {
+      state.accent = 'custom';
+    } else if (accent && accent in presetAccents) {
+      state.accent = accent as AccentId;
+    } else if (button.dataset.base === 'light' || button.dataset.base === 'dark') {
       state.base = button.dataset.base;
     } else if (button.dataset.density && button.dataset.density in densities) {
       state.density = button.dataset.density as DensityId;
@@ -397,6 +535,26 @@ const densities = [
       state.edges = button.dataset.edges;
     } else if (button.dataset.cropmarks === 'none' || button.dataset.cropmarks === 'on') {
       state.cropmarks = button.dataset.cropmarks;
+    } else if (button.dataset.gradient === 'none' || button.dataset.gradient === 'dusk' || button.dataset.gradient === 'custom') {
+      state.gradient = button.dataset.gradient;
+    }
+    render();
+  });
+
+  controls?.addEventListener('input', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.id === 'pg-accent-color') {
+      state.customAccent = target.value;
+      state.accent = 'custom';
+    } else if (target.id === 'pg-grad-from') {
+      state.gradientFrom = target.value;
+      state.gradient = 'custom';
+    } else if (target.id === 'pg-grad-to') {
+      state.gradientTo = target.value;
+      state.gradient = 'custom';
+    } else {
+      return;
     }
     render();
   });
@@ -406,7 +564,7 @@ const densities = [
 
 <style>
   .pg-hero {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -462,7 +620,7 @@ const densities = [
   }
 
   .pg-body {
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
     padding-block: 0 clamp(3.5rem, 6vw, 6rem);
   }
@@ -476,8 +634,7 @@ const densities = [
   }
 
   .pg-controls {
-    position: sticky;
-    inset-block-start: calc(var(--site-header-h) + 20px);
+    position: static;
   }
 
   .ctl {
@@ -498,11 +655,11 @@ const densities = [
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-block-size: 32px;
-    padding: 0 9px;
-    border: 2px solid currentColor;
+    min-block-size: 34px;
+    padding: 0 10px;
+    border: 0;
     border-radius: 0;
-    background: transparent;
+    background: var(--cm-tone-quiet);
     color: var(--cm-ink);
     font-family: var(--cm-font-mono);
     font-size: 0.625rem;
@@ -554,6 +711,92 @@ const densities = [
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--cm-gutter);
+  }
+
+  .accent-custom {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: stretch;
+    gap: var(--cm-gutter);
+  }
+
+  .accent-custom .accent-opt {
+    flex: 1 1 auto;
+  }
+
+  #pg-accent-color {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 48px;
+    block-size: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  #pg-grad-from,
+  #pg-grad-to {
+    box-sizing: border-box;
+    inline-size: 36px;
+    block-size: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  #pg-accent-color::-webkit-color-swatch-wrapper,
+  #pg-grad-from::-webkit-color-swatch-wrapper,
+  #pg-grad-to::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  #pg-accent-color::-webkit-color-swatch,
+  #pg-grad-from::-webkit-color-swatch,
+  #pg-grad-to::-webkit-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+
+  #pg-accent-color::-moz-color-swatch,
+  #pg-grad-from::-moz-color-swatch,
+  #pg-grad-to::-moz-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .gradient-picker {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-block-start: 10px;
+  }
+
+  .gradient-picker label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #5d615b;
+    font-family: var(--cm-font-mono);
+    font-size: 0.5625rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .gradient-swatch {
+    flex: 1 1 auto;
+    block-size: 34px;
+    opacity: 0.5;
+  }
+
+  .gradient-swatch[data-active] {
+    opacity: 1;
   }
 
   .accent-opt {
@@ -699,7 +942,9 @@ const densities = [
 
   .pg-stage cm-cropmarks {
     display: block;
-    margin-block-start: 6px;
+    --cm-cropmark-size: 16px;
+    --cm-cropmark-width: 3px;
+    --cm-cropmark-offset: 8px;
   }
 
   .preview {
@@ -721,7 +966,7 @@ const densities = [
     justify-content: space-between;
     gap: 20px 28px;
     padding: clamp(1.2rem, 2.2vw, 1.8rem);
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -818,7 +1063,7 @@ const densities = [
     gap: 16px;
     min-inline-size: 0;
     padding: clamp(1.1rem, 1.9vw, 1.6rem);
-    background: var(--cm-tone-bg);
+    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -873,9 +1118,9 @@ const densities = [
     gap: 6px;
     min-block-size: 32px;
     padding: 0 10px;
-    border: 2px solid #3a4541;
+    border: 0;
     border-radius: 0;
-    background: transparent;
+    background: #1b2321;
     color: var(--cm-paper);
     font-family: var(--cm-font-mono);
     font-size: 0.625rem;
@@ -886,19 +1131,16 @@ const densities = [
     appearance: none;
     transition:
       background-color 90ms var(--site-ease),
-      color 90ms var(--site-ease),
-      border-color 90ms var(--site-ease);
+      color 90ms var(--site-ease);
   }
 
   .token-copy:hover {
     background: var(--cm-sun);
-    border-color: var(--cm-sun);
     color: var(--cm-ink);
   }
 
   .token-copy[data-copied] {
     background: var(--cm-grass);
-    border-color: var(--cm-grass);
     color: var(--cm-ink);
   }
 

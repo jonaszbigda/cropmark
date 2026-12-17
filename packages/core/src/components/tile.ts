@@ -31,19 +31,21 @@ export class CmTile extends LitElement {
   static styles = css`
     :host {
       --_surface: var(--cm-tone-bg);
+      --_surface-image: var(--cm-tone-bg-image, none);
       --_ink: var(--cm-tone-fg);
       box-sizing: border-box;
       display: block;
       min-width: 0;
       border: var(--cm-edge) solid var(--cm-edge-color);
       border-radius: 0;
-      background: var(--_surface);
+      background: var(--_surface-image) var(--_surface);
       color: var(--_ink);
       -webkit-tap-highlight-color: transparent;
     }
 
     :host([variant="quiet"]) {
       --_surface: var(--cm-tone-quiet);
+      --_surface-image: none;
       --_ink: var(--cm-tone-quiet-fg);
     }
 
@@ -65,11 +67,11 @@ export class CmTile extends LitElement {
     }
 
     a.surface:hover {
-      background: color-mix(in srgb, var(--_surface), var(--_ink) 8%);
+      background: color-mix(in srgb, var(--_ink) 8%, transparent);
     }
 
     a.surface:active {
-      background: color-mix(in srgb, var(--_surface), var(--_ink) 15%);
+      background: color-mix(in srgb, var(--_ink) 15%, transparent);
       transform: translateY(1px);
     }
 

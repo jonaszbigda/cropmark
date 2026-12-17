@@ -11,10 +11,13 @@ import { defineElement } from '../internal/ui.js';
  *     <cm-tile tone="sun">…</cm-tile>
  *   </cm-cropmarks>
  *
+ * The four marks sit inside the wrapped block's bounds, so they never spill
+ * into a gutter or knock a neighbouring tile out of alignment.
+ *
  * Tune with CSS custom properties on the wrapper:
  *   --cm-cropmark-size: 14px
  *   --cm-cropmark-width: 3px
- *   --cm-cropmark-offset: -3px
+ *   --cm-cropmark-offset: 0px
  *   --cm-cropmark-color: currentColor
  *
  * Add `disabled` to hide the marks without removing the wrapper.
@@ -35,7 +38,7 @@ export class CmCropmarks extends LitElement {
     :host {
       --cm-cropmark-size: 14px;
       --cm-cropmark-width: 3px;
-      --cm-cropmark-offset: -3px;
+      --cm-cropmark-offset: 0px;
       --cm-cropmark-color: currentColor;
       position: relative;
       display: block;

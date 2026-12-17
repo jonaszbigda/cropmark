@@ -31,7 +31,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--cm-tone-bg);
+  background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
   color: var(--cm-tone-fg);
   font-family: var(--cm-font-sans);
   font-size: 1rem;

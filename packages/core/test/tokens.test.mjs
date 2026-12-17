@@ -28,6 +28,7 @@ function toneBlocks() {
   const blocks = new Map();
   const pattern = /\[tone="([a-z]+)"\],\s*\[data-tone="\1"\]\s*\{([^}]+)\}/g;
   for (const match of css.matchAll(pattern)) {
+    if (match[1] === 'custom') continue;
     const vars = {};
     for (const declaration of match[2].matchAll(/(--cm-tone-[a-z-]+):\s*(#[0-9a-fA-F]{6})/g)) {
       vars[declaration[1]] = declaration[2];
@@ -41,6 +42,14 @@ test('tokens: structural decisions are present', () => {
   assert.match(css, /--cm-gutter:\s*4px;/);
   assert.match(css, /--cm-radius:\s*0px;/);
   assert.match(css, /--cm-space-1:\s*0\.25rem;/);
+});
+
+test('tokens: custom tone, explicit light resets and gradient hook exist', () => {
+  assert.match(css, /\[tone="custom"\],\s*\[data-tone="custom"\]/);
+  assert.match(css, /--cm-custom-bg\b/);
+  assert.match(css, /--cm-custom-fg\b/);
+  assert.match(css, /\[data-theme="light"\]\s*\{/);
+  assert.match(css, /--cm-tone-bg-image:\s*none;/);
 });
 
 test('tokens: surface outlines are off by default and edges are configurable', () => {

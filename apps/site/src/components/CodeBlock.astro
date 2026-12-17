@@ -74,10 +74,10 @@ const highlighted = await codeToHtml(code.trim(), {
     align-items: center;
     gap: 6px;
     block-size: 28px;
-    padding: 0 9px;
-    border: 2px solid #3a4541;
+    padding: 0 10px;
+    border: 0;
     border-radius: 0;
-    background: transparent;
+    background: #1b2321;
     color: #f4f1e7;
     font-family: var(--cm-font-mono);
     font-size: 0.625rem;
@@ -88,13 +88,11 @@ const highlighted = await codeToHtml(code.trim(), {
     appearance: none;
     transition:
       background-color 90ms var(--site-ease),
-      color 90ms var(--site-ease),
-      border-color 90ms var(--site-ease);
+      color 90ms var(--site-ease);
   }
 
   .codeblock__copy:hover {
     background: #ffc83d;
-    border-color: #ffc83d;
     color: #0b0f0e;
   }
 
@@ -105,7 +103,6 @@ const highlighted = await codeToHtml(code.trim(), {
 
   .codeblock__copy[data-copied] {
     background: #0e9f6e;
-    border-color: #0e9f6e;
     color: #06110c;
   }
 

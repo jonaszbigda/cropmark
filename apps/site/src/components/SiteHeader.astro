@@ -66,7 +66,7 @@ function isActive(href: string): boolean {
     </div>
 
     <div class="mobile-menu">
-      <cm-menu label="Menu" variant="outline">
+      <cm-menu label="Menu">
         {
           nav.map((item) => (
             <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
@@ -187,10 +187,10 @@ function isActive(href: string): boolean {
     inline-size: 36px;
     block-size: 36px;
     padding: 0;
-    border: 2px solid var(--cm-paper);
+    border: 0;
     border-radius: 0;
-    background: transparent;
-    color: var(--cm-paper);
+    background: var(--cm-paper);
+    color: var(--cm-ink);
     cursor: pointer;
     appearance: none;
     transition:
@@ -199,7 +199,7 @@ function isActive(href: string): boolean {
   }
 
   .square-action:hover {
-    background: var(--cm-paper);
+    background: var(--cm-sun);
     color: var(--cm-ink);
   }
 
