@@ -1,0 +1,82 @@
+<div class="split-demo">
+  <div class="demo-panel split-demo__panel">
+    <p class="demo-label">PAPER · PRIMARY + MENU</p>
+    <cm-split-button id="split-demo" label="Export programme" value="export" variant="solid">
+      <button type="button" data-value="CSV line-up">CSV line-up</button>
+      <button type="button" data-value="JSON timetable">JSON timetable</button>
+      <hr role="separator" />
+      <button type="button" data-value="Pocket guide PDF">Pocket guide PDF</button>
+      <button type="button" disabled>Sync to festival app (offline)</button>
+    </cm-split-button>
+    <p class="demo-muted" data-split-output>Action: none yet.</p>
+    <p class="demo-muted">
+      The primary click reports source “primary” and the configured value. The chevron opens a top-layer menu; arrows cycle,
+      letters jump, Escape returns focus to the chevron.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="split-demo__panel split-demo__tone">
+    <p class="demo-label">INK · ACCENT + OUTLINE + DISABLED</p>
+    <cm-split-button id="split-accent-demo" label="Publish line-up" value="publish" variant="accent">
+      <button type="button" data-value="Publish now">Publish now</button>
+      <button type="button" data-value="Schedule for 09:00">Schedule for 09:00</button>
+    </cm-split-button>
+    <cm-split-button label="Sync" variant="outline" disabled>
+      <button type="button" data-value="Pull from box office">Pull from box office</button>
+    </cm-split-button>
+    <p class="demo-muted">
+      The panel follows <code>--cm-menu-edge</code> (default 2px) and accepts <code>--cm-gradient</code>. Solid and accent
+      triggers paint the gradient too.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  const split = document.getElementById('split-demo') as HTMLElement | null;
+  const output = document.querySelector<HTMLElement>('[data-split-output]');
+  split?.addEventListener('cm-split-button-action', (event) => {
+    const detail = (event as CustomEvent<{ source: string; value: string }>).detail;
+    if (output) output.textContent = `Action: ${detail.source} / ${detail.value}.`;
+  });
+</script>
+
+<style>
+  .split-demo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+    inline-size: 100%;
+  }
+
+  .split-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .split-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+    align-items: flex-start;
+  }
+
+  .split-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .split-demo__tone .demo-label,
+  .split-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .split-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .split-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

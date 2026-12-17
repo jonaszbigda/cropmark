@@ -79,6 +79,31 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['Tone is inherited: a tile inside a data-tone="grass" section starts green until you give it another tone.', 'Outlines are off by default. Set --cm-edge: 2px on :root for all tiles and toasts, or inline on one tile for a single outline.', 'Need crop marks? Wrap a tile in <cm-cropmarks>; nothing is marked unless you ask.', 'Set --cm-gradient to any CSS gradient (inline or through a class) to paint the tile with it; the flat tone colour stays underneath for fallbacks and hover tints.', 'Override breathing room per instance with --cm-tile-pad.'],
   },
   {
+    slug: 'divider',
+    name: 'Divider',
+    tag: '<cm-divider>',
+    category: 'surface',
+    summary: 'A flat rule between blocks with an optional uppercase label. Horizontal or vertical, always currentColor and zero radius.',
+    example: `<cm-divider></cm-divider>
+
+<cm-divider label="Or continue with"></cm-divider>
+
+<div class="toolbar-row">
+  <cm-button variant="quiet">Bold</cm-button>
+  <cm-divider orientation="vertical"></cm-divider>
+  <cm-button variant="quiet">Italic</cm-button>
+</div>`,
+    attrs: [
+      { name: 'orientation', type: '"horizontal" | "vertical"', default: '"horizontal"', description: 'Rule direction. Vertical rules stretch to the height of a flex row.' },
+      { name: 'label', type: 'string', default: '—', description: 'Optional label splitting the rule in two. Also used as the separator accessible name.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'line', 'label'],
+    keyboard: ['Non-interactive. Exposed as role="separator" with aria-orientation; the label names it.'],
+    notes: ['The rule uses currentColor, so it adapts to the current tone. Thickness follows --cm-divider-edge (default 2px); set it to 0px to remove the line.', 'A labelled divider splits into two line segments around the muted uppercase label. Vertical labels run vertically.', 'Vertical dividers need a height: they stretch inside flex rows or use a block-size on the element, with a 2rem minimum.'],
+  },
+  {
     slug: 'button',
     name: 'Button',
     tag: '<cm-button>',
@@ -112,6 +137,43 @@ export const COMPONENTS: ComponentDoc[] = [
     parts: ['base'],
     keyboard: ['Native button or anchor behaviour: Tab to focus, Enter / Space to activate.'],
     notes: ['The host is inline-block and the inner action fills its width. Set a width on cm-button for full-width buttons.', 'Target size is 44px for md and lg; sm (36px) is for dense desktop toolbars.', 'Filled variants (solid, accent, danger) paint --cm-gradient over their background when it is set on the button or inherited.'],
+  },
+  {
+    slug: 'split-button',
+    name: 'Split button',
+    tag: '<cm-split-button>',
+    category: 'actions',
+    summary: 'A primary action paired with a hard-edged chevron menu in the top layer. One event reports both the primary click and menu selections.',
+    example: `<cm-split-button label="Export programme" value="export" variant="solid">
+  <button type="button" data-value="csv">CSV line-up</button>
+  <button type="button" data-value="json">JSON timetable</button>
+  <hr role="separator" />
+  <button type="button" data-value="pdf">Pocket guide PDF</button>
+</cm-split-button>
+
+<script type="module">
+  const split = document.querySelector('cm-split-button');
+  split.addEventListener('cm-split-button-action', (event) => {
+    const { source, value } = event.detail; // 'primary' | 'menu'
+    console.log(source, value);
+  });
+</script>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '""', description: 'Primary button text and the menu accessible name.' },
+      { name: 'value', type: 'string', default: '""', description: 'Primary action value in cm-split-button-action; falls back to label when omitted.' },
+      { name: 'variant', type: '"solid" | "outline" | "accent"', default: '"solid"', description: 'Shared style for both buttons. Solid inverts the current tone.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables both buttons and closes an open menu.' },
+      { name: 'open', type: 'boolean (property only)', default: 'false', description: 'Current menu open state. Use show() and close().' },
+    ],
+    slots: [{ name: 'default', description: 'Buttons or links become menuitems. They receive role="menuitem" and tabindex="-1"; hr or [role="separator"] divides groups.' }],
+    events: [{ name: 'cm-split-button-action', detail: '{ source: "primary" | "menu", value: string, item: HTMLElement | null }', description: 'Fires on primary click or when a menu item is activated. item is the menuitem element for menu actions and null for primary.' }],
+    methods: [
+      { name: 'show(focus?)', signature: "(focus?: 'first' | 'last') => Promise<void>", description: 'Opens the menu and focuses the first or last enabled item.' },
+      { name: 'close(refocusTrigger?)', signature: '(refocusTrigger?: boolean) => void', description: 'Closes the menu and optionally returns focus to the chevron button.' },
+    ],
+    parts: ['base', 'primary', 'toggle', 'panel'],
+    keyboard: ['Tab reaches the primary button, then the 44px chevron button.', 'Enter or Space on the primary button fires the primary action. Arrow Down or Arrow Up on either button opens the menu and focuses the first or last item.', 'In the menu, arrows cycle items, Home / End jump to the ends, and typing letters jumps by label. Enter or Space activates the item.', 'Escape closes and returns focus to the chevron; Tab closes and moves on.'],
+    notes: ['The primary button emits value from the component value attribute or its label. Menu items use data-value, a value attribute or their text content.', 'The menu panel opens in the browser top layer aligned to the right edge of the group and flips above when there is no room. Its frame follows --cm-menu-edge (default 2px).', 'The panel accepts --cm-gradient; solid and accent variants also paint --cm-gradient on the two trigger buttons.', 'Importing cropmark/split-button registers only cm-split-button — it does not pull in cm-menu or cm-button.'],
   },
   {
     slug: 'badge',
@@ -154,6 +216,25 @@ export const COMPONENTS: ComponentDoc[] = [
     parts: ['base', 'image', 'initials'],
     keyboard: ['Non-interactive.'],
     notes: ['Initials come from the first and last words of name or alt; a single word uses its first two characters.', 'A broken image falls back to initials without leaving a blank box.', 'The block uses the current tone quiet surface, paints --cm-gradient when set, and has no outline or radius.', 'Pass alt="" explicitly when the avatar is decorative; it is then hidden from assistive tech.'],
+  },
+  {
+    slug: 'kbd',
+    name: 'Kbd',
+    tag: '<cm-kbd>',
+    category: 'display',
+    summary: 'A flat keyboard key hint in Archivo. Quiet by default or outlined, sized for inline shortcuts and chords.',
+    example: `<p>Open search with <cm-kbd>Ctrl</cm-kbd> + <cm-kbd>K</cm-kbd>.</p>
+<p><cm-kbd variant="outline">Esc</cm-kbd> closes the dialog.</p>
+<p><cm-kbd>↑</cm-kbd> <cm-kbd>↓</cm-kbd> move through the line-up.</p>`,
+    attrs: [
+      { name: 'variant', type: '"quiet" | "outline"', default: '"quiet"', description: 'Quiet sits on the tone quiet surface; outline draws a 2px currentColor frame on a transparent fill.' },
+      { name: 'tone', type: 'tone name', default: 'inherited', description: 'Any palette tone or custom; inherits the nearest tone automatically.' },
+    ],
+    slots: [{ name: 'default', description: 'Key label or symbol, for example Ctrl, Esc, K or ↑.' }],
+    events: [],
+    parts: ['base'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Keys use Archivo at 12px with a 24px minimum square; IBM Plex Mono stays reserved for code.', 'Compose several cm-kbd elements with a plain plus sign between them for chords.', 'The quiet surface accepts --cm-gradient. Both variants inherit the current tone foreground.'],
   },
   {
     slug: 'stat',
@@ -284,6 +365,29 @@ table.addEventListener('cm-table-sort', (event) => {
     parts: ['base', 'icon', 'content', 'heading', 'body', 'close'],
     keyboard: ['Without dismissible it is non-interactive.', 'With dismissible, Tab reaches the close button; Enter or Space dismisses it.'],
     notes: ['Quiet is the default: it uses the tone quiet surface, so it reads as a calm inline note inside a tile or band.', 'The left rule is controlled by --cm-callout-edge (default 4px). Set it to 0px for a borderless block, or tune --cm-callout-edge-color.', 'Clay and sun use role="alert"; the rest use role="status".', 'The solid variant paints --cm-gradient over its tone background. Quiet callouts stay flat.'],
+  },
+  {
+    slug: 'skeleton',
+    name: 'Skeleton',
+    tag: '<cm-skeleton>',
+    category: 'feedback',
+    summary: 'A flat loading placeholder block. Single bars or stacked text lines, quiet by default and hard-blinking instead of shimmering.',
+    example: `<cm-skeleton width="60%" height="1.25rem" label="Loading line-up"></cm-skeleton>
+
+<cm-skeleton lines="3" width="80%"></cm-skeleton>
+
+<cm-skeleton width="120px" height="120px"></cm-skeleton>`,
+    attrs: [
+      { name: 'width', type: 'CSS length', default: '"100%"', description: 'Inline size of the placeholder block.' },
+      { name: 'height', type: 'CSS length', default: '"0.875rem"', description: 'Block size of each bar.' },
+      { name: 'lines', type: 'number', default: '1', description: 'Number of stacked bars. With more than one line the last bar is 60% wide.' },
+      { name: 'label', type: 'string', default: '—', description: 'Turns the block into role="status" with aria-busy="true" and this accessible label.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'bar'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Without label the skeleton is role="presentation" and aria-hidden="true" so assistive tech is not told about visual noise. With label it becomes a role="status" live block with aria-busy="true".', 'Bars use the current tone quiet surface and accept --cm-gradient. Corners stay at 0px; there is no shimmer gradient.', 'The hard blink alternates opacity with a step timing function (--cm-skeleton-dur, default 1100ms). prefers-reduced-motion stops it.', 'Line spacing follows --cm-skeleton-gap (default 8px).'],
   },
   {
     slug: 'input',

@@ -1,0 +1,71 @@
+<div class="demo-grid demo-grid--2 skeleton-demo">
+  <div class="demo-panel skeleton-demo__panel">
+    <p class="demo-label">PAPER · BLOCKS + STACKED LINES</p>
+    <cm-skeleton id="skeleton-single" width="60%" height="1.1rem"></cm-skeleton>
+    <div class="skeleton-demo__card">
+      <cm-skeleton width="56px" height="56px"></cm-skeleton>
+      <div class="skeleton-demo__lines">
+        <cm-skeleton lines="3" width="100%"></cm-skeleton>
+      </div>
+    </div>
+    <cm-skeleton id="skeleton-labelled" lines="2" width="80%" label="Loading line-up"></cm-skeleton>
+    <p class="demo-muted">
+      Without a label the block is hidden from assistive tech. The labelled specimen announces itself as a live status.
+      The blink is a hard step switch and stops under <code>prefers-reduced-motion</code>.
+    </p>
+  </div>
+
+  <cm-tile tone="plum" class="skeleton-demo__panel skeleton-demo__tone">
+    <p class="demo-label">PLUM · TONE + SQUARE BLOCK</p>
+    <cm-skeleton width="100%" height="96px"></cm-skeleton>
+    <cm-skeleton lines="2" width="70%" height="0.75rem"></cm-skeleton>
+    <p class="demo-muted">
+      Bars use the tone quiet surface, accept <code>--cm-gradient</code>, and keep 0px corners. Line spacing follows
+      <code>--cm-skeleton-gap</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<style>
+  .skeleton-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .skeleton-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .skeleton-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .skeleton-demo__tone .demo-label,
+  .skeleton-demo__tone .demo-muted {
+    color: #e7d8fa;
+  }
+
+  .skeleton-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  .skeleton-demo__card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .skeleton-demo__lines {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  @media (max-width: 760px) {
+    .skeleton-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

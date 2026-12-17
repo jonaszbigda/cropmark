@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
+  const slugs = ['tile', 'divider', 'split-button', 'kbd', 'skeleton', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
 
-  test('all thirty pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all thirty-four pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -1066,6 +1066,129 @@ test.describe('avatar, number input, file upload and date range', () => {
     // The explicit error specimen still shows its error and disabled specimen is disabled.
     await expect(page.locator('.date-range-demo__tone cm-date-range').first().locator('[part="error"]')).toBeVisible();
     await expect(page.locator('.date-range-demo__tone cm-date-range').nth(1).locator('[part="control"]')).toBeDisabled();
+  });
+});
+
+test.describe('divider, kbd, skeleton and split button', () => {
+  test('divider exposes orientation and label semantics', async ({ page }) => {
+    await page.goto('/docs/components/divider/', { waitUntil: 'networkidle' });
+    const plain = page.locator('#divider-plain');
+    await expect(plain.locator('[part="base"]')).toHaveAttribute('role', 'separator');
+    await expect(plain.locator('[part="base"]')).toHaveAttribute('aria-orientation', 'horizontal');
+    await expect(plain.locator('[part="line"]')).toHaveCount(1);
+    await expect(plain.locator('[part="label"]')).toHaveCount(0);
+
+    const labelled = page.locator('#divider-labelled');
+    await expect(labelled.locator('[part="base"]')).toHaveAttribute('aria-label', 'Or continue');
+    await expect(labelled.locator('[part="label"]')).toHaveText('Or continue');
+    await expect(labelled.locator('[part="line"]')).toHaveCount(2);
+
+    const vertical = page.locator('#divider-vertical');
+    await expect(vertical.locator('[part="base"]')).toHaveAttribute('aria-orientation', 'vertical');
+    await expect(vertical.locator('[part="line"]')).toHaveCount(1);
+    const verticalLabelled = page.locator('cm-divider[orientation="vertical"][label]');
+    await expect(verticalLabelled.locator('[part="label"]')).toHaveText('More');
+    await expect(verticalLabelled.locator('[part="line"]')).toHaveCount(2);
+  });
+
+  test('kbd renders key hints in quiet and outline variants', async ({ page }) => {
+    await page.goto('/docs/components/kbd/', { waitUntil: 'networkidle' });
+    const quiet = page.locator('#kbd-quiet');
+    await expect(quiet).toHaveText('Ctrl');
+    await expect(quiet.locator('kbd')).toHaveClass(/variant-quiet/);
+    const outline = page.locator('#kbd-outline');
+    await expect(outline).toHaveText('Esc');
+    await expect(outline.locator('kbd')).toHaveClass(/variant-outline/);
+    await expect(outline.locator('kbd')).toHaveCSS('border-top-width', '2px');
+    await expect(outline.locator('kbd')).toHaveCSS('border-top-style', 'solid');
+  });
+
+  test('skeleton renders bars, hides decorative blocks and labels status blocks', async ({ page }) => {
+    await page.goto('/docs/components/skeleton/', { waitUntil: 'networkidle' });
+    const single = page.locator('#skeleton-single');
+    const singleBase = single.locator('[part="base"]');
+    await expect(singleBase).toHaveAttribute('role', 'presentation');
+    await expect(singleBase).toHaveAttribute('aria-hidden', 'true');
+    await expect(single.locator('[part="bar"]')).toHaveCount(1);
+    expect(await singleBase.evaluate((element) => (element as HTMLElement).style.inlineSize)).toBe('60%');
+    expect(await single.locator('[part="bar"]').evaluate((element) => (element as HTMLElement).style.blockSize)).toBe(
+      '1.1rem',
+    );
+
+    const labelled = page.locator('#skeleton-labelled');
+    const labelledBase = labelled.locator('[part="base"]');
+    await expect(labelledBase).toHaveAttribute('role', 'status');
+    await expect(labelledBase).toHaveAttribute('aria-label', 'Loading line-up');
+    await expect(labelledBase).toHaveAttribute('aria-busy', 'true');
+    await expect(labelledBase).not.toHaveAttribute('aria-hidden', 'true');
+    const bars = labelled.locator('[part="bar"]');
+    await expect(bars).toHaveCount(2);
+    expect(await bars.nth(0).evaluate((element) => (element as HTMLElement).style.inlineSize)).toBe('100%');
+    expect(await bars.nth(1).evaluate((element) => (element as HTMLElement).style.inlineSize)).toBe('60%');
+  });
+
+  test('split button fires primary and menu actions, navigates by keyboard and disables both parts', async ({ page }) => {
+    await page.goto('/docs/components/split-button/', { waitUntil: 'networkidle' });
+    const split = page.locator('#split-demo');
+    const primary = split.locator('[part="primary"]');
+    const toggle = split.locator('[part="toggle"]');
+    const panel = split.locator('[part="panel"]');
+    const output = page.locator('[data-split-output]');
+
+    const csv = split.locator('button[data-value="CSV line-up"]');
+    const json = split.locator('button[data-value="JSON timetable"]');
+    const pdf = split.locator('button[data-value="Pocket guide PDF"]');
+
+    await expect(primary).toHaveText('Export programme');
+    await expect(toggle).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+    await expect(csv).toHaveAttribute('role', 'menuitem');
+
+    await primary.click();
+    await expect(output).toHaveText('Action: primary / export.');
+    await expect(panel).toBeHidden();
+
+    await toggle.click();
+    await expect(split).toHaveJSProperty('open', true);
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute('role', 'menu');
+    await expect(csv).toBeFocused();
+    await json.click();
+    await expect(output).toHaveText('Action: menu / JSON timetable.');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await expect(csv).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(json).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(pdf).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(output).toHaveText('Action: menu / Pocket guide PDF.');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await page.keyboard.press('ArrowUp');
+    await expect(panel).toBeVisible();
+    await expect(pdf).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // Primary Arrow Down opens the menu too.
+    await primary.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await expect(csv).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    const disabled = page.locator('.split-demo__tone cm-split-button[disabled]');
+    await expect(disabled.locator('[part="primary"]')).toBeDisabled();
+    await expect(disabled.locator('[part="toggle"]')).toBeDisabled();
   });
 });
 

@@ -38,6 +38,10 @@ const COMPONENTS = [
   'number-input',
   'file-upload',
   'date-range',
+  'skeleton',
+  'divider',
+  'split-button',
+  'kbd',
 ];
 
 test('package: every component has its own export entry and built module', () => {

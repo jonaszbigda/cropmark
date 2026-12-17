@@ -42,6 +42,7 @@ cm-toast { --cm-edge: 2px; }
   --cm-drawer-edge: 4px;      /* drawer side rule */
   --cm-callout-edge: 4px;     /* callout left rule */
   --cm-table-edge: 2px;       /* table top and header rules */
+  --cm-divider-edge: 2px;     /* divider rule */
   --cm-edge: 0px;             /* tiles and toasts stay flat */
 }`;
 
@@ -213,6 +214,10 @@ const metrics = [
   { entry: "import 'cropmark/number-input'", js: '9.2 kB', regs: 'cm-number-input' },
   { entry: "import 'cropmark/file-upload'", js: '9.7 kB', regs: 'cm-file-upload' },
   { entry: "import 'cropmark/date-range'", js: '12.8 kB', regs: 'cm-date-range, cm-calendar' },
+  { entry: "import 'cropmark/skeleton'", js: '6.3 kB', regs: 'cm-skeleton' },
+  { entry: "import 'cropmark/divider'", js: '6.3 kB', regs: 'cm-divider' },
+  { entry: "import 'cropmark/split-button'", js: '9.5 kB', regs: 'cm-split-button' },
+  { entry: "import 'cropmark/kbd'", js: '6.1 kB', regs: 'cm-kbd' },
   { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
 ];
 ---
@@ -224,7 +229,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v0.5.0"
+    section="Guide / v0.6.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -245,7 +250,7 @@ const metrics = [
       <h2>Install</h2>
       <p>
         Cropmark ships as a single npm package with one entry point per component. It is ESM-only and targets current
-        evergreen browsers. There is no umbrella import that registers all thirty components.
+        evergreen browsers. There is no umbrella import that registers all thirty-four components.
       </p>
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
@@ -298,23 +303,23 @@ const metrics = [
     <section class="docs-section" id="components">
       <h2>The parts</h2>
       <p>
-        Thirty components across seven groups: one surface, one action, five display parts, one feedback part, twelve
-        form controls (including a searchable combobox, date picker, linked date range, number stepper and file upload),
-        five navigation parts and five overlays (including a non-modal popover and an edge-anchored drawer). Every
-        component page has a live example, API tables, keyboard notes and copyable markup.
+        Thirty-four components across seven groups: two surfaces, two actions, six display parts, two feedback parts,
+        twelve form controls (including a searchable combobox, date picker, linked date range, number stepper and file
+        upload), five navigation parts and five overlays (including a non-modal popover and an edge-anchored drawer).
+        Every component page has a live example, API tables, keyboard notes and copyable markup.
       </p>
       <div class="stat-line">
-        <span>Surface · 1</span>
-        <span>Actions · 1</span>
-        <span>Display · 5</span>
-        <span>Feedback · 1</span>
+        <span>Surface · 2</span>
+        <span>Actions · 2</span>
+        <span>Display · 6</span>
+        <span>Feedback · 2</span>
         <span>Forms · 12</span>
         <span>Navigation · 5</span>
         <span>Overlays · 5</span>
       </div>
       <div class="docs-actions">
         <cm-button variant="solid" href="/docs/components">
-          See all 30 parts
+          See all 34 parts
           <Icon slotName="icon" name="arrow-right" size={17} />
         </cm-button>
       </div>
@@ -390,7 +395,7 @@ const metrics = [
         Outlines are <strong>off by default</strong>. Tiles and toasts draw no border unless <code>--cm-edge</code> is set
         to a width like <code>2px</code>; set it on <code>:root</code> for every surface or inline on a single tile or
         toast. The dialog’s top rule, the open accordion item’s rule, the menu, select, combobox, popover, date picker and date range panel frames, the drawer’s side rule, the callout’s left
-        rule and the table’s top/header rules keep their own edge tokens so each can stay, change or disappear independently. Focus rings, form-field borders and the
+        rule, the table’s top/header rules and the divider rule keep their own edge tokens so each can stay, change or disappear independently. Focus rings, form-field borders and the
         <code>outline</code> button / badge variants are functional, not decorative, and always stay.
       </p>
       <CodeBlock label="Edges" lang="css" code={edgeCode} />

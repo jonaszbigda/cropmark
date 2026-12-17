@@ -29,6 +29,10 @@ import AvatarDemo from './demos/AvatarDemo.astro';
 import NumberInputDemo from './demos/NumberInputDemo.astro';
 import FileUploadDemo from './demos/FileUploadDemo.astro';
 import DateRangeDemo from './demos/DateRangeDemo.astro';
+import DividerDemo from './demos/DividerDemo.astro';
+import SplitButtonDemo from './demos/SplitButtonDemo.astro';
+import KbdDemo from './demos/KbdDemo.astro';
+import SkeletonDemo from './demos/SkeletonDemo.astro';
 
 interface Props {
   slug: string;
@@ -73,5 +77,9 @@ const { slug } = Astro.props;
     {slug === 'number-input' && <NumberInputDemo />}
     {slug === 'file-upload' && <FileUploadDemo />}
     {slug === 'date-range' && <DateRangeDemo />}
+    {slug === 'divider' && <DividerDemo />}
+    {slug === 'split-button' && <SplitButtonDemo />}
+    {slug === 'kbd' && <KbdDemo />}
+    {slug === 'skeleton' && <SkeletonDemo />}
   </div>
 </div>

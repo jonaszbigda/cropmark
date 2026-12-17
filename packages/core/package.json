@@ -1,6 +1,6 @@
 {
   "name": "cropmark",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Square, flat, colour-blocked web components with tight gutters and hard edges.",
   "type": "module",
   "license": "MIT",
@@ -158,6 +158,22 @@
     "./date-range": {
       "types": "./dist/components/date-range.d.ts",
       "import": "./dist/components/date-range.js"
+    },
+    "./skeleton": {
+      "types": "./dist/components/skeleton.d.ts",
+      "import": "./dist/components/skeleton.js"
+    },
+    "./divider": {
+      "types": "./dist/components/divider.d.ts",
+      "import": "./dist/components/divider.js"
+    },
+    "./split-button": {
+      "types": "./dist/components/split-button.d.ts",
+      "import": "./dist/components/split-button.js"
+    },
+    "./kbd": {
+      "types": "./dist/components/kbd.d.ts",
+      "import": "./dist/components/kbd.js"
     },
     "./cropmarks": {
       "types": "./dist/components/cropmarks.d.ts",

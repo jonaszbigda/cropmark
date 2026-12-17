@@ -1,0 +1,69 @@
+<div class="demo-grid demo-grid--2 kbd-demo">
+  <div class="demo-panel kbd-demo__panel">
+    <p class="demo-label">PAPER · QUIET + OUTLINE</p>
+    <p class="kbd-demo__line">
+      Open search with <cm-kbd id="kbd-quiet">Ctrl</cm-kbd> + <cm-kbd>K</cm-kbd>.
+    </p>
+    <p class="kbd-demo__line">
+      <cm-kbd id="kbd-outline" variant="outline">Esc</cm-kbd> closes the dialog. <cm-kbd variant="outline">Enter</cm-kbd> confirms.
+    </p>
+    <p class="kbd-demo__line">
+      <cm-kbd>↑</cm-kbd> <cm-kbd>↓</cm-kbd> <cm-kbd>←</cm-kbd> <cm-kbd>→</cm-kbd> move through the line-up.
+    </p>
+    <p class="demo-muted">
+      Keys use Archivo, not the code face. Compose a chord by placing a plain plus sign between two <code>cm-kbd</code> elements.
+    </p>
+  </div>
+
+  <cm-tile tone="cobalt" class="kbd-demo__panel kbd-demo__tone">
+    <p class="demo-label">COBALT · TONE</p>
+    <p class="kbd-demo__line">
+      <cm-kbd>G</cm-kbd> then <cm-kbd>L</cm-kbd> jumps to the line-up.
+    </p>
+    <p class="kbd-demo__line">
+      <cm-kbd variant="outline">/</cm-kbd> focuses search.
+    </p>
+    <p class="demo-muted">
+      The quiet variant sits on the tone quiet surface; the outline variant keeps a transparent fill and a 2px currentColor border.
+    </p>
+  </cm-tile>
+</div>
+
+<style>
+  .kbd-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .kbd-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .kbd-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .kbd-demo__tone .demo-label,
+  .kbd-demo__tone .demo-muted {
+    color: #d6e0ff;
+  }
+
+  .kbd-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  .kbd-demo__line {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 760px) {
+    .kbd-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

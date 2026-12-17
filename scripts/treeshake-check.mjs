@@ -32,6 +32,10 @@ const cases = [
   { name: 'number', source: "import 'cropmark/number-input';", tag: 'cm-number-input', forbidden: ['cm-input', 'cm-slider', 'cm-button', 'cm-dialog'] },
   { name: 'upload', source: "import 'cropmark/file-upload';", tag: 'cm-file-upload', forbidden: ['cm-input', 'cm-button', 'cm-toast', 'cm-dialog'] },
   { name: 'date-range', source: "import 'cropmark/date-range';", tag: 'cm-date-range', required: ['cm-calendar'], forbidden: ['cm-date-picker', 'cm-input', 'cm-select', 'cm-dialog'] },
+  { name: 'skeleton', source: "import 'cropmark/skeleton';", tag: 'cm-skeleton', forbidden: ['cm-progress', 'cm-spinner', 'cm-callout', 'cm-tile'] },
+  { name: 'divider', source: "import 'cropmark/divider';", tag: 'cm-divider', forbidden: ['cm-tile', 'cm-button', 'cm-callout', 'cm-table'] },
+  { name: 'split', source: "import 'cropmark/split-button';", tag: 'cm-split-button', forbidden: ['cm-menu"', 'cm-button', 'cm-dialog', 'cm-popover'] },
+  { name: 'kbd', source: "import 'cropmark/kbd';", tag: 'cm-kbd', forbidden: ['cm-badge', 'cm-code', 'cm-button', 'cm-tile'] },
   { name: 'marks', source: "import 'cropmark/cropmarks';", tag: 'cm-cropmarks', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast'] },
 ];
 

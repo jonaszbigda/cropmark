@@ -1,0 +1,90 @@
+<div class="demo-grid demo-grid--2 divider-demo">
+  <div class="demo-panel divider-demo__panel">
+    <p class="demo-label">PAPER · PLAIN, LABELLED, VERTICAL</p>
+    <div class="divider-demo__stack">
+      <span>Top block</span>
+      <cm-divider id="divider-plain"></cm-divider>
+      <span>Middle block</span>
+      <cm-divider id="divider-labelled" label="Or continue"></cm-divider>
+      <span>Bottom block</span>
+    </div>
+    <div class="divider-demo__toolbar">
+      <cm-button variant="quiet" size="sm">Bold</cm-button>
+      <cm-divider id="divider-vertical" orientation="vertical"></cm-divider>
+      <cm-button variant="quiet" size="sm">Italic</cm-button>
+      <cm-divider orientation="vertical" label="More"></cm-divider>
+      <cm-button variant="quiet" size="sm">Link</cm-button>
+    </div>
+    <p class="demo-muted">
+      The rule follows currentColor and <code>--cm-divider-edge</code>. A label splits the line around muted uppercase text.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="divider-demo__panel divider-demo__tone">
+    <p class="demo-label">INK · TONE-COLOURED RULE</p>
+    <div class="divider-demo__stack">
+      <span>Doors 23:00</span>
+      <cm-divider label="Late Room"></cm-divider>
+      <span>Low Atlas · Static Bloom · DJ Morrow</span>
+    </div>
+    <p class="demo-muted">
+      Vertical rules stretch inside a flex row and run their label sideways when one is provided.
+    </p>
+  </cm-tile>
+</div>
+
+<style>
+  .divider-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .divider-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .divider-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .divider-demo__tone .demo-label,
+  .divider-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .divider-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  .divider-demo__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .divider-demo__toolbar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    min-block-size: 44px;
+    padding: 8px;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-quiet-fg);
+  }
+
+  .divider-demo__toolbar cm-divider {
+    block-size: 32px;
+    margin-block: auto;
+  }
+
+  @media (max-width: 760px) {
+    .divider-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

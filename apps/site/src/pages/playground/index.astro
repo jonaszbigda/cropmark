@@ -21,6 +21,7 @@ import 'cropmark/callout';
 import 'cropmark/slider';
 import 'cropmark/cropmarks';
 import 'cropmark/number-input';
+import 'cropmark/split-button';
 
 const accents = [
   { id: 'cobalt', label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
@@ -181,12 +182,16 @@ const densities = [
               <p class="pv-kicker" data-pv-eyebrow>PREVIEW / PAPER / COBALT</p>
               <h2 class="pv-title">The same parts,<br />retuned.</h2>
             </div>
-            <div class="pv-actions" role="group" aria-label="Button variants">
+            <div class="pv-actions" role="group" aria-label="Action variants">
               <cm-button variant="solid">Solid</cm-button>
               <cm-button variant="outline">Outline</cm-button>
               <cm-button variant="accent">Accent</cm-button>
               <cm-button variant="danger">Danger</cm-button>
               <cm-button variant="quiet">Quiet</cm-button>
+              <cm-split-button label="Export" value="export" variant="outline">
+                <button type="button" data-value="csv">CSV</button>
+                <button type="button" data-value="json">JSON</button>
+              </cm-split-button>
             </div>
           </div>
 
@@ -330,6 +335,7 @@ const densities = [
   import 'cropmark/slider';
   import 'cropmark/cropmarks';
   import 'cropmark/number-input';
+  import 'cropmark/split-button';
 
   type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky' | 'custom';
   type BaseId = 'light' | 'dark';
