@@ -31,7 +31,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+  background: var(--cm-gradient, none) var(--cm-tone-bg);
   color: var(--cm-tone-fg);
   font-family: var(--cm-font-sans);
   font-size: 1rem;
@@ -94,7 +94,7 @@ svg {
   padding: 12px 16px;
   background: var(--cm-sun);
   color: var(--cm-ink);
-  font-family: var(--cm-font-mono);
+  font-family: var(--cm-font-sans);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -142,7 +142,7 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: var(--cm-space-2);
-  font-family: var(--cm-font-mono);
+  font-family: var(--cm-font-sans);
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.25;

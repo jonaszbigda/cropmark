@@ -56,13 +56,18 @@ const customCode = `/* 1. Rebrand the semantic action colour. */
   --cm-custom-strong-fg: #ffffff;
 }
 
-/* 3. Gradients are opt-in: set a background image on the tile or section. */
+/* 3. Gradients are native: set --cm-gradient on a surface or some text. */
 .gradient-tile {
   --cm-tone-bg: #6f3fa3;
-  --cm-tone-bg-image: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);
+  --cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);
 }
+/* <cm-tile class="gradient-tile" tone="ink">…</cm-tile> */
 
-/* <cm-tile class="gradient-tile" tone="ink">…</cm-tile> */`;
+.gradient-text {
+  --cm-gradient: linear-gradient(90deg, #1d4ed8 0%, #6f3fa3 100%);
+}
+/* <cm-stat gradient class="gradient-text" value="48" label="shows"> */
+/* <h2 class="cm-gradient-text gradient-text">Hello</h2> */`;
 
 const cropCode = `import 'cropmark/cropmarks';
 
@@ -183,7 +188,7 @@ const tones = [
 
 const metrics = [
   { entry: "import 'cropmark/tile'", js: '6.4 kB', regs: 'cm-tile' },
-  { entry: "import 'cropmark/button'", js: '7.2 kB', regs: 'cm-button' },
+  { entry: "import 'cropmark/button'", js: '7.3 kB', regs: 'cm-button' },
   { entry: "import 'cropmark/toast'", js: '8.6 kB', regs: 'cm-toast, cm-toaster' },
   { entry: "import 'cropmark/menu'", js: '9.3 kB', regs: 'cm-menu' },
   { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
@@ -223,14 +228,14 @@ const metrics = [
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
       <p>
-        Tokens are one small CSS file (1.7 kB gzipped). Import them once, usually in your root layout.
+        Tokens are one small CSS file (1.9 kB gzipped). Import them once, usually in your root layout.
         Then import the component entries you use — each import registers its element.
       </p>
       <CodeBlock label="app.js" lang="js" code={loadCode} />
       <div class="docs-callout">
         <div>
-          <strong>Fonts are yours to host.</strong> Cropmark uses Archivo and IBM Plex Mono with system fallbacks. This
-          site self-hosts both; copy that setup from the package source or load them however you prefer.
+          <strong>Fonts are yours to host.</strong> Cropmark uses Archivo for every interface and display label, and keeps
+          IBM Plex Mono strictly for code. Both have system fallbacks; this site self-hosts them from Fontsource.
         </div>
       </div>
     </section>
@@ -418,21 +423,42 @@ const metrics = [
         <cm-tile
           tone="ink"
           class="custom-demo__tile"
-          style="--cm-tone-bg-image: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%); --cm-tone-muted: #e6e8ff;"
+          style="--cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%); --cm-tone-muted: #e6e8ff;"
         >
           <span class="demo-kicker">GRADIENT · OPT-IN</span>
           <p class="custom-demo__copy">
-            A custom <code>--cm-tone-bg-image</code> paints over the tone colour. You own the contrast against every stop.
+            A custom <code>--cm-gradient</code> paints over the tone colour. You own the contrast against every stop.
           </p>
           <cm-button variant="solid" class="custom-demo__action">Still flat inside</cm-button>
+        </cm-tile>
+
+        <cm-tile tone="paper" class="custom-demo__tile">
+          <span class="demo-kicker">GRADIENT · TEXT</span>
+          <cm-stat
+            gradient
+            value="48"
+            label="shows on the bill"
+            size="lg"
+            style="--cm-gradient: linear-gradient(90deg, #1d4ed8 0%, #6f3fa3 100%);"
+          ></cm-stat>
+          <p class="custom-demo__copy">
+            Add <code>gradient</code> to a stat, or the <code>cm-gradient-text</code> class to any text.
+          </p>
         </cm-tile>
       </div>
 
       <p>
-        Gradients are optional, not part of the default look. Set <code>--cm-tone-bg-image</code> to any CSS background
-        image on a tile or section; flat colour remains underneath as <code>--cm-tone-bg</code> for hover tints and
-        fallbacks. Built-in tones reset the image to <code>none</code>, so a gradient on the base surface never bleeds
-        into neighbouring toned tiles unless you set it on them directly.
+        Gradients are a native, optional layer — flat colour is still the default. Set <code>--cm-gradient</code> to any
+        CSS gradient on a <code>&lt;cm-tile&gt;</code>, filled button, solid badge, dialog, menu, toast or progress bar;
+        those surfaces paint it over their flat tone colour and keep the colour for hover tints and fallbacks. Built-in
+        tones reset the gradient, so a gradient on the base surface never bleeds into neighbouring toned tiles unless
+        you set it there directly.
+      </p>
+      <p>
+        For text, add the <code>gradient</code> attribute to <code>&lt;cm-stat&gt;</code> to clip
+        <code>--cm-gradient</code> to its value, or use the <code>cm-gradient-text</code> class (shipped in
+        <code>tokens.css</code>) on any heading or paragraph. The fallback is a flat current-colour gradient, so text
+        never disappears when no gradient is defined. With custom gradients you own the contrast against every stop.
       </p>
 
       <div class="docs-callout docs-callout--sun">
@@ -509,7 +535,7 @@ const metrics = [
             }
             <tr>
               <td><code>cropmark/tokens.css</code></td>
-              <td>1.7 kB</td>
+              <td>1.9 kB</td>
               <td>Custom properties only</td>
             </tr>
           </tbody>
@@ -517,7 +543,7 @@ const metrics = [
       </div>
       <p class="docs-muted">
         Measured with esbuild 0.27, ESM, browser target, minified and gzipped at level 9. The one-component bundle for
-        Button is 7.2 kB gzipped including Lit. Importing a component that imports another one — Tabs, for example —
+        Button is 7.3 kB gzipped including Lit. Importing a component that imports another one — Tabs, for example —
         adds only what it needs.
       </p>
       <p>
@@ -628,7 +654,7 @@ const metrics = [
 
   .custom-demo {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     margin-block: 18px 22px;
   }

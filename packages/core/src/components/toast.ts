@@ -63,6 +63,7 @@ export class CmToast extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       display: block;
       inline-size: 100%;
       color: var(--cm-tone-fg);
@@ -77,7 +78,7 @@ export class CmToast extends LitElement {
       gap: 12px;
       overflow: hidden;
       padding: 14px 12px 16px 14px;
-      background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+      background: var(--cm-gradient, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       border: var(--cm-edge) solid var(--cm-edge-color);
       animation: cm-toast-in var(--cm-dur) var(--cm-ease);

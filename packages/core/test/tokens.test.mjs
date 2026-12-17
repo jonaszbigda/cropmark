@@ -49,7 +49,9 @@ test('tokens: custom tone, explicit light resets and gradient hook exist', () =>
   assert.match(css, /--cm-custom-bg\b/);
   assert.match(css, /--cm-custom-fg\b/);
   assert.match(css, /\[data-theme="light"\]\s*\{/);
-  assert.match(css, /--cm-tone-bg-image:\s*none;/);
+  assert.match(css, /--cm-gradient:\s*initial;/);
+  assert.match(css, /\.cm-gradient-text\s*\{/);
+  assert.doesNotMatch(css, /:root\s*\{[^}]*--cm-gradient:/);
 });
 
 test('tokens: surface outlines are off by default and edges are configurable', () => {

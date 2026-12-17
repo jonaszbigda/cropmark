@@ -24,6 +24,7 @@ export class CmProgress extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       display: block;
       min-width: 0;
       color: var(--cm-tone-fg);
@@ -40,7 +41,8 @@ export class CmProgress extends LitElement {
     .fill {
       block-size: 100%;
       inline-size: var(--_pct, 0%);
-      background: var(--cm-tone-fg);
+      background-color: var(--cm-tone-fg);
+      background-image: var(--cm-gradient, none);
       transition: inline-size var(--cm-dur) var(--cm-ease);
     }
 

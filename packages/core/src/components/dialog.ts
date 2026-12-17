@@ -33,6 +33,7 @@ export class CmDialog extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       --_w: 580px;
       display: contents;
       color: var(--cm-tone-fg);
@@ -59,7 +60,7 @@ export class CmDialog extends LitElement {
       border-radius: 0;
       overflow: auto;
       overscroll-behavior: contain;
-      background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+      background: var(--cm-gradient, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       accent-color: var(--cm-action);
     }
@@ -98,11 +99,11 @@ export class CmDialog extends LitElement {
     .eyebrow {
       margin: 0 0 8px;
       color: var(--cm-tone-muted);
-      font-family: var(--cm-font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
+      font-family: var(--cm-font-sans);
+      font-size: 0.71875rem;
+      font-weight: 650;
       line-height: 1.3;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 

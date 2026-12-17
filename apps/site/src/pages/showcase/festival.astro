@@ -77,7 +77,11 @@ const stages = [
   description="A working festival programme built entirely from Cropmark components: tabs, stat tiles, stage filters, a line-up table, a menu, a dialog and toasts."
 >
   <!-- HERO -->
-  <section class="fest-hero" data-tone="ink">
+  <section
+    class="fest-hero"
+    data-tone="ink"
+    style="--cm-gradient: linear-gradient(120deg, #0b0f0e 0%, #12245c 55%, #43195f 100%);"
+  >
     <div class="fest-hero__inner shell band">
       <div class="fest-hero__top">
         <span class="kicker"><CropMark size={14} stroke={2.8} /> BROADSIDE / FESTIVAL OF SOUND</span>
@@ -126,7 +130,11 @@ const stages = [
         <cm-tile variant="quiet" class="snap-tile">
           <cm-stat data-kpi-late value="03" label="late additions" size="lg"></cm-stat>
         </cm-tile>
-        <cm-tile tone="sun" class="snap-tile">
+        <cm-tile
+          tone="sun"
+          class="snap-tile"
+          style="--cm-gradient: linear-gradient(135deg, #ffc83d 0%, #f4522d 100%);"
+        >
           <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
         </cm-tile>
       </div>
@@ -477,7 +485,7 @@ const stages = [
 <style>
     /* HERO */
   .fest-hero {
-    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+    background: var(--cm-gradient, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
   }
 
@@ -503,7 +511,7 @@ const stages = [
 
   .fest-hero__stamp {
     color: var(--cm-tone-muted);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.625rem;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -551,7 +559,7 @@ const stages = [
 
   /* SNAPSHOT */
   .fest-snap {
-    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+    background: var(--cm-gradient, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
     padding-block: clamp(2.75rem, 5vw, 5.5rem);
   }
@@ -600,7 +608,7 @@ const stages = [
 
   /* LOG */
   .fest-log {
-    background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+    background: var(--cm-gradient, none) var(--cm-tone-bg);
     color: var(--cm-tone-fg);
     padding-block: clamp(3rem, 5.5vw, 6rem);
   }
@@ -664,7 +672,7 @@ const stages = [
     border-radius: 0;
     background: var(--cm-tone-quiet);
     color: var(--cm-tone-quiet-fg);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -704,7 +712,7 @@ const stages = [
 
   .fest-visible {
     color: var(--cm-tone-muted);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.07em;
@@ -714,7 +722,7 @@ const stages = [
   .fest-scroll-hint {
     display: none;
     color: var(--cm-tone-muted);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.625rem;
     font-weight: 600;
     line-height: 1.45;
@@ -739,7 +747,7 @@ const stages = [
     padding: 11px 14px 10px 0;
     border-block-end: 2px solid var(--cm-tone-fg);
     color: var(--cm-tone-muted);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -773,7 +781,7 @@ const stages = [
   }
 
   .fest-table__ref {
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.72rem !important;
     font-weight: 600;
     white-space: nowrap;
@@ -787,7 +795,7 @@ const stages = [
 
   .fest-table__time {
     color: var(--cm-tone-muted);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.72rem !important;
     white-space: nowrap;
   }
@@ -812,7 +820,7 @@ const stages = [
 
   .stage-card__id {
     color: var(--cm-tone-muted);
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -845,7 +853,7 @@ const stages = [
     display: flex;
     justify-content: space-between;
     gap: 10px;
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -900,7 +908,7 @@ const stages = [
   }
 
   .fest-field__label {
-    font-family: var(--cm-font-mono);
+    font-family: var(--cm-font-sans);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.08em;

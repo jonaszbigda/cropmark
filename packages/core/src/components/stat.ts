@@ -11,22 +11,26 @@ export class CmStat extends LitElement {
     label: { type: String, reflect: true },
     note: { type: String, reflect: true },
     size: { type: String, reflect: true },
+    gradient: { type: Boolean, reflect: true },
   };
 
   declare value: string;
   declare label: string;
   declare note?: string;
   declare size: 'md' | 'lg' | 'xl';
+  declare gradient: boolean;
 
   constructor() {
     super();
     this.value = '';
     this.label = '';
     this.size = 'md';
+    this.gradient = false;
   }
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       --_size: clamp(2.25rem, 4vw, 3.5rem);
       display: block;
       color: inherit;
@@ -60,12 +64,22 @@ export class CmStat extends LitElement {
 
     .label {
       margin-block-start: 0.75rem;
-      font-family: var(--cm-font-mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1.25;
-      letter-spacing: 0.07em;
+      font-family: var(--cm-font-sans);
+      font-size: 0.71875rem;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: 0.065em;
       text-transform: uppercase;
+    }
+
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      :host([gradient]) .value {
+        background-image: var(--cm-gradient, linear-gradient(90deg, currentColor, currentColor));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+      }
     }
 
     .note {

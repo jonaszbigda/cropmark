@@ -285,7 +285,7 @@ test.describe('playground', () => {
     await expect(preview).toHaveAttribute('data-theme', 'light');
     await expect(output).toContainText('--cm-action: #1d4ed8;');
     await expect(output).toContainText('--cm-edge: 0px;');
-    await expect(output).toContainText('--cm-tone-bg-image: none;');
+    await expect(output).toContainText('--cm-gradient: none;');
     await expect(page.locator('[data-pv-meta]')).toHaveText('PAPER / COBALT / 4PX');
     await expect(page.locator('#pg-cropmarks')).toHaveAttribute('disabled', '');
     // Paper is actually paper, even though the playground sits in an ink section.
@@ -386,13 +386,15 @@ test.describe('playground', () => {
     // Dusk gradient adapts to the base theme.
     await page.locator('.choice[data-gradient="dusk"]').click();
     await expect(page.locator('.choice[data-gradient="dusk"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(output).toContainText('--cm-tone-bg-image: linear-gradient(135deg, #ffc83d 0%, #ff7a5c 100%);');
+    await expect(output).toContainText('--cm-gradient: linear-gradient(135deg, #ffc83d 0%, #ff7a5c 100%);');
     await expect(page.locator('[data-gradient-preview]')).toHaveAttribute('data-active', '');
+    await expect(preview).toHaveAttribute('data-gradient-gutters', '');
     const lightMastImage = await page.locator('#preview .preview__mast').evaluate((element) => getComputedStyle(element).backgroundImage);
     expect(lightMastImage).toContain('linear-gradient');
 
     await page.locator('.choice[data-base="dark"]').click();
-    await expect(output).toContainText('--cm-tone-bg-image: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);');
+    await expect(output).toContainText('--cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);');
+    await expect(preview).not.toHaveAttribute('data-gradient-gutters', '');
 
     // Custom gradient colours switch the mode to Custom automatically.
     await page.locator('#pg-grad-from').evaluate((element) => {
@@ -406,11 +408,11 @@ test.describe('playground', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await expect(page.locator('.choice[data-gradient="custom"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(output).toContainText('--cm-tone-bg-image: linear-gradient(135deg, #123456 0%, #abcdef 100%);');
+    await expect(output).toContainText('--cm-gradient: linear-gradient(135deg, #123456 0%, #abcdef 100%);');
 
     await page.locator('#pg-reset').click();
     await expect(output).toContainText('--cm-action: #1d4ed8;');
-    await expect(output).toContainText('--cm-tone-bg-image: none;');
+    await expect(output).toContainText('--cm-gradient: none;');
     await expect(page.locator('.choice[data-gradient="none"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.accent-opt[data-accent="cobalt"]')).toHaveAttribute('aria-pressed', 'true');
   });
@@ -461,6 +463,56 @@ test.describe('edges, outlines and crop marks', () => {
     await page.evaluate(() => {
       delete document.documentElement.dataset.theme;
     });
+  });
+
+  test('gradients are native on surfaces and text, and never leak into child components', async ({ page }) => {
+    await page.goto('/docs/', { waitUntil: 'networkidle' });
+
+    // Gradient-filled tile.
+    const gradientTile = page.locator('.custom-demo cm-tile').nth(1);
+    const tileStyle = await gradientTile.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { image: style.backgroundImage, color: style.backgroundColor };
+    });
+    expect(tileStyle.image).toContain('linear-gradient');
+    expect(tileStyle.color).toBe('rgb(11, 15, 14)');
+
+    // The solid button inside it resets the inherited gradient and stays flat and legible.
+    const childButton = await gradientTile.locator('cm-button').evaluate((element) => {
+      const button = element.shadowRoot!.querySelector<HTMLElement>('.btn')!;
+      const style = getComputedStyle(button);
+      return { image: style.backgroundImage, color: style.backgroundColor, text: style.color };
+    });
+    expect(childButton.image).toBe('none');
+    expect(childButton.color).toBe('rgb(244, 241, 231)');
+    expect(childButton.text).toBe('rgb(11, 15, 14)');
+
+    // Gradient text: clipped to the stat value, and available to arbitrary text via the utility class.
+    const statValue = page.locator('.custom-demo cm-stat[gradient] [part="value"]');
+    const statStyle = await statValue.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { image: style.backgroundImage, fill: style.webkitTextFillColor };
+    });
+    expect(statStyle.image).toContain('linear-gradient');
+    expect(statStyle.fill).toBe('rgba(0, 0, 0, 0)');
+
+    await page.goto('/showcase/festival/', { waitUntil: 'networkidle' });
+    const heroGradient = await page.locator('.fest-hero').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(heroGradient).toContain('linear-gradient');
+    const snapGradient = await page.locator('.fest-snap .snap-tile').last().evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(snapGradient).toContain('linear-gradient');
+    const heroButton = await page.locator('.fest-hero__actions cm-button').first().evaluate((element) => {
+      const button = element.shadowRoot!.querySelector<HTMLElement>('.btn')!;
+      const style = getComputedStyle(button);
+      return { image: style.backgroundImage, color: style.backgroundColor, text: style.color };
+    });
+    expect(heroButton).toEqual({ image: 'none', color: 'rgb(244, 241, 231)', text: 'rgb(11, 15, 14)' });
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const rulesGradient = await page.locator('.rule-tile--5').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(rulesGradient).toContain('linear-gradient');
+    const heroDot = await page.locator('.hero__dot').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(heroDot).toContain('linear-gradient');
   });
 
   test('progress is a single track and fill, with no segments', async ({ page }) => {

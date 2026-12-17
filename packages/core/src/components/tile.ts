@@ -30,22 +30,21 @@ export class CmTile extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       --_surface: var(--cm-tone-bg);
-      --_surface-image: var(--cm-tone-bg-image, none);
       --_ink: var(--cm-tone-fg);
       box-sizing: border-box;
       display: block;
       min-width: 0;
       border: var(--cm-edge) solid var(--cm-edge-color);
       border-radius: 0;
-      background: var(--_surface-image) var(--_surface);
+      background: var(--cm-gradient, none) var(--_surface);
       color: var(--_ink);
       -webkit-tap-highlight-color: transparent;
     }
 
     :host([variant="quiet"]) {
       --_surface: var(--cm-tone-quiet);
-      --_surface-image: none;
       --_ink: var(--cm-tone-quiet-fg);
     }
 

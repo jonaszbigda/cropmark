@@ -61,11 +61,11 @@ export class CmTabs extends LitElement {
       border-radius: 0;
       background: var(--cm-tone-quiet);
       color: var(--cm-tone-quiet-fg);
-      font-family: var(--cm-font-mono);
+      font-family: var(--cm-font-sans);
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 680;
       line-height: 1;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;

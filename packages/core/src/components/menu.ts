@@ -47,6 +47,7 @@ export class CmMenu extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       display: inline-block;
       position: relative;
       max-width: 100%;
@@ -91,24 +92,26 @@ export class CmMenu extends LitElement {
 
     .trigger.variant-solid {
       background: var(--cm-tone-strong);
+      background-image: var(--cm-gradient, none);
       color: var(--cm-tone-strong-fg);
       border-color: var(--cm-tone-strong);
     }
 
     .trigger.variant-solid:hover,
     .trigger.variant-solid[aria-expanded="true"] {
-      background: color-mix(in srgb, var(--cm-tone-strong), var(--cm-tone-fg) 14%);
+      background-color: color-mix(in srgb, var(--cm-tone-strong), var(--cm-tone-fg) 14%);
     }
 
     .trigger.variant-accent {
       background: var(--cm-action);
+      background-image: var(--cm-gradient, none);
       color: var(--cm-action-fg);
       border-color: var(--cm-action);
     }
 
     .trigger.variant-accent:hover,
     .trigger.variant-accent[aria-expanded="true"] {
-      background: var(--cm-action-hover);
+      background-color: var(--cm-action-hover);
     }
 
     .trigger:focus-visible {
@@ -144,7 +147,7 @@ export class CmMenu extends LitElement {
       border: var(--cm-menu-edge) solid var(--cm-tone-fg);
       border-radius: 0;
       overflow-y: auto;
-      background: var(--cm-tone-bg-image, none) var(--cm-tone-bg);
+      background: var(--cm-gradient, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       accent-color: var(--cm-action);
     }

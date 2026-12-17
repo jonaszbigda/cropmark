@@ -20,6 +20,7 @@ export class CmBadge extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       display: inline-flex;
       vertical-align: middle;
       max-width: 100%;
@@ -34,17 +35,18 @@ export class CmBadge extends LitElement {
       padding: 4px 7px;
       border: var(--cm-border) solid transparent;
       border-radius: 0;
-      font-family: var(--cm-font-mono);
+      font-family: var(--cm-font-sans);
       font-size: 0.6875rem;
-      font-weight: 600;
+      font-weight: 680;
       line-height: 1;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.055em;
       text-transform: uppercase;
       white-space: nowrap;
     }
 
     .variant-solid {
       background: var(--cm-tone-strong);
+      background-image: var(--cm-gradient, none);
       color: var(--cm-tone-strong-fg);
       border-color: var(--cm-tone-strong);
     }

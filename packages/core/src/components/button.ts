@@ -52,6 +52,7 @@ export class CmButton extends LitElement {
 
   static styles = css`
     :host {
+      --cm-gradient: initial;
       --_h: 44px;
       --_pad: 18px;
       --_fs: 0.8125rem;
@@ -143,13 +144,14 @@ export class CmButton extends LitElement {
     /* Solid: invert the current tone */
     .variant-solid {
       background: var(--cm-tone-strong);
+      background-image: var(--cm-gradient, none);
       color: var(--cm-tone-strong-fg);
       border-color: var(--cm-tone-strong);
     }
 
     .variant-solid:hover:not(:disabled),
     .variant-solid:active:not(:disabled) {
-      background: color-mix(in srgb, var(--cm-tone-strong), var(--cm-tone-fg) 14%);
+      background-color: color-mix(in srgb, var(--cm-tone-strong), var(--cm-tone-fg) 14%);
       border-color: color-mix(in srgb, var(--cm-tone-strong), var(--cm-tone-fg) 14%);
     }
 
@@ -187,25 +189,27 @@ export class CmButton extends LitElement {
     /* Accent: the semantic action colour */
     .variant-accent {
       background: var(--cm-action);
+      background-image: var(--cm-gradient, none);
       color: var(--cm-action-fg);
       border-color: var(--cm-action);
     }
 
     .variant-accent:hover:not(:disabled),
     .variant-accent:active:not(:disabled) {
-      background: var(--cm-action-hover);
+      background-color: var(--cm-action-hover);
       border-color: var(--cm-action-hover);
     }
 
     .variant-danger {
       background: var(--cm-danger);
+      background-image: var(--cm-gradient, none);
       color: var(--cm-danger-fg);
       border-color: var(--cm-danger);
     }
 
     .variant-danger:hover:not(:disabled),
     .variant-danger:active:not(:disabled) {
-      background: color-mix(in srgb, var(--cm-danger), var(--cm-ink) 12%);
+      background-color: color-mix(in srgb, var(--cm-danger), var(--cm-ink) 12%);
       border-color: color-mix(in srgb, var(--cm-danger), var(--cm-ink) 12%);
     }
 

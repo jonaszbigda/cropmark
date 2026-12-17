@@ -74,7 +74,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['surface'],
     keyboard: ['With href, the surface is a single anchor and behaves like a native link: Tab to focus, Enter to follow.'],
-    notes: ['Tone is inherited: a tile inside a data-tone="grass" section starts green until you give it another tone.', 'Outlines are off by default. Set --cm-edge: 2px on :root for all tiles and toasts, or inline on one tile for a single outline.', 'Need crop marks? Wrap a tile in <cm-cropmarks>; nothing is marked unless you ask.', 'Override breathing room per instance with --cm-tile-pad.'],
+    notes: ['Tone is inherited: a tile inside a data-tone="grass" section starts green until you give it another tone.', 'Outlines are off by default. Set --cm-edge: 2px on :root for all tiles and toasts, or inline on one tile for a single outline.', 'Need crop marks? Wrap a tile in <cm-cropmarks>; nothing is marked unless you ask.', 'Set --cm-gradient to any CSS gradient (inline or through a class) to paint the tile with it; the flat tone colour stays underneath for fallbacks and hover tints.', 'Override breathing room per instance with --cm-tile-pad.'],
   },
   {
     slug: 'button',
@@ -109,7 +109,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['base'],
     keyboard: ['Native button or anchor behaviour: Tab to focus, Enter / Space to activate.'],
-    notes: ['The host is inline-block and the inner action fills its width. Set a width on cm-button for full-width buttons.', 'Target size is 44px for md and lg; sm (36px) is for dense desktop toolbars.'],
+    notes: ['The host is inline-block and the inner action fills its width. Set a width on cm-button for full-width buttons.', 'Target size is 44px for md and lg; sm (36px) is for dense desktop toolbars.', 'Filled variants (solid, accent, danger) paint --cm-gradient over their background when it is set on the button or inherited.'],
   },
   {
     slug: 'badge',
@@ -129,7 +129,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['base'],
     keyboard: ['Non-interactive.'],
-    notes: ['Uppercase, 11px IBM Plex Mono, 2px border. Keep labels to a few words.'],
+    notes: ['Uppercase Archivo, 11px, 2px border. Keep labels to a few words.', 'Solid badges paint --cm-gradient over their background when one is set.'],
   },
   {
     slug: 'stat',
@@ -145,6 +145,7 @@ export const COMPONENTS: ComponentDoc[] = [
       { name: 'label', type: 'string', default: '""', description: 'Uppercase mono caption.' },
       { name: 'note', type: 'string', default: '—', description: 'Optional explanatory sentence in muted body text.' },
       { name: 'size', type: '"md" | "lg" | "xl"', default: '"md"', description: 'Fluid display size.' },
+      { name: 'gradient', type: 'boolean', default: 'false', description: 'Clips --cm-gradient to the value text.' },
     ],
     slots: [
       { name: 'value', description: 'Replaces value with custom markup.' },
@@ -153,7 +154,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['base', 'value', 'label', 'note'],
     keyboard: ['Non-interactive.'],
-    notes: ['Uses tabular, lining numerals so numbers keep their column width.', 'Place inside a tile to give it a surface; alone it is purely typographic.'],
+    notes: ['Uses tabular, lining numerals so numbers keep their column width.', 'Place inside a tile to give it a surface; alone it is purely typographic.', 'Add the gradient attribute with --cm-gradient to fill the number with a gradient. It falls back to the current text colour when no gradient is defined.'],
   },
   {
     slug: 'progress',
@@ -175,7 +176,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['base', 'fill'],
     keyboard: ['Non-interactive. Exposed as role="progressbar" with aria-valuemin, aria-valuemax and aria-valuenow.'],
-    notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state in 0.1.'],
+    notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state in 0.1.', 'Set --cm-gradient on the progress element to fill the bar with a gradient.'],
   },
   {
     slug: 'input',
@@ -352,7 +353,7 @@ export const COMPONENTS: ComponentDoc[] = [
     ],
     parts: ['trigger', 'panel'],
     keyboard: ['Enter, Space or Arrow Down on the trigger opens the menu and focuses the first item; Arrow Up focuses the last.', 'Arrow Up / Down cycles items; Home / End jump to the ends; typing letters jumps by label.', 'Escape closes and returns focus to the trigger. Tab closes and moves on.'],
-    notes: ['Separators: use role="separator" on an hr or a div.', 'The popover API is required for top-layer placement; without it the panel falls back to a fixed-position panel.', 'The panel border is controlled by --cm-menu-edge (default 2px). Set it to 0px if you want no outline and are placing the menu over a contrasting surface.'],
+    notes: ['Separators: use role="separator" on an hr or a div.', 'The popover API is required for top-layer placement; without it the panel falls back to a fixed-position panel.', 'The panel border is controlled by --cm-menu-edge (default 2px). Set it to 0px if you want no outline and are placing the menu over a contrasting surface.', 'The panel and the solid / accent triggers paint --cm-gradient when one is set on them.'],
   },
   {
     slug: 'dialog',
@@ -389,7 +390,7 @@ export const COMPONENTS: ComponentDoc[] = [
     ],
     parts: ['dialog', 'panel', 'title', 'close', 'body', 'footer'],
     keyboard: ['Escape closes the dialog.', 'Tab and Shift+Tab stay inside the modal while open; focus returns to the trigger afterwards.'],
-    notes: ['Clicking the backdrop closes the dialog. Page scrolling is locked while it is open.', 'The signature top rule is controlled by --cm-dialog-edge (default 6px). Set it to 0px, or tune the width, per dialog or on :root.', 'Autofocus the first useful control by putting native autofocus on a slotted element if needed.'],
+    notes: ['Clicking the backdrop closes the dialog. Page scrolling is locked while it is open.', 'The signature top rule is controlled by --cm-dialog-edge (default 6px). Set it to 0px, or tune the width, per dialog or on :root.', 'Autofocus the first useful control by putting native autofocus on a slotted element if needed.', 'The dialog surface accepts --cm-gradient; the top rule stays flat.'],
   },
   {
     slug: 'tooltip',
@@ -444,7 +445,7 @@ toast({ heading: 'Box office offline', message: 'Tickets are queued.', tone: 'cl
     ],
     parts: ['base', 'status', 'heading', 'message', 'close'],
     keyboard: ['The close button is a 30px square in the tab order; hover or focus pauses the auto-dismiss timer.'],
-    notes: ['The timer pauses on pointer hover and while focus is inside the toast, and resumes where it left off.', 'The toaster sits bottom-left with 8–12px viewport margin and a 4px gap between toasts.', 'Toasts have no outline by default. Set --cm-edge: 2px on the toast (or on :root for tiles and toasts together) to bring one back.'],
+    notes: ['The timer pauses on pointer hover and while focus is inside the toast, and resumes where it left off.', 'The toaster sits bottom-left with 8–12px viewport margin and a 4px gap between toasts.', 'Toasts have no outline by default. Set --cm-edge: 2px on the toast (or on :root for tiles and toasts together) to bring one back.', 'The toast tile accepts --cm-gradient; status icons and the timer stay flat.'],
   },
 ];
 

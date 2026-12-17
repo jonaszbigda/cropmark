@@ -88,11 +88,11 @@ export class CmInput extends LitElement {
       align-items: baseline;
       gap: var(--cm-space-1);
       margin-block-end: 6px;
-      font-family: var(--cm-font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      line-height: 1.2;
-      letter-spacing: 0.08em;
+      font-family: var(--cm-font-sans);
+      font-size: 0.71875rem;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: 0.065em;
       text-transform: uppercase;
     }
 

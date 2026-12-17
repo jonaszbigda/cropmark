@@ -60,11 +60,11 @@ export class CmTooltip extends LitElement {
       border-radius: 0;
       background: var(--cm-tone-strong);
       color: var(--cm-tone-strong-fg);
-      font-family: var(--cm-font-mono);
-      font-size: 0.6875rem;
-      font-weight: 500;
-      line-height: 1.45;
-      letter-spacing: 0.01em;
+      font-family: var(--cm-font-sans);
+      font-size: 0.75rem;
+      font-weight: 550;
+      line-height: 1.35;
+      letter-spacing: 0.003em;
       text-wrap: balance;
       overflow-wrap: anywhere;
     }
