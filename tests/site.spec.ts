@@ -107,8 +107,17 @@ test.describe('landing page', () => {
     await expect(form.locator('cm-input input')).toHaveValue('');
   });
 
-  test('copies the install command and the snippet', async ({ page }) => {
+  test('copies the install command and the snippet, with matching command and button heights', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
+    const sizes = await page.locator('.install-tile__cmd').evaluate((row) => {
+      const command = row.querySelector('code')!.getBoundingClientRect();
+      const button = row.querySelector('cm-button')!.getBoundingClientRect();
+      return { command: command.height, button: button.height, top: command.top, buttonTop: button.top };
+    });
+    expect(sizes.button).toBe(sizes.command);
+    expect(sizes.buttonTop).toBe(sizes.top);
+    expect(sizes.button).toBe(44);
+
     const copy = page.locator('.install-tile [data-copy-text]');
     await copy.click();
     await expect(page.locator('.install-tile .copy-label')).toHaveText('Copied');
