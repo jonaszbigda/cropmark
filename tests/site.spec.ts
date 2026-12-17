@@ -19,7 +19,7 @@ test.describe('landing page', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('h1')).toContainText('CUT THE');
-    await expect(page.locator('.part')).toHaveCount(9);
+    await expect(page.locator('.part')).toHaveCount(11);
     await expect(page.locator('[defer-hydration]')).toHaveCount(0);
 
     // Tabs switch panels.
@@ -1602,6 +1602,22 @@ test.describe('festival showcase', () => {
     const rows = page.locator('#lineup-table tbody tr');
     await expect(rows).toHaveCount(12);
 
+    // Hero info popover opens and Escape returns focus to the trigger.
+    const info = page.locator('.fest-hero cm-popover');
+    await info.locator('[part="trigger"]').click();
+    await expect(info.locator('[part="panel"]')).toBeVisible();
+    await expect(info.locator('.fest-info__copy')).toContainText('Harbour District');
+    await page.keyboard.press('Escape');
+    await expect(info.locator('[part="panel"]')).toBeHidden();
+    await expect(info.locator('[part="trigger"]')).toBeFocused();
+
+    // Snapshot analytics use the chart and avatar parts.
+    await expect(page.locator('#fest-stage-chart [part="bar"]')).toHaveCount(6);
+    await expect(page.locator('#fest-stage-chart [part="data"] li')).toHaveCount(6);
+    await expect(page.locator('#fest-ticket-mix [part="segment"]')).toHaveCount(4);
+    await expect(page.locator('.fest-snap__analytics .fest-late-item')).toHaveCount(3);
+    await expect(page.locator('.fest-late-item cm-avatar').first().locator('[part="initials"]')).toHaveText('SB');
+
     // Stage filters
     await page.locator('.filter-btn[data-filter="main"]').click();
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 3 of 12');
@@ -1624,38 +1640,39 @@ test.describe('festival showcase', () => {
     await tabs.locator('[slot="tab"][data-value="lineup"]').click();
     await expect(page.locator('.fest-table')).toBeVisible();
 
-    // Export menu -> toast
-    const exportMenu = page.locator('.fest-log__tools cm-menu');
-    await exportMenu.locator('[part="trigger"]').click();
-    await expect(exportMenu).toHaveJSProperty('open', true);
-    await expect(exportMenu.locator('[data-value]').first()).toBeFocused();
+    // Export split button -> toast
+    const exportSplit = page.locator('.fest-log__tools cm-split-button');
+    await exportSplit.locator('[part="toggle"]').click();
+    await expect(exportSplit).toHaveJSProperty('open', true);
+    await expect(exportSplit.locator('button[data-value="CSV line-up"]')).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     const exportToast = toastWithHeading(page, 'Programme export queued');
     await expect(exportToast.locator('[part="message"]')).toContainText('JSON timetable selected');
 
     // Add a late act: empty submit is blocked, filled submit adds a row and updates stats.
-    await page.locator('[data-open-dialog="add-dialog"]').click();
-    const dialog = page.locator('#add-dialog');
-    await expect(dialog).toHaveJSProperty('open', true);
+    await page.locator('[data-open-drawer="add-drawer"]').click();
+    const drawer = page.locator('#add-drawer');
+    await expect(drawer).toHaveJSProperty('open', true);
     await page.locator('[data-submit-act]').click();
     await expect(rows).toHaveCount(12);
-    await expect(dialog).toHaveJSProperty('open', true);
+    await expect(drawer).toHaveJSProperty('open', true);
 
     await page.locator('#act-form cm-input input').fill('Low Atlas');
-    const stageSelect = page.locator('#act-form cm-select[name="stage"]');
-    await stageSelect.locator('[part="control"]').click();
-    await stageSelect.locator('[part="option"]', { hasText: 'Chapel' }).click();
+    const stageCombo = page.locator('#act-form cm-combobox[name="stage"]');
+    await stageCombo.locator('[part="control"]').click();
+    await stageCombo.locator('[part="option"]', { hasText: 'Chapel' }).click();
     const daySelect = page.locator('#act-form cm-select[name="day"]');
     await daySelect.locator('[part="control"]').click();
     await daySelect.locator('[part="option"]', { hasText: 'Day 3' }).click();
     await page.locator('[data-submit-act]').click();
 
-    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(drawer).toHaveJSProperty('open', false);
     await expect(rows).toHaveCount(13);
     await expect(rows.first().locator('td')).toHaveText(['TBA', 'Low Atlas', 'Chapel', 'Day 3', 'Late add']);
     await expect(page.locator('[data-filter-count="all"]')).toHaveText('13');
     await expect(page.locator('[data-filter-count="chapel"]')).toHaveText('3');
+    await expect(page.locator('#fest-stage-chart [part="data"] li', { hasText: 'Chapel: 3' })).toHaveCount(1);
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 13 of 13');
     await expect(page.locator('[data-kpi-shows]')).toHaveAttribute('value', '49');
     await expect(page.locator('[data-kpi-soldout]')).toHaveAttribute('value', '21');
@@ -1671,14 +1688,14 @@ test.describe('festival showcase', () => {
     await expect(rows.first()).toBeVisible();
 
     // Adding an already sold-out act also bumps the sold-out KPI.
-    await page.locator('[data-open-dialog="add-dialog"]').click();
-    await expect(dialog).toHaveJSProperty('open', true);
+    await page.locator('[data-open-drawer="add-drawer"]').click();
+    await expect(drawer).toHaveJSProperty('open', true);
     await page.locator('#act-form cm-input input').fill('Extra Act');
-    await stageSelect.locator('[part="control"]').click();
-    await stageSelect.locator('[part="option"]', { hasText: 'Garden' }).click();
+    await stageCombo.locator('[part="control"]').click();
+    await stageCombo.locator('[part="option"]', { hasText: 'Garden' }).click();
     await page.locator('#act-form cm-switch').click();
     await page.locator('[data-submit-act]').click();
-    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(drawer).toHaveJSProperty('open', false);
     await expect(rows).toHaveCount(14);
     await expect(rows.first().locator('td')).toHaveText(['TBA', 'Extra Act', 'Garden', 'Day 2', 'Sold out']);
     await expect(page.locator('[data-kpi-shows]')).toHaveAttribute('value', '50');
@@ -1686,6 +1703,7 @@ test.describe('festival showcase', () => {
     await expect(page.locator('[data-kpi-late]')).toHaveAttribute('value', '05');
     await expect(page.locator('[data-filter-count="garden"]')).toHaveText('3');
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 14 of 14');
+    await expect(page.locator('#fest-stage-chart [part="data"] li', { hasText: 'Garden: 3' })).toHaveCount(1);
   });
 });
 

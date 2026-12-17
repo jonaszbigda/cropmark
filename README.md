@@ -64,7 +64,23 @@ Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dia
 
 **Why npm imports instead of copy-in?** shadcn's copy-in model gives you ownership, but it ties source to a framework and turns every upstream fix into manual patching. Cropmark is package-first: each component is still small, readable TypeScript under MIT, but bug fixes ship as version bumps, upgrades stay boring, and unused components never enter your bundle. Theme through CSS custom properties; reach internals through documented `::part` hooks.
 
-Not in 0.7: React wrapper package or canvas/WebGL chart engines. Charts ship as small, flat HTML/SVG parts — `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar`. Date pickers and linked date ranges ship as `cm-date-picker` and `cm-date-range` on the reusable `cm-calendar`; uploads ship as `cm-file-upload`. The festival programme still renders its line-up with a plain semantic table styled with tokens while `cm-table` covers data-driven tables with sorting and custom cell rendering.
+Not in 0.7: React wrapper package or canvas/WebGL chart engines. Charts ship as small, flat HTML/SVG parts — `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar`. Date pickers and linked date ranges ship as `cm-date-picker` and `cm-date-range` on the reusable `cm-calendar`; uploads ship as `cm-file-upload`. The festival programme still renders its line-up with a plain semantic table styled with tokens, now surrounded by combobox, split button, drawer, popover, charts and avatars while `cm-table` covers data-driven tables with sorting and custom cell rendering.
+
+### Charts, flat
+
+```html
+<cm-bar-chart id="shows" label="Shows by stage" orientation="horizontal"></cm-bar-chart>
+
+<script type="module">
+  document.querySelector('#shows').data = [
+    { label: 'Main Stage', value: 18, tone: 'cobalt' },
+    { label: 'Harbour', value: 12, tone: 'grass' },
+    { label: 'Chapel', value: 9, tone: 'sun' },
+  ];
+</script>
+```
+
+Sparkline, bar chart, heatmap and stacked bar are HTML/SVG parts with no canvas and no chart runtime. They keep square corners, use the tone palette, and expose their labels and values through visually hidden lists or tables. The Broadside Festival showcase uses the bar chart, stacked bar and avatars alongside the form and overlay parts.
 
 ## Design system in one minute
 
@@ -73,6 +89,7 @@ Not in 0.7: React wrapper package or canvas/WebGL chart engines. Charts ship as 
 - **Zero radius, few edges.** No radius tokens, no gradients by default, no blur, no decorative shadows. Outlines are off by default: `--cm-edge` stays `0px` for tiles and toasts unless you opt in (globally or per surface). The dialog top rule (`--cm-dialog-edge`, 6px), open accordion rule (`--cm-accordion-edge`, 3px), menu and select/combobox panel frames (`--cm-menu-edge`, `--cm-select-edge`, 2px), popover, date picker and date range panels (`--cm-popover-edge`, 2px), drawer side rule (`--cm-drawer-edge`, 4px), callout left rule (`--cm-callout-edge`, 4px), table top/header rules (`--cm-table-edge`, 2px) and divider rule (`--cm-divider-edge`, 2px) are independent tokens, each removable. Focus rings, form-field borders and outline button/badge variants are functional and always stay. Depth comes from colour and contrast.
 - **Crop marks are opt-in and inset.** Nothing wears corner crop marks by default. Wrap any block in `<cm-cropmarks>` when a composition calls for them; the marks sit inside the block's bounds so gutters stay aligned. Tune size, weight, inset and colour with `--cm-cropmark-*` variables.
 - **Progress is one line.** `<cm-progress>` is a single 6px track and fill, with no segments or pill ends.
+- **Charts are flat too.** `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar` draw with HTML and SVG, not canvas. Bars and segments are square colour blocks on the tone quiet surface; numeric values are mirrored in hidden lists or tables for assistive tech.
 - **Custom colours are first-class.** Rebrand the semantic accent with `--cm-action`, `--cm-action-fg` and `--cm-action-hover`. Use `tone="custom"` with `--cm-custom-bg` / `--cm-custom-fg` (plus optional quiet, strong, muted and focus tokens) for one-off colour blocks.
 - **Gradients are native, opt-in, and everywhere they make sense.** Set `--cm-gradient` to any CSS gradient on a tile, filled button, split button panel/triggers, solid badge, solid callout, dialog, drawer, menu, popover, select/combobox/date picker/date range panel, calendar, bar chart bars, avatar, skeleton, quiet keyboard hint, toast or progress fill; it paints over the flat tone colour, which remains as fallback and hover tint. Built-in tones reset the gradient so a base-surface gradient never bleeds into toned tiles unless you set it there. For text, add `gradient` to `<cm-stat>` or the `cm-gradient-text` class to any element, with a safe flat fallback. The playground has custom accent + gradient controls; `/docs#custom-colors` shows surfaces and text.
 - **Flat by default.** Buttons, menu triggers and the site’s filter controls default to fill-only treatments. The `outline` button / menu / badge variants remain available and appear in the component specimens when you want a bordered control.

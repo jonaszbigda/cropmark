@@ -24,6 +24,10 @@ import 'cropmark/pagination';
 import 'cropmark/breadcrumbs';
 import 'cropmark/slider';
 import 'cropmark/date-picker';
+import 'cropmark/combobox';
+import 'cropmark/date-range';
+import 'cropmark/bar-chart';
+import 'cropmark/sparkline';
 
 const installSnippet = `npm install cropmark`;
 
@@ -344,6 +348,57 @@ const palette = [
           </div>
         </cm-tile>
 
+        <cm-tile tone="paper" class="part part--charts">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">SPARKLINE / BAR CHART</span>
+              <h3 class="part__title">Numbers, drawn flat.</h3>
+              <p class="part__desc">
+                Square bars, zero grid noise and a hidden data list behind every chart. HTML and SVG only — no canvas.
+              </p>
+            </div>
+            <div class="part__body part__charts">
+              <cm-bar-chart id="landing-chart" label="Shows by stage" orientation="horizontal"></cm-bar-chart>
+              <div class="part__spark">
+                <div class="progress-demo__meta">
+                  <span>Ticket sales</span>
+                  <span>92%</span>
+                </div>
+                <cm-sparkline id="landing-sparkline" label="Ticket sales trend" height="28px"></cm-sparkline>
+              </div>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile variant="quiet" class="part part--fields">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">COMBOBOX / DATE RANGE</span>
+              <h3 class="part__title">Search it. Pick two days.</h3>
+              <p class="part__desc">A filterable top-layer listbox and linked start / end calendars, both form-associated.</p>
+            </div>
+            <div class="part__body part__fields">
+              <cm-combobox label="Stage" name="landing-combo" placeholder="Search stages" value="main" hint="Type to filter.">
+                <option value="main">Main Stage</option>
+                <option value="harbour">Harbour</option>
+                <option value="chapel">Chapel</option>
+                <option value="warehouse">Warehouse</option>
+                <option value="garden">Garden</option>
+                <option value="late">Late Room</option>
+              </cm-combobox>
+              <cm-date-range
+                label="Festival stay"
+                name="landing-range"
+                start="2026-12-18"
+                end="2026-12-22"
+                min="2026-12-01"
+                max="2027-12-31"
+                hint="Pick a start day, then an end."
+              ></cm-date-range>
+            </div>
+          </div>
+        </cm-tile>
+
         <cm-tile tone="sky" class="part part--data">
           <div class="part__inner">
             <div class="part__head">
@@ -531,6 +586,10 @@ const palette = [
   import 'cropmark/breadcrumbs';
   import 'cropmark/slider';
   import 'cropmark/date-picker';
+  import 'cropmark/combobox';
+  import 'cropmark/date-range';
+  import 'cropmark/bar-chart';
+  import 'cropmark/sparkline';
 
   function initLandingTable(): void {
     const landingTable = document.querySelector<
@@ -552,9 +611,30 @@ const palette = [
     ];
   }
 
+  function initLandingCharts(): void {
+    const landingChart = document.querySelector<HTMLElement & { data: Array<{ label: string; value: number; tone?: string }> }>(
+      '#landing-chart',
+    );
+    if (landingChart) {
+      landingChart.data = [
+        { label: 'Main Stage', value: 18, tone: 'cobalt' },
+        { label: 'Harbour', value: 12, tone: 'grass' },
+        { label: 'Chapel', value: 9, tone: 'sun' },
+        { label: 'Late Room', value: 4, tone: 'clay' },
+      ];
+    }
+    const landingSparkline = document.querySelector<HTMLElement & { values: number[] }>('#landing-sparkline');
+    if (landingSparkline) landingSparkline.values = [62, 68, 64, 72, 78, 74, 82, 88];
+  }
+
+  function initLanding(): void {
+    initLandingTable();
+    initLandingCharts();
+  }
+
   // Wait for hydration to release before mutating properties so Lit SSR stays quiet.
-  if (document.readyState === 'complete') initLandingTable();
-  else window.addEventListener('load', initLandingTable, { once: true });
+  if (document.readyState === 'complete') initLanding();
+  else window.addEventListener('load', initLanding, { once: true });
 
   const forms = document.querySelectorAll<HTMLFormElement>('[data-demo-form]');
   for (const form of forms) {
@@ -894,12 +974,38 @@ const palette = [
   }
 
   .part--select,
-  .part--callout {
+  .part--callout,
+  .part--charts,
+  .part--fields {
     grid-column: span 6;
+  }
+
+  .part--charts {
+    min-block-size: 360px;
+  }
+
+  .part--charts .part__title,
+  .part--fields .part__title {
+    max-inline-size: 18ch;
   }
 
   .part--data {
     grid-column: span 12;
+  }
+
+  .part__charts {
+    gap: 16px;
+  }
+
+  .part__spark {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    inline-size: 100%;
+  }
+
+  .part__fields {
+    gap: 16px;
   }
 
   .part__columns {
@@ -1257,7 +1363,9 @@ const palette = [
     .part--form,
     .part--menu,
     .part--select,
-    .part--callout {
+    .part--callout,
+    .part--charts,
+    .part--fields {
       grid-column: span 6;
     }
 
@@ -1345,6 +1453,8 @@ const palette = [
     .part--menu,
     .part--select,
     .part--callout,
+    .part--charts,
+    .part--fields,
     .part--data {
       grid-column: span 12;
       min-block-size: 0;
