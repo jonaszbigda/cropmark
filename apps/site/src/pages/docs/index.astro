@@ -111,6 +111,13 @@ const tokenCode = `:root {
   --cm-tone-strong-fg: #f4f1e7;
 }`;
 
+const fontOverrideCode = `/* tokens.css bundles Archivo Variable + IBM Plex Mono.
+   Swap in your own families by overriding the two font tokens. */
+:root {
+  --cm-font-sans: "Your Sans", "Archivo Variable", "Helvetica Neue", sans-serif;
+  --cm-font-mono: "Your Mono", "IBM Plex Mono", monospace;
+}`;
+
 const overrideCode = `<cm-tile tone="grass" style="--cm-tile-pad: 3rem">
   Roomier, still square.
 </cm-tile>`;
@@ -237,7 +244,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v0.8.0"
+    section="Guide / v0.9.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -263,14 +270,24 @@ const metrics = [
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
       <p>
-        Tokens are one small CSS file (2.0 kB gzipped). Import them once, usually in your root layout.
-        Then import the component entries you use — each import registers its element.
+        Tokens are one small CSS file (2.5 kB gzipped) with the fonts included. Import them once, usually in your root
+        layout. Then import the component entries you use — each import registers its element.
       </p>
       <CodeBlock label="app.js" lang="js" code={loadCode} />
       <cm-callout>
-        <strong>Fonts are yours to host.</strong> Cropmark uses Archivo for every interface and display label, and keeps
-        IBM Plex Mono strictly for code. Both have system fallbacks; this site self-hosts them from Fontsource.
+        <strong>Fonts are bundled.</strong> <code>tokens.css</code> includes Archivo Variable (100–900) and IBM Plex Mono
+        (400/500/600) as WOFF2 in Latin and Latin Extended subsets under the SIL Open Font License 1.1. There are no
+        external font requests and nothing to self-host; the license files ship in <code>dist/fonts/</code>.
       </cm-callout>
+
+      <h3>Use your own fonts</h3>
+      <p>
+        The bundled faces are only downloaded when a family is actually used, so overriding the two font tokens is
+        enough to switch to your own typefaces. Add your own <code>@font-face</code> rules (or a font service) and
+        override the tokens after importing <code>tokens.css</code>. The files are also exported under
+        <code>cropmark/fonts/*</code> if you want to preload a subset yourself.
+      </p>
+      <CodeBlock label="CSS" lang="css" code={fontOverrideCode} />
     </section>
 
     <section class="docs-section" id="quick-start">
@@ -570,7 +587,7 @@ const metrics = [
             }
             <tr>
               <td><code>cropmark/tokens.css</code></td>
-              <td>2.0 kB</td>
+              <td>2.5 kB</td>
               <td>Custom properties only</td>
             </tr>
           </tbody>

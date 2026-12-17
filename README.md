@@ -6,7 +6,7 @@ Cropmark is a small UI library ([`cropmark` on npm](https://www.npmjs.com/packag
 
 [![npm version](https://img.shields.io/npm/v/cropmark.svg)](https://www.npmjs.com/package/cropmark)
 
-**Current release: [cropmark v0.8.0](https://www.npmjs.com/package/cropmark)** · [Documentation](https://cropmark.dev/docs) · [Playground](https://cropmark.dev/playground)
+**Current release: [cropmark v0.9.0](https://www.npmjs.com/package/cropmark)** · [Documentation](https://cropmark.dev/docs) · [Playground](https://cropmark.dev/playground)
 
 ![Cropmark landing page — UI components with hard edges](https://cropmark.dev/readme/hero.png)
 
@@ -20,7 +20,7 @@ Cropmark is a small UI library ([`cropmark` on npm](https://www.npmjs.com/packag
 
 | Path | What it is |
 |---|---|
-| `packages/core` | The `cropmark` npm package: tokens, 42 components, icon set, TypeScript declarations |
+| `packages/core` | The `cropmark` npm package: tokens, fonts, 42 components, icon set, TypeScript declarations |
 | `apps/site` | The Astro site: landing page, documentation, live playground, and the Broadside Festival programme showcase |
 | `scripts/treeshake-check.mjs` | Builds one component import at a time and fails if another `cm-*` tag leaks into the output |
 | `PLAYBOOK.md` | Release checklist, including regenerating the README screenshots before every release |
@@ -46,9 +46,9 @@ import 'cropmark/button';
 </cm-tile>
 ```
 
-Fonts are not bundled. Cropmark references `Archivo` / `Archivo Variable` and `IBM Plex Mono` with system fallbacks; the site self-hosts them via `@fontsource`.
+Fonts are bundled in `tokens.css`: Archivo Variable (100–900) and IBM Plex Mono (400/500/600) ship as WOFF2 in Latin and Latin Extended subsets under the SIL Open Font License 1.1, with system fallbacks. There are no external font requests and no separate font setup. Override `--cm-font-sans` and `--cm-font-mono` to use your own typefaces; the bundled `@font-face` rules then stay unused. License files live in `dist/fonts/`.
 
-### The parts (v0.8.0)
+### The parts (v0.9.0)
 
 | Group | Components |
 |---|---|
@@ -64,7 +64,7 @@ Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dia
 
 **Why npm imports instead of copy-in?** shadcn's copy-in model gives you ownership, but it ties source to a framework and turns every upstream fix into manual patching. Cropmark is package-first: each component is still small, readable TypeScript under MIT, but bug fixes ship as version bumps, upgrades stay boring, and unused components never enter your bundle. Theme through CSS custom properties; reach internals through documented `::part` hooks.
 
-Not in 0.8: React wrapper package or canvas/WebGL chart engines. Charts ship as small, flat HTML/SVG parts — `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar`. Date pickers and linked date ranges ship as `cm-date-picker` and `cm-date-range` on the reusable `cm-calendar`; uploads ship as `cm-file-upload`. New in 0.8: `cm-segmented` joins button and split button as a form-associated radio group or toggle group, `cm-chip` adds removable tags, `cm-spinner` covers compact busy states with a square step indicator, and `cm-empty` provides a flat empty-state block. The festival programme still renders its line-up with a plain semantic table styled with tokens, now surrounded by segmented stage filters, combobox, split button, drawer, popover, charts and avatars while `cm-table` covers data-driven tables with sorting and custom cell rendering.
+Not in 0.9: React wrapper package or canvas/WebGL chart engines. Charts ship as small, flat HTML/SVG parts — `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar`. Date pickers and linked date ranges ship as `cm-date-picker` and `cm-date-range` on the reusable `cm-calendar`; uploads ship as `cm-file-upload`. New in 0.9: Archivo Variable and IBM Plex Mono are bundled inside `tokens.css`, so there are no external font requests and no self-hosting setup. The components added in 0.8 remain: `cm-segmented` joins button and split button as a form-associated radio group or toggle group, `cm-chip` adds removable tags, `cm-spinner` covers compact busy states with a square step indicator, and `cm-empty` provides a flat empty-state block. The festival programme still renders its line-up with a plain semantic table styled with tokens, now surrounded by segmented stage filters, combobox, split button, drawer, popover, charts and avatars while `cm-table` covers data-driven tables with sorting and custom cell rendering.
 
 ### Charts, flat
 
@@ -93,7 +93,7 @@ Sparkline, bar chart, heatmap and stacked bar are HTML/SVG parts with no canvas 
 - **Custom colours are first-class.** Rebrand the semantic accent with `--cm-action`, `--cm-action-fg` and `--cm-action-hover`. Use `tone="custom"` with `--cm-custom-bg` / `--cm-custom-fg` (plus optional quiet, strong, muted and focus tokens) for one-off colour blocks.
 - **Gradients are native, opt-in, and everywhere they make sense.** Set `--cm-gradient` to any CSS gradient on a tile, filled button, split button panel/triggers, solid badge, solid callout, dialog, drawer, menu, popover, select/combobox/date picker/date range panel, calendar, bar chart bars, avatar, skeleton, quiet keyboard hint, toast or progress fill; it paints over the flat tone colour, which remains as fallback and hover tint. Built-in tones reset the gradient so a base-surface gradient never bleeds into toned tiles unless you set it there. For text, add `gradient` to `<cm-stat>` or the `cm-gradient-text` class to any element, with a safe flat fallback. The playground has custom accent + gradient controls; `/docs#custom-colors` shows surfaces and text.
 - **Flat by default.** Buttons, menu triggers and the site’s filter controls default to fill-only treatments. The `outline` button / menu / badge variants remain available and appear in the component specimens when you want a bordered control.
-- **Type does the work.** Archivo handles display, interface, navigation, labels, metadata and tables. IBM Plex Mono is kept strictly for code: pre blocks, inline code and tag names. Large display type uses tight tracking.
+- **Type does the work.** Archivo Variable (bundled, 100–900) handles display, interface, navigation, labels, metadata and tables. IBM Plex Mono (bundled, 400/500/600) is kept strictly for code: pre blocks, inline code and tag names. Large display type uses tight tracking. Both ship from `tokens.css`; override `--cm-font-sans` / `--cm-font-mono` for your own fonts.
 - **Motion is a switch.** 90–150ms, tiny translations and colour changes, no springs. `prefers-reduced-motion` zeroes durations and removes transforms.
 - **Theme switch.** `[data-theme="dark"]` flips the base tone from paper to ink. Tones set explicitly stay explicit.
 
@@ -120,10 +120,10 @@ The site is static output in `apps/site/dist`. `npm run preview -w cropmark-site
 
 - **Astro 7 + Lit SSR.** `@astrojs/lit@4.3.0` expects an older `@lit-labs/ssr`; the root `package.json` overrides it to `3.2.2`. Astro 7 also does not emit the integration's before-hydration script for raw custom-element tags, so the layout imports `@astrojs/lit/hydration-support.js` explicitly and releases `defer-hydration` attributes after the page parses. All public reactive properties reflect to attributes so raw tags retain their values through SSR. If you upgrade Astro or `@astrojs/lit`, revisit those three pieces first.
 - **Playwright browser.** Tests expect Chromium installed via `npx playwright install chromium`. To reuse an existing Chromium binary, set `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
-- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.3 kB, toast 8.6 kB, menu 9.3 kB, select 10.4 kB, radio-group 9.1 kB, textarea 8.2 kB, callout 7.7 kB, table 9.4 kB, pagination 7.9 kB, breadcrumbs 6.4 kB, slider 8.5 kB, combobox 10.8 kB, date-picker 12.1 kB, popover 8.6 kB, drawer 8.6 kB, avatar 6.5 kB, number-input 9.2 kB, file-upload 9.7 kB, date-range 12.8 kB, skeleton 6.3 kB, divider 6.3 kB, split-button 9.5 kB, kbd 6.1 kB, sparkline 6.6 kB, bar-chart 7.6 kB, heatmap 6.7 kB, stacked-bar 6.9 kB, segmented 7.9 kB, chip 7.8 kB, spinner 6.3 kB, empty 7.5 kB, cropmarks helper 6.1 kB; `tokens.css` 2.0 kB; `layout.css` 0.4 kB.
+- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.3 kB, toast 8.6 kB, menu 9.3 kB, select 10.4 kB, radio-group 9.1 kB, textarea 8.2 kB, callout 7.7 kB, table 9.4 kB, pagination 7.9 kB, breadcrumbs 6.4 kB, slider 8.5 kB, combobox 10.8 kB, date-picker 12.1 kB, popover 8.6 kB, drawer 8.6 kB, avatar 6.5 kB, number-input 9.2 kB, file-upload 9.7 kB, date-range 12.8 kB, skeleton 6.3 kB, divider 6.3 kB, split-button 9.5 kB, kbd 6.1 kB, sparkline 6.6 kB, bar-chart 7.6 kB, heatmap 6.7 kB, stacked-bar 6.9 kB, segmented 7.9 kB, chip 7.8 kB, spinner 6.3 kB, empty 7.5 kB, cropmarks helper 6.1 kB; `tokens.css` 2.5 kB; bundled font files 155 kB total (Latin + Latin Extended WOFF2 subsets, requested on demand); `layout.css` 0.4 kB.
 - **README screenshots.** Run `npm run build && npm run readme:screenshots` before every release to refresh `apps/site/public/readme/hero.png` and `apps/site/public/readme/live-parts.png`. The images are referenced from the README with absolute `https://cropmark.dev/readme/...` URLs so the copied npm README renders them too. The full pre-release checklist lives in `PLAYBOOK.md`.
 - **Domain.** The site is configured for `https://cropmark.dev` (`site` in `astro.config.mjs`, per-page canonical URLs, and `apps/site/public/CNAME` for GitHub Pages).
 
 ## License
 
-Code is MIT licensed (see `LICENSE`). Archivo and IBM Plex Mono are self-hosted via Fontsource under the SIL Open Font License.
+Code is MIT licensed (see `LICENSE`). Archivo and IBM Plex Mono are bundled under the SIL Open Font License 1.1; license files ship in `dist/fonts/`.

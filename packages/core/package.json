@@ -1,6 +1,6 @@
 {
   "name": "cropmark",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Square, flat, colour-blocked web components with tight gutters and hard edges.",
   "type": "module",
   "license": "MIT",
@@ -35,6 +35,7 @@
   "exports": {
     "./tokens.css": "./dist/tokens.css",
     "./layout.css": "./dist/layout.css",
+    "./fonts/*": "./dist/fonts/*",
     "./icons": {
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -114,6 +114,19 @@ test('tokens: new utility parts stay flat, square and motion-switched', () => {
   assert.match(spinner, /prefers-reduced-motion:\s*reduce/);
   assert.match(segmented, /prefers-reduced-motion:\s*reduce/);
   assert.match(chip, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('tokens: bundled font declarations resolve to shipping WOFF2 files', () => {
+  const urls = [...css.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map((match) => match[1]);
+  assert.equal(urls.length, 8);
+  assert.match(css, /font-family:\s*"Archivo Variable"/);
+  assert.match(css, /font-weight:\s*100 900;/);
+  assert.match(css, /font-family:\s*"IBM Plex Mono"/);
+  for (const url of urls) {
+    assert.ok(existsSync(resolve(root, 'src', url)), `missing bundled font ${url}`);
+  }
+  assert.ok(existsSync(resolve(root, 'src/fonts/OFL-Archivo.txt')));
+  assert.ok(existsSync(resolve(root, 'src/fonts/OFL-IBMPlexMono.txt')));
 });
 
 test('tokens: all eight tones define the full contract', () => {

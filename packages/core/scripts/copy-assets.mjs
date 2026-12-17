@@ -10,5 +10,7 @@ for (const file of ['tokens.css', 'layout.css']) {
   await cp(resolve(root, 'src', file), resolve(root, 'dist', file));
 }
 
+await cp(resolve(root, 'src', 'fonts'), resolve(root, 'dist', 'fonts'), { recursive: true });
+
 await cp(resolve(root, '../../README.md'), resolve(root, 'README.md')).catch(() => {});
 await cp(resolve(root, '../../LICENSE'), resolve(root, 'LICENSE')).catch(() => {});

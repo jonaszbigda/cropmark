@@ -68,6 +68,18 @@ test('package: helpers have their own export entry and built module', () => {
   assert.ok(existsSync(resolve(root, entry.types)));
 });
 
+test('package: bundled fonts are exported and present in the build', () => {
+  assert.ok(pkg.exports['./fonts/*']);
+  const css = readFileSync(resolve(root, 'dist/tokens.css'), 'utf8');
+  const urls = [...css.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map((match) => match[1]);
+  assert.equal(urls.length, 8);
+  for (const url of urls) {
+    assert.ok(existsSync(resolve(root, 'dist', url)), `missing built font ${url}`);
+  }
+  assert.ok(existsSync(resolve(root, 'dist/fonts/OFL-Archivo.txt')));
+  assert.ok(existsSync(resolve(root, 'dist/fonts/OFL-IBMPlexMono.txt')));
+});
+
 test('package: tokens and layout CSS are exported and built', () => {
   assert.ok(pkg.exports['./tokens.css']);
   assert.ok(pkg.exports['./layout.css']);

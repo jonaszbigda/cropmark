@@ -46,6 +46,29 @@ test.describe('landing page', () => {
     expect(errors).toEqual([]);
   });
 
+  test('bundled fonts load locally without third-party font requests', async ({ page }) => {
+    const external: string[] = [];
+    page.on('request', (request) => {
+      if (/fonts\.(googleapis|gstatic)\.com|fontsource|jsdelivr|unpkg/.test(request.url())) external.push(request.url());
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    const faces = await page.evaluate(() =>
+      Array.from(document.fonts, (face) => ({ family: face.family, status: face.status })),
+    );
+    expect(faces.some((face) => face.family.includes('Archivo') && face.status === 'loaded')).toBe(true);
+    expect(faces.some((face) => face.family.includes('IBM Plex Mono') && face.status === 'loaded')).toBe(true);
+    const fontFiles = await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .map((entry) => entry.name)
+        .filter((name) => name.endsWith('.woff2')),
+    );
+    expect(fontFiles.some((name) => name.includes('archivo'))).toBe(true);
+    expect(fontFiles.some((name) => name.includes('ibm-plex-mono'))).toBe(true);
+    expect(external).toEqual([]);
+  });
+
   test('opens a dialog, closes with Escape and restores the page', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const dialog = page.locator('#landing-dialog');
