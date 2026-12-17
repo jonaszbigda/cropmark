@@ -37,7 +37,9 @@ cm-toast { --cm-edge: 2px; }
   --cm-dialog-edge: 6px;      /* dialog top rule */
   --cm-accordion-edge: 3px;   /* open accordion item */
   --cm-menu-edge: 2px;        /* menu panel frame */
-  --cm-select-edge: 2px;      /* select listbox frame */
+  --cm-select-edge: 2px;      /* select + combobox listbox frame */
+  --cm-popover-edge: 2px;     /* popover + date picker panel frame */
+  --cm-drawer-edge: 4px;      /* drawer side rule */
   --cm-callout-edge: 4px;     /* callout left rule */
   --cm-table-edge: 2px;       /* table top and header rules */
   --cm-edge: 0px;             /* tiles and toasts stay flat */
@@ -196,13 +198,17 @@ const metrics = [
   { entry: "import 'cropmark/toast'", js: '8.6 kB', regs: 'cm-toast, cm-toaster' },
   { entry: "import 'cropmark/menu'", js: '9.3 kB', regs: 'cm-menu' },
   { entry: "import 'cropmark/select'", js: '10.4 kB', regs: 'cm-select' },
-  { entry: "import 'cropmark/radio-group'", js: '9.0 kB', regs: 'cm-radio-group, cm-radio' },
+  { entry: "import 'cropmark/radio-group'", js: '9.1 kB', regs: 'cm-radio-group, cm-radio' },
   { entry: "import 'cropmark/textarea'", js: '8.2 kB', regs: 'cm-textarea' },
   { entry: "import 'cropmark/callout'", js: '7.7 kB', regs: 'cm-callout' },
   { entry: "import 'cropmark/table'", js: '9.4 kB', regs: 'cm-table' },
   { entry: "import 'cropmark/pagination'", js: '7.9 kB', regs: 'cm-pagination' },
   { entry: "import 'cropmark/breadcrumbs'", js: '6.4 kB', regs: 'cm-breadcrumbs, cm-breadcrumb' },
   { entry: "import 'cropmark/slider'", js: '8.5 kB', regs: 'cm-slider' },
+  { entry: "import 'cropmark/combobox'", js: '10.8 kB', regs: 'cm-combobox' },
+  { entry: "import 'cropmark/date-picker'", js: '12.1 kB', regs: 'cm-date-picker, cm-calendar' },
+  { entry: "import 'cropmark/popover'", js: '8.6 kB', regs: 'cm-popover' },
+  { entry: "import 'cropmark/drawer'", js: '8.6 kB', regs: 'cm-drawer' },
   { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
 ];
 ---
@@ -214,7 +220,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v0.3.0"
+    section="Guide / v0.4.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -235,12 +241,12 @@ const metrics = [
       <h2>Install</h2>
       <p>
         Cropmark ships as a single npm package with one entry point per component. It is ESM-only and targets current
-        evergreen browsers. There is no umbrella import that registers all twenty-two components.
+        evergreen browsers. There is no umbrella import that registers all twenty-six components.
       </p>
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
       <p>
-        Tokens are one small CSS file (1.9 kB gzipped). Import them once, usually in your root layout.
+        Tokens are one small CSS file (2.0 kB gzipped). Import them once, usually in your root layout.
         Then import the component entries you use — each import registers its element.
       </p>
       <CodeBlock label="app.js" lang="js" code={loadCode} />
@@ -288,8 +294,9 @@ const metrics = [
     <section class="docs-section" id="components">
       <h2>The parts</h2>
       <p>
-        Twenty-two components across seven groups: one surface, one action, four display parts, one feedback part, seven
-        form controls, five navigation parts and three overlays. Every component page has a live example, API tables,
+        Twenty-six components across seven groups: one surface, one action, four display parts, one feedback part, nine
+        form controls (including a searchable combobox and a date picker), five navigation parts and five overlays
+        (including a non-modal popover and an edge-anchored drawer). Every component page has a live example, API tables,
         keyboard notes and copyable markup.
       </p>
       <div class="stat-line">
@@ -297,13 +304,13 @@ const metrics = [
         <span>Actions · 1</span>
         <span>Display · 4</span>
         <span>Feedback · 1</span>
-        <span>Forms · 7</span>
+        <span>Forms · 9</span>
         <span>Navigation · 5</span>
-        <span>Overlays · 3</span>
+        <span>Overlays · 5</span>
       </div>
       <div class="docs-actions">
         <cm-button variant="solid" href="/docs/components">
-          See all 22 parts
+          See all 26 parts
           <Icon slotName="icon" name="arrow-right" size={17} />
         </cm-button>
       </div>
@@ -378,8 +385,8 @@ const metrics = [
       <p>
         Outlines are <strong>off by default</strong>. Tiles and toasts draw no border unless <code>--cm-edge</code> is set
         to a width like <code>2px</code>; set it on <code>:root</code> for every surface or inline on a single tile or
-        toast. The dialog’s top rule, the open accordion item’s rule, the menu and select panel frames, the callout’s
-        left rule and the table’s top/header rules keep their own edge tokens so each can stay, change or disappear independently. Focus rings, form-field borders and the
+        toast. The dialog’s top rule, the open accordion item’s rule, the menu, select, combobox, popover and date picker panel frames, the drawer’s side rule, the callout’s left
+        rule and the table’s top/header rules keep their own edge tokens so each can stay, change or disappear independently. Focus rings, form-field borders and the
         <code>outline</code> button / badge variants are functional, not decorative, and always stay.
       </p>
       <CodeBlock label="Edges" lang="css" code={edgeCode} />
@@ -544,7 +551,7 @@ const metrics = [
             }
             <tr>
               <td><code>cropmark/tokens.css</code></td>
-              <td>1.9 kB</td>
+              <td>2.0 kB</td>
               <td>Custom properties only</td>
             </tr>
           </tbody>
@@ -572,9 +579,9 @@ const metrics = [
         <li><strong>Visible square focus.</strong> Every interactive control uses a 2px outline, offset 2px, in a colour chosen per tone. No focus shadows, no blurs.</li>
         <li><strong>Contrast checked per tone.</strong> Text, muted text, inverted surfaces and action colours are checked against their backgrounds for each palette pairing. Colour is never the only signal: errors pair a clay icon with text.</li>
         <li><strong>Reduced motion respected.</strong> <code>prefers-reduced-motion</code> zeroes the motion tokens and removes the few translations and transitions that remain.</li>
-        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus and selects are real popovers placed in the top layer.</li>
-        <li><strong>Semantic tables.</strong> Tables render real table markup inside shadow DOM, and sortable headers are native buttons with <code>aria-sort</code> kept in sync.</li>
-        <li><strong>Forms submit and reset.</strong> Input, Checkbox, Switch, Select, Radio group, Textarea and Slider are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
+        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus, selects, comboboxes, popovers, date pickers and dialogs are real top-layer elements.</li>
+        <li><strong>Semantic tables and grids.</strong> Tables render real table markup inside shadow DOM, and sortable headers are native buttons with <code>aria-sort</code> kept in sync. The calendar is a labelled grid with a roving tabindex and full date names.</li>
+        <li><strong>Forms submit and reset.</strong> Input, Checkbox, Switch, Select, Radio group, Textarea, Slider, Combobox and Date picker are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
       </ul>
       <cm-callout tone="clay">
         <strong>Found an issue?</strong> Accessibility is never finished. If something fails with your keyboard,

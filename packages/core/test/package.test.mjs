@@ -30,6 +30,10 @@ const COMPONENTS = [
   'pagination',
   'breadcrumbs',
   'slider',
+  'combobox',
+  'date-picker',
+  'popover',
+  'drawer',
 ];
 
 test('package: every component has its own export entry and built module', () => {

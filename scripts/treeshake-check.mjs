@@ -24,6 +24,10 @@ const cases = [
   { name: 'pager', source: "import 'cropmark/pagination';", tag: 'cm-pagination', forbidden: ['cm-table', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-breadcrumbs'] },
   { name: 'crumbs', source: "import 'cropmark/breadcrumbs';", tag: 'cm-breadcrumbs', required: ['cm-breadcrumb'], forbidden: ['cm-tabs', 'cm-menu', 'cm-pagination', 'cm-button'] },
   { name: 'slider', source: "import 'cropmark/slider';", tag: 'cm-slider', forbidden: ['cm-input', 'cm-select', 'cm-button', 'cm-dialog'] },
+  { name: 'combobox', source: "import 'cropmark/combobox';", tag: 'cm-combobox', forbidden: ['cm-button', 'cm-input', 'cm-dialog', 'cm-radio-group'] },
+  { name: 'date-picker', source: "import 'cropmark/date-picker';", tag: 'cm-date-picker', required: ['cm-calendar'], forbidden: ['cm-input', 'cm-select', 'cm-button', 'cm-dialog'] },
+  { name: 'popover', source: "import 'cropmark/popover';", tag: 'cm-popover', forbidden: ['cm-dialog', 'cm-menu', 'cm-tooltip', 'cm-button'] },
+  { name: 'drawer', source: "import 'cropmark/drawer';", tag: 'cm-drawer', forbidden: ['cm-dialog', 'cm-toast', 'cm-tile', 'cm-button'] },
   { name: 'marks', source: "import 'cropmark/cropmarks';", tag: 'cm-cropmarks', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast'] },
 ];
 

@@ -23,6 +23,7 @@ import 'cropmark/table';
 import 'cropmark/pagination';
 import 'cropmark/breadcrumbs';
 import 'cropmark/slider';
+import 'cropmark/date-picker';
 
 const installSnippet = `npm install cropmark`;
 
@@ -53,8 +54,8 @@ const palette = [
   <section class="hero" data-tone="ink">
     <div class="hero__inner shell">
       <div class="hero__meta">
-        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.3.0</span>
-        <span class="hero__meta-right">22 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.4.0</span>
+        <span class="hero__meta-right">26 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
       </div>
 
       <h1 class="hero__title display">
@@ -82,7 +83,7 @@ const palette = [
               <span class="kicker">01 <span class="dim">/ INSTALL</span></span>
               <cm-badge variant="outline">ESM</cm-badge>
             </div>
-            <p class="install-tile__label">One package. Twenty-two parts. Import only the ones you use.</p>
+            <p class="install-tile__label">One package. Twenty-six parts. Import only the ones you use.</p>
             <div class="install-tile__cmd">
               <code>npm install cropmark</code>
               <cm-button variant="solid" size="md" data-copy-text="npm install cropmark">
@@ -155,10 +156,10 @@ const palette = [
         </div>
         <div class="parts__head-copy">
           <p class="lead">
-            Twenty-two components, all built on the same rectangle. Poke at the ones below — the tables, selects, radios,
-            toggles, tabs and menu are the real thing.
+            Twenty-six components, all built on the same rectangle. Poke at the ones below — the tables, selects, comboboxes,
+            date pickers, radios, toggles, tabs and menu are the real thing.
           </p>
-          <a class="text-link" href="/docs/components">Browse all 22 parts <Icon name="arrow-right" size={15} /></a>
+          <a class="text-link" href="/docs/components">Browse all 26 parts <Icon name="arrow-right" size={15} /></a>
         </div>
       </div>
 
@@ -346,10 +347,11 @@ const palette = [
         <cm-tile tone="sky" class="part part--data">
           <div class="part__inner">
             <div class="part__head">
-              <span class="part__tag">TABLE / PAGINATION / BREADCRUMBS / SLIDER</span>
+              <span class="part__tag">TABLE / PAGINATION / BREADCRUMBS / SLIDER / DATE PICKER</span>
               <h3 class="part__title">Data, pages and a square thumb.</h3>
               <p class="part__desc">
-                A real semantic data table, page controls, a tone-aware breadcrumb trail and a form-associated range.
+                A real semantic data table, page controls, a tone-aware breadcrumb trail, a form-associated range and a
+                date picker with a top-layer calendar.
               </p>
             </div>
             <div class="part__data-grid">
@@ -364,6 +366,13 @@ const palette = [
                   <cm-breadcrumb current>Table</cm-breadcrumb>
                 </cm-breadcrumbs>
                 <cm-slider label="Tickets sold" name="landing-sold" value="92" suffix="%"></cm-slider>
+                <cm-date-picker
+                  label="Programme date"
+                  name="landing-date"
+                  value="2026-12-18"
+                  min="2026-12-01"
+                  max="2027-12-31"
+                ></cm-date-picker>
               </div>
             </div>
           </div>
@@ -411,7 +420,7 @@ const palette = [
             <cm-stat value="1" label="runtime dependency" note="Lit 3. That is the entire list." size="md"></cm-stat>
           </cm-tile>
           <cm-tile variant="quiet" class="fact">
-            <cm-stat value="22" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
+            <cm-stat value="26" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
           </cm-tile>
           <cm-tile variant="quiet" class="fact">
             <cm-stat value="100%" label="self-contained styles" note="Shadow DOM keeps your CSS out of ours." size="md"></cm-stat>
@@ -427,7 +436,7 @@ const palette = [
       <div class="build__foot">
         <p>
           <span class="kicker">TREE-SHAKING</span>
-          <span>Twenty-two entry points in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
+          <span>Twenty-six entry points in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
         </p>
         <a class="text-link text-link--paper" href="/docs#tree-shaking">Read the build notes <Icon name="arrow-right" size={15} /></a>
       </div>
@@ -521,6 +530,7 @@ const palette = [
   import 'cropmark/pagination';
   import 'cropmark/breadcrumbs';
   import 'cropmark/slider';
+  import 'cropmark/date-picker';
 
   function initLandingTable(): void {
     const landingTable = document.querySelector<

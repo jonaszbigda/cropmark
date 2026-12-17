@@ -61,6 +61,8 @@ test('tokens: surface outlines are off by default and edges are configurable', (
   assert.match(css, /--cm-accordion-edge:\s*3px;/);
   assert.match(css, /--cm-menu-edge:\s*2px;/);
   assert.match(css, /--cm-select-edge:\s*2px;/);
+  assert.match(css, /--cm-popover-edge:\s*2px;/);
+  assert.match(css, /--cm-drawer-edge:\s*4px;/);
   assert.match(css, /--cm-callout-edge:\s*4px;/);
   assert.match(css, /--cm-table-edge:\s*2px;/);
 });
@@ -74,6 +76,10 @@ test('tokens: components consume the configurable edge tokens', () => {
   const select = readFileSync(resolve(root, 'src/components/select.ts'), 'utf8');
   const callout = readFileSync(resolve(root, 'src/components/callout.ts'), 'utf8');
   const table = readFileSync(resolve(root, 'src/components/table.ts'), 'utf8');
+  const popover = readFileSync(resolve(root, 'src/components/popover.ts'), 'utf8');
+  const drawer = readFileSync(resolve(root, 'src/components/drawer.ts'), 'utf8');
+  const combobox = readFileSync(resolve(root, 'src/components/combobox.ts'), 'utf8');
+  const datePicker = readFileSync(resolve(root, 'src/components/date-picker.ts'), 'utf8');
   assert.match(toast, /border:\s*var\(--cm-edge\) solid var\(--cm-edge-color\)/);
   assert.match(tile, /border:\s*var\(--cm-edge\) solid var\(--cm-edge-color\)/);
   assert.match(dialog, /var\(--cm-dialog-edge\)/);
@@ -82,6 +88,10 @@ test('tokens: components consume the configurable edge tokens', () => {
   assert.match(select, /var\(--cm-select-edge\)/);
   assert.match(callout, /var\(--cm-callout-edge\)/);
   assert.match(table, /var\(--cm-table-edge\)/);
+  assert.match(popover, /var\(--cm-popover-edge\)/);
+  assert.match(drawer, /var\(--cm-drawer-edge\)/);
+  assert.match(combobox, /var\(--cm-select-edge\)/);
+  assert.match(datePicker, /var\(--cm-popover-edge\)/);
 });
 
 test('tokens: all eight tones define the full contract', () => {

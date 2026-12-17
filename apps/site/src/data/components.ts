@@ -511,6 +511,95 @@ table.addEventListener('cm-table-sort', (event) => {
     notes: ['Form-associated through ElementInternals: it submits its value with a surrounding form, resets with form.reset() and participates in validation.', 'Value is clamped between min and max, including when set programmatically.', 'The track fill is a hard two-colour stop over the quiet track — a functional meter, not the opt-in decorative gradient. Error state turns the fill clay.', 'The thumb is a 20px square with a 2px surface-coloured border so it stays legible on the 6px track.'],
   },
   {
+    slug: 'combobox',
+    name: 'Combobox',
+    tag: '<cm-combobox>',
+    category: 'forms',
+    summary: 'A form-associated, editable single-select. Native options are the source of truth; typing filters a flat top-layer listbox and Enter commits the active option.',
+    example: `<cm-combobox
+  label="Stage"
+  name="stage"
+  placeholder="Search stages"
+  hint="Type to filter, then press Enter to select."
+>
+  <option value="main">Main Stage</option>
+  <option value="harbour">Harbour</option>
+  <option value="chapel">Chapel</option>
+  <option value="warehouse">Warehouse</option>
+  <option value="garden">Garden</option>
+  <option value="late">Late Room</option>
+</cm-combobox>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the control, or an accessible name when no visible label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and committed option value.' },
+      { name: 'placeholder', type: 'string', default: '"Search options"', description: 'Hint shown while the input is empty.' },
+      { name: 'empty', type: 'string', default: '"No matches."', description: 'Message shown in the listbox when no option matches the typed query.' },
+      { name: 'allow-custom', type: 'boolean', default: 'false', description: 'Lets typed text that matches no option become the submitted value. Off: the field is select-only.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+    ],
+    slots: [{ name: 'default', description: 'Native <option> children (and optional <optgroup> elements). They are the source of truth.' }],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires while typing and when a selection changes. Bubbles and crosses the shadow boundary.' },
+      { name: 'change', detail: 'Event', description: 'Fires after a selection is committed, or after custom text is committed on blur / Enter.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => Promise<void>', description: 'Opens the listbox with all options and focuses the input.' },
+      { name: 'close(refocus?)', signature: '(refocus?: boolean) => void', description: 'Closes the listbox and optionally returns focus to the input.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback anchored to the input.' },
+    ],
+    parts: ['field', 'label', 'control', 'chevron', 'panel', 'option', 'empty', 'hint', 'error'],
+    keyboard: ['Typing filters options by label; Arrow Down / Arrow Up open the listbox and move the active option; Alt + Arrow Down opens every option.', 'Enter selects the active option, or commits typed text with allow-custom. Escape closes and restores the committed label.', 'Tab closes the listbox and moves focus on. Home / End and text-editing keys stay native to the input.'],
+    notes: ['Form-associated through ElementInternals: it submits the committed value, supports required, resets with form.reset() and participates in validation.', 'By default typing only filters; value changes when an option is chosen. Add allow-custom to submit arbitrary typed text as the value.', 'The listbox opens in the browser top layer like cm-select. Its frame follows --cm-select-edge (default 2px), and its surface accepts --cm-gradient.', 'Use cm-combobox for searchable selection with a few dozen options; a shorter cm-select list is simpler when there is nothing to search.'],
+  },
+  {
+    slug: 'date-picker',
+    name: 'Date picker',
+    tag: '<cm-date-picker>',
+    category: 'forms',
+    summary: 'A form-associated ISO date field with a top-layer calendar. The entry registers both cm-date-picker and the reusable cm-calendar grid.',
+    example: `<cm-date-picker
+  label="Programme date"
+  name="date"
+  value="2026-12-18"
+  min="2026-12-01"
+  max="2027-12-31"
+  hint="Value is formatted as YYYY-MM-DD."
+></cm-date-picker>
+
+<!-- The calendar is usable on its own too. -->
+<cm-calendar value="2026-12-18" week-start="1" label="Programme date"></cm-calendar>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the trigger, or an accessible name when no label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and ISO date value (YYYY-MM-DD). Invalid strings display as empty.' },
+      { name: 'min / max', type: 'string', default: '—', description: 'ISO date bounds. Out-of-range days are disabled and navigation stops at the bound month.' },
+      { name: 'placeholder', type: 'string', default: '"Select a date"', description: 'Trigger text when no date is selected.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+      { name: 'value / min / max (cm-calendar)', type: 'string', default: '"" / — / —', description: 'On standalone cm-calendar: selected ISO date and bounds.' },
+      { name: 'month (cm-calendar)', type: 'string', default: 'current or value month', description: 'Visible month as YYYY-MM.' },
+      { name: 'week-start (cm-calendar)', type: 'number', default: '1', description: '0 for Sunday, 1 for Monday.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'On cm-date-picker: fires when the selected date changes.' },
+      { name: 'change', detail: 'Event', description: 'On cm-date-picker: fires after the selected date is committed.' },
+      { name: 'cm-calendar-select', detail: '{ value: string }', description: 'On cm-calendar: fires when a day is selected, including clicks and Enter / Space.' },
+      { name: 'cm-calendar-month-change', detail: '{ month: string }', description: 'On cm-calendar: fires when the visible month changes through navigation.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => Promise<void>', description: 'On cm-date-picker: opens the calendar panel and focuses the selected day (or today).' },
+      { name: 'close(refocus?)', signature: '(refocus?: boolean) => void', description: 'On cm-date-picker: closes the panel and optionally returns focus to the trigger.' },
+      { name: 'focusDate(iso?)', signature: '(iso?: string) => Promise<void>', description: 'On cm-calendar: focuses a given ISO day, or the selected / first enabled day.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'On cm-date-picker: updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'On cm-date-picker: shows validation feedback anchored to the trigger.' },
+    ],
+    parts: ['field', 'label', 'control', 'panel', 'hint', 'error', 'base', 'head', 'nav', 'month', 'grid', 'weekday', 'day'],
+    keyboard: ['On the trigger: Enter, Space or Arrow Down opens the calendar; Escape closes and returns focus to the trigger.', 'In cm-calendar: Arrow keys move by day or week; Home / End jump to the ends of the week; Page Up / Page Down change month; Shift + Page Up / Page Down change year.', 'Enter or Space selects the focused day. The calendar uses a roving tabindex so Tab enters on one day and leaves the grid in one stop.'],
+    notes: ['Form-associated through ElementInternals: it submits the ISO string, supports required, resets with form.reset() and participates in validation.', 'The entry cropmark/date-picker registers both cm-date-picker and cm-calendar. cm-calendar is usable on its own with the same keyboard model.', 'Dates use local calendar components, not UTC parsing, so a YYYY-MM-DD value stays on the same day in every timezone.', 'The panel opens in the browser top layer; its frame follows --cm-popover-edge (default 2px) and its surface accepts --cm-gradient. cm-calendar uses the tone tokens and --cm-calendar-cell (default 40px) for day sizing.', 'Today is underlined with aria-current="date"; the selected day uses the tone strong inverted pair and aria-selected on its grid cell.'],
+  },
+  {
     slug: 'breadcrumbs',
     name: 'Breadcrumbs',
     tag: '<cm-breadcrumbs>',
@@ -741,6 +830,77 @@ toast({ heading: 'Box office offline', message: 'Tickets are queued.', tone: 'cl
     parts: ['base', 'status', 'heading', 'message', 'close'],
     keyboard: ['The close button is a 30px square in the tab order; hover or focus pauses the auto-dismiss timer.'],
     notes: ['The timer pauses on pointer hover and while focus is inside the toast, and resumes where it left off.', 'The toaster sits bottom-left with 8–12px viewport margin and a 4px gap between toasts.', 'Toasts have no outline by default. Set --cm-edge: 2px on the toast (or on :root for tiles and toasts together) to bring one back.', 'The toast tile accepts --cm-gradient; status icons and the timer stay flat.'],
+  },
+  {
+    slug: 'popover',
+    name: 'Popover',
+    tag: '<cm-popover>',
+    category: 'overlays',
+    summary: 'A trigger button with a hard-edged, non-modal top-layer panel for arbitrary content — filters, short forms or small detail cards. Never clipped by a tile or dialog.',
+    example: `<cm-popover label="Filters" variant="outline" placement="bottom-start">
+  <p><strong>Filter the line-up</strong></p>
+  <label>
+    <input type="checkbox" checked /> Main Stage
+  </label>
+  <label>
+    <input type="checkbox" /> Harbour
+  </label>
+</cm-popover>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '""', description: 'Trigger text and accessible name for the panel.' },
+      { name: 'variant', type: '"solid" | "outline" | "accent"', default: '"solid"', description: 'Trigger style. Solid inverts the current tone; accent uses the action colour.' },
+      { name: 'placement', type: '"bottom-start" | "bottom-end" | "top-start" | "top-end"', default: '"bottom-start"', description: 'Preferred horizontal alignment below the trigger. It flips above when there is no room.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the trigger and closes an open panel.' },
+      { name: 'open', type: 'boolean (property only)', default: 'false', description: 'Current open state. Use show(), close() or toggle().' },
+    ],
+    slots: [{ name: 'default', description: 'Panel content. Buttons, fields, links and text keep their native behaviour and focus order.' }],
+    events: [{ name: 'cm-popover-toggle', detail: '{ open: boolean }', description: 'Fires when the panel opens or closes, including programmatic show() / close().' }],
+    methods: [
+      { name: 'show(focusFirst?)', signature: '(focusFirst?: boolean) => Promise<void>', description: 'Opens the panel. By default focuses its first focusable control (or the panel itself).' },
+      { name: 'close(refocusTrigger?)', signature: '(refocusTrigger?: boolean) => void', description: 'Closes the panel and optionally returns focus to the trigger.' },
+      { name: 'toggle()', signature: '() => void', description: 'Opens or closes the panel.' },
+    ],
+    parts: ['trigger', 'panel'],
+    keyboard: ['Enter, Space or Arrow Down on the trigger opens the panel and moves focus into it.', 'Escape closes the panel and returns focus to the trigger. Tab moves through panel content; leaving the panel or clicking outside closes it.'],
+    notes: ['Non-modal: unlike cm-dialog and cm-drawer it does not trap focus or lock page scroll, so it suits filters and small forms.', 'The panel is a role="dialog" labelled by label and opens in the browser top layer. Its frame follows --cm-popover-edge (default 2px).', 'The panel surface accepts --cm-gradient; solid and accent triggers paint --cm-gradient on the trigger too.', 'The panel is at least 260px wide and capped at 360px and the viewport; it scrolls inside when content is taller than the viewport.'],
+  },
+  {
+    slug: 'drawer',
+    name: 'Drawer',
+    tag: '<cm-drawer>',
+    category: 'overlays',
+    summary: 'An edge-anchored modal panel built on the native dialog element. Native focus trapping, Escape, backdrop and top layer; Cropmark supplies the rectangle and the side rule.',
+    example: `<cm-button variant="solid" data-open-drawer="filters-drawer">Open filters</cm-button>
+
+<cm-drawer id="filters-drawer" heading="Filter the line-up" eyebrow="PROGRAMME / FILTERS" side="right" size="md">
+  <p>Put forms, navigation or detail content here. The body scrolls independently.</p>
+  <div slot="footer">
+    <cm-button variant="quiet" data-close-drawer>Cancel</cm-button>
+    <cm-button variant="solid" data-close-drawer>Apply filters</cm-button>
+  </div>
+</cm-drawer>`,
+    attrs: [
+      { name: 'open', type: 'boolean', default: 'false', description: 'Shows or hides the drawer. Reflects to the attribute.' },
+      { name: 'heading', type: 'string', default: '""', description: 'Drawer title, also used as the accessible name.' },
+      { name: 'eyebrow', type: 'string', default: '—', description: 'Small uppercase label above the title.' },
+      { name: 'side', type: '"right" | "left" | "top" | "bottom"', default: '"right"', description: 'Edge the drawer slides from and anchors to.' },
+      { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Width for left/right (320, 420, 560px) or height for top/bottom (220, 320, 480px), capped to the viewport.' },
+    ],
+    slots: [
+      { name: 'default', description: 'Scrollable body content.' },
+      { name: 'footer', description: 'Action buttons. They sit in a 4px-gutter row on the right.' },
+    ],
+    events: [
+      { name: 'cm-drawer-open', detail: '{}', description: 'Fires after the native modal opens.' },
+      { name: 'cm-drawer-close', detail: '{ returnValue: string }', description: 'Fires after the native dialog closes, however it was closed.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => Promise<void>', description: 'Opens the drawer and resolves once the opening update has rendered.' },
+      { name: 'close(returnValue?)', signature: '(returnValue?: string) => void', description: 'Closes the drawer.' },
+    ],
+    parts: ['dialog', 'panel', 'title', 'close', 'body', 'footer'],
+    keyboard: ['Escape closes the drawer.', 'Tab and Shift+Tab stay inside the modal while open; focus returns to the trigger afterwards.', 'The close button is a 44px square in the tab order.'],
+    notes: ['Built on the native <dialog> element with showModal(), so focus trapping, Escape, the top layer and scroll locking match cm-dialog.', 'Clicking the backdrop closes the drawer. Page scrolling is locked while it is open.', 'The edge facing the page is controlled by --cm-drawer-edge (default 4px). Set it to 0px for no rule; the rule uses the current tone foreground.', 'The drawer surface accepts --cm-gradient; the edge rule stays flat.', 'Use a drawer for larger side tasks or mobile navigation; prefer cm-dialog for centred decisions and cm-popover for lightweight non-modal content.'],
   },
 ];
 

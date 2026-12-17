@@ -168,6 +168,21 @@ const path = Astro.url.pathname;
           return;
         }
 
+        const openDrawerButton = target.closest<HTMLElement>('[data-open-drawer]');
+        if (openDrawerButton) {
+          const id = openDrawerButton.getAttribute('data-open-drawer');
+          const drawer = id ? (document.getElementById(id) as HTMLElement & { show?: () => Promise<void> }) : null;
+          if (drawer?.show) void drawer.show();
+          return;
+        }
+
+        const closeDrawerButton = target.closest<HTMLElement>('[data-close-drawer]');
+        if (closeDrawerButton) {
+          const drawer = closeDrawerButton.closest('cm-drawer') as (HTMLElement & { close?: (value?: string) => void }) | null;
+          drawer?.close?.('cancel');
+          return;
+        }
+
         const toastButton = target.closest<HTMLElement>('[data-toast]');
         if (toastButton) {
           const { toast } = await import('cropmark/toast');

@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'table', 'callout', 'input', 'checkbox', 'switch', 'select', 'radio-group', 'textarea', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'tooltip', 'toast'];
+  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'table', 'callout', 'input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'radio-group', 'textarea', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
 
-  test('all twenty-two pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all twenty-six pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -596,6 +596,231 @@ test.describe('data, navigation and slider', () => {
     await form.locator('cm-button[type="reset"]').click();
     await expect(field).toHaveJSProperty('value', 50);
     await expect(status).toHaveText('Reset: 50.');
+  });
+});
+
+test.describe('combobox, date picker, popover and drawer', () => {
+  test('combobox filters by typing, commits with Enter and reverts on Escape', async ({ page }) => {
+    await page.goto('/docs/components/combobox/', { waitUntil: 'networkidle' });
+    const combo = page.locator('#combobox-stage-demo');
+    const input = combo.locator('[part="control"]');
+    const panel = combo.locator('[part="panel"]');
+
+    await expect(input).toHaveAttribute('role', 'combobox');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+
+    await input.click();
+    await expect(combo).toHaveJSProperty('open', true);
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute('role', 'listbox');
+    await expect(panel.locator('[part="option"]')).toHaveCount(6);
+
+    await input.fill('har');
+    await expect(panel.locator('[part="option"]')).toHaveCount(1);
+    await expect(panel.locator('[part="option"]')).toContainText('Harbour');
+    const activeId = await input.getAttribute('aria-activedescendant');
+    expect(activeId).toBeTruthy();
+    await page.keyboard.press('Enter');
+    await expect(combo).toHaveJSProperty('value', 'harbour');
+    await expect(input).toHaveValue('Harbour');
+    await expect(panel).toBeHidden();
+    await expect(page.locator('[data-combobox-value]')).toHaveText('Committed: harbour.');
+
+    // Arrow navigation moves from the selected option.
+    await input.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(combo).toHaveJSProperty('value', 'chapel');
+
+    // Typing filters without changing the committed value; Escape restores the display text.
+    await input.fill('gar');
+    await expect(panel.locator('[part="option"]')).toHaveCount(1);
+    await expect(panel.locator('[part="option"]')).toContainText('Garden');
+    await expect(combo).toHaveJSProperty('value', 'chapel');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(input).toHaveValue('Chapel');
+    await expect(input).toBeFocused();
+
+    // allow-custom commits typed text as the value.
+    const custom = page.locator('.combobox-demo__tone cm-combobox').nth(1);
+    await custom.locator('[part="control"]').fill('New Act');
+    await expect(custom).toHaveJSProperty('value', 'New Act');
+  });
+
+  test('combobox is form-associated, validates, submits and resets', async ({ page }) => {
+    await page.goto('/docs/components/combobox/', { waitUntil: 'networkidle' });
+    const form = page.locator('#combobox-form-demo');
+    const combo = form.locator('cm-combobox');
+    const status = page.locator('[data-combobox-form-status]');
+
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+
+    await combo.locator('[part="control"]').click();
+    await combo.locator('[part="option"]', { hasText: 'Harbour' }).click();
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('stage'))).toBe('harbour');
+
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: harbour.');
+
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(combo).toHaveJSProperty('value', '');
+    await expect(combo.locator('[part="control"]')).toHaveValue('');
+    await expect(status).toHaveText('Reset: field cleared.');
+  });
+
+  test('date picker opens the top-layer calendar, supports keyboard selection and resets', async ({ page }) => {
+    await page.goto('/docs/components/date-picker/', { waitUntil: 'networkidle' });
+    const picker = page.locator('#date-picker-demo');
+    const trigger = picker.locator('[part="control"]');
+    const panel = picker.locator('[part="panel"]');
+
+    await expect(trigger).toContainText('18 Dec 2026');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+
+    await trigger.click();
+    await expect(picker).toHaveJSProperty('open', true);
+    await expect(panel).toBeVisible();
+    const selectedDay = picker.locator('td[aria-selected="true"] [part="day"]');
+    await expect(selectedDay).toHaveText('18');
+    await expect(picker.locator('button[data-date="2026-12-18"]')).toBeFocused();
+    await expect(picker.locator('button[data-nav="prev"]')).toBeDisabled();
+
+    await picker.locator('button[data-date="2026-12-20"]').click();
+    await expect(picker).toHaveJSProperty('value', '2026-12-20');
+    await expect(trigger).toContainText('20 Dec 2026');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator('[data-date-value]')).toHaveText('Selected: 2026-12-20.');
+
+    // Keyboard: open, move one day, select with Enter.
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await expect(picker.locator('button[data-date="2026-12-20"]')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(picker.locator('button[data-date="2026-12-21"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveJSProperty('value', '2026-12-21');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    // Month navigation and standalone calendar selection.
+    await trigger.click();
+    await picker.locator('button[data-nav="next"]').click();
+    await expect(picker.locator('[part="month"]')).toHaveText('January 2027');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+
+    const calendar = page.locator('#calendar-demo');
+    await calendar.locator('button[data-date="2026-12-24"]').click();
+    await expect(calendar).toHaveJSProperty('value', '2026-12-24');
+    await expect(page.locator('[data-calendar-value]')).toHaveText('Calendar value: 2026-12-24.');
+    await calendar.locator('button[data-date="2026-12-24"]').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(calendar.locator('button[data-date="2026-12-31"]')).toBeFocused();
+    await page.keyboard.press('PageDown');
+    await expect(calendar.locator('button[data-date="2027-01-31"]')).toBeFocused();
+    await expect(calendar.locator('[part="month"]')).toHaveText('January 2027');
+
+    const form = page.locator('#date-form-demo');
+    const field = page.locator('#date-form-field');
+    const status = page.locator('[data-date-form-status]');
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('arrival'))).toBe('2026-12-18');
+    await field.evaluate((element) => {
+      (element as HTMLElement & { value: string }).value = '';
+    });
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await field.locator('[part="control"]').click();
+    await field.locator('button[data-date="2026-12-18"]').click();
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: 2026-12-18.');
+    await field.locator('[part="control"]').click();
+    await field.locator('button[data-date="2026-12-20"]').click();
+    await expect(field).toHaveJSProperty('value', '2026-12-20');
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(field).toHaveJSProperty('value', '2026-12-18');
+    await expect(status).toHaveText('Reset: 2026-12-18.');
+  });
+
+  test('popover opens with keyboard, focuses content, closes on Escape and outside click', async ({ page }) => {
+    await page.goto('/docs/components/popover/', { waitUntil: 'networkidle' });
+    const popover = page.locator('#popover-filters-demo');
+    const trigger = popover.locator('[part="trigger"]');
+    const panel = popover.locator('[part="panel"]');
+    const status = page.locator('[data-popover-status]');
+
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(popover).toHaveJSProperty('open', true);
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute('role', 'dialog');
+    await expect(popover.locator('input[type="checkbox"]').first()).toBeFocused();
+    await expect(status).toHaveText('Toggle event: open.');
+
+    await page.keyboard.press('Escape');
+    await expect(popover).toHaveJSProperty('open', false);
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(status).toHaveText('Toggle event: closed.');
+
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await page.mouse.click(4, 500);
+    await expect(panel).toBeHidden();
+    await expect(popover).toHaveJSProperty('open', false);
+  });
+
+  test('drawer opens as a modal, returns focus on Escape and fires open/close events', async ({ page }) => {
+    await page.goto('/docs/components/drawer/', { waitUntil: 'networkidle' });
+    const drawer = page.locator('#drawer-filters-demo');
+    const opener = page.locator('[data-open-drawer="drawer-filters-demo"]');
+    const dialog = drawer.locator('dialog');
+
+    await page.evaluate(() => {
+      const target = window as unknown as { __drawerEvents: string[] };
+      target.__drawerEvents = [];
+      const element = document.getElementById('drawer-filters-demo');
+      element?.addEventListener('cm-drawer-open', () => target.__drawerEvents.push('open'));
+      element?.addEventListener('cm-drawer-close', () => target.__drawerEvents.push('close'));
+    });
+
+    await opener.click();
+    await expect(drawer).toHaveJSProperty('open', true);
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await expect(drawer.locator('[part="title"]')).toHaveText('Filter the line-up');
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveJSProperty('open', false);
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.mouse.click(4, 500);
+    await expect(drawer).toHaveJSProperty('open', false);
+
+    await opener.click();
+    await drawer.locator('[part="close"]').click();
+    await expect(drawer).toHaveJSProperty('open', false);
+
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __drawerEvents: string[] }).__drawerEvents))
+      .toEqual(['open', 'close', 'open', 'close', 'open', 'close']);
   });
 });
 

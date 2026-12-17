@@ -1,0 +1,123 @@
+<div class="demo-grid demo-grid--2 date-picker-demo">
+  <div class="demo-panel date-picker-demo__panel">
+    <p class="demo-label">PAPER · TOP-LAYER CALENDAR</p>
+    <cm-date-picker
+      id="date-picker-demo"
+      label="Programme date"
+      name="date"
+      value="2026-12-18"
+      min="2026-12-01"
+      max="2027-12-31"
+      hint="Open with click, Enter, Space or Arrow Down."
+    ></cm-date-picker>
+    <p class="demo-muted" data-date-value>Selected: 2026-12-18.</p>
+  </div>
+
+  <cm-tile tone="cobalt" class="date-picker-demo__panel date-picker-demo__tone">
+    <p class="demo-label">COBALT · STANDALONE CALENDAR</p>
+    <cm-calendar
+      id="calendar-demo"
+      value="2026-12-18"
+      min="2026-12-01"
+      max="2027-12-31"
+      week-start="1"
+      label="Programme date"
+    ></cm-calendar>
+    <p class="demo-muted" data-calendar-value>Calendar value: 2026-12-18.</p>
+  </cm-tile>
+</div>
+
+<div class="demo-panel date-picker-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="date-form-demo" class="demo-row date-picker-demo__form-row">
+    <cm-date-picker
+      id="date-form-field"
+      label="Arrival date"
+      name="arrival"
+      value="2026-12-18"
+      hint="Submitted as an ISO date string."
+      required
+    ></cm-date-picker>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-date-form-status>Submit or reset to see the form value.</span>
+  </form>
+</div>
+
+<script>
+  const picker = document.querySelector<HTMLElement & { value: string }>('#date-picker-demo');
+  const pickerOutput = document.querySelector<HTMLElement>('[data-date-value]');
+  picker?.addEventListener('change', () => {
+    if (pickerOutput) pickerOutput.textContent = `Selected: ${picker.value || 'none'}.`;
+  });
+
+  const calendar = document.querySelector<HTMLElement>('#calendar-demo');
+  const calendarOutput = document.querySelector<HTMLElement>('[data-calendar-value]');
+  calendar?.addEventListener('cm-calendar-select', (event) => {
+    const value = (event as CustomEvent<{ value: string }>).detail.value;
+    if (calendarOutput) calendarOutput.textContent = `Calendar value: ${value}.`;
+  });
+
+  const form = document.getElementById('date-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-date-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const arrival = String(new FormData(form).get('arrival') ?? '');
+    if (status) status.textContent = `Submitted: ${arrival}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      const arrival = String(new FormData(form).get('arrival') ?? '');
+      if (status) status.textContent = `Reset: ${arrival}.`;
+    }, 0);
+  });
+</script>
+
+<style>
+  .date-picker-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .date-picker-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .date-picker-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .date-picker-demo__tone .demo-label {
+    color: #d6e0ff;
+  }
+
+  .date-picker-demo__tone .demo-muted {
+    color: #d6e0ff;
+  }
+
+  .date-picker-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .date-picker-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .date-picker-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .date-picker-demo__form-row cm-date-picker {
+    inline-size: min(320px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .date-picker-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

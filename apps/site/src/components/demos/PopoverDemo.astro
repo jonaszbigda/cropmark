@@ -1,0 +1,148 @@
+<div class="popover-demo">
+  <div class="demo-panel popover-demo__panel">
+    <p class="demo-label">OUTLINE TRIGGER · FILTER FORM</p>
+    <cm-popover id="popover-filters-demo" label="Filters" variant="outline" placement="bottom-start">
+      <p class="popover-demo__title">Filter the line-up</p>
+      <label class="popover-demo__check">
+        <input type="checkbox" checked />
+        <span>Main Stage</span>
+      </label>
+      <label class="popover-demo__check">
+        <input type="checkbox" />
+        <span>Harbour</span>
+      </label>
+      <label class="popover-demo__check">
+        <input type="checkbox" />
+        <span>Chapel</span>
+      </label>
+      <cm-button variant="accent" size="sm" data-popover-apply>Apply filters</cm-button>
+    </cm-popover>
+    <p class="demo-muted" data-popover-status>Toggle event: none yet.</p>
+    <p class="demo-muted">
+      Non-modal. Arrow Down or Enter opens and focuses the first field; Escape closes and returns focus to the trigger.
+      Its frame follows <code>--cm-popover-edge</code>.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="popover-demo__panel popover-demo__tone">
+    <p class="demo-label">SOLID TRIGGER · INSIDE INK</p>
+    <cm-popover label="Line-up details" variant="solid" placement="bottom-end">
+      <p class="popover-demo__title">Late Room · Saturday</p>
+      <p class="popover-demo__copy">
+        Doors 23:00. The panel inherits the ink tone from the tile, so the text flips without any extra classes.
+      </p>
+      <a class="popover-demo__link" href="/showcase/festival">Open the programme</a>
+    </cm-popover>
+    <p class="demo-muted">
+      The panel opens in the top layer, so a tile edge never clips it. The surface accepts <code>--cm-gradient</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  const popover = document.getElementById('popover-filters-demo') as HTMLElement | null;
+  const status = document.querySelector<HTMLElement>('[data-popover-status]');
+  popover?.addEventListener('cm-popover-toggle', (event) => {
+    const open = (event as CustomEvent<{ open: boolean }>).detail.open;
+    if (status) status.textContent = `Toggle event: ${open ? 'open' : 'closed'}.`;
+  });
+  popover?.querySelector('[data-popover-apply]')?.addEventListener('click', () => {
+    if (status) status.textContent = 'Filters applied.';
+  });
+</script>
+
+<style>
+  .popover-demo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cm-gutter);
+    inline-size: 100%;
+  }
+
+  .popover-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .popover-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+    align-items: flex-start;
+  }
+
+  .popover-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .popover-demo__tone .demo-label,
+  .popover-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .popover-demo__panel .demo-muted {
+    max-inline-size: 44ch;
+  }
+
+  .popover-demo__panel code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  .popover-demo__title {
+    margin: 0 0 12px;
+    font-family: var(--cm-font-sans);
+    font-size: 1rem;
+    font-weight: 720;
+    letter-spacing: -0.02em;
+  }
+
+  .popover-demo__copy {
+    margin: 0 0 12px;
+    color: var(--cm-tone-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .popover-demo__check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 32px;
+    margin-block-end: 4px;
+    font-size: 0.82rem;
+    font-weight: 550;
+  }
+
+  .popover-demo__check input {
+    inline-size: 18px;
+    block-size: 18px;
+    margin: 0;
+    accent-color: var(--cm-action);
+  }
+
+  .popover-demo__link {
+    display: inline-block;
+    padding: 8px 10px;
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .popover-demo__link:hover,
+  .popover-demo__link:focus-visible {
+    background: var(--cm-sun);
+    outline: 2px solid var(--cm-tone-focus);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .popover-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

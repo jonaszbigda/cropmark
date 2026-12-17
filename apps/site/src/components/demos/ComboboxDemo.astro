@@ -1,0 +1,125 @@
+<div class="demo-grid demo-grid--2 combobox-demo">
+  <div class="demo-panel combobox-demo__panel">
+    <p class="demo-label">PAPER · FILTER AS YOU TYPE</p>
+    <cm-combobox
+      id="combobox-stage-demo"
+      label="Stage"
+      name="stage"
+      placeholder="Search stages"
+      hint="Try typing “har” or use the arrow keys."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+      <option value="warehouse">Warehouse</option>
+      <option value="garden">Garden</option>
+      <option value="late">Late Room</option>
+    </cm-combobox>
+    <p class="demo-muted" data-combobox-value>Committed: nothing yet.</p>
+  </div>
+
+  <cm-tile tone="ink" class="combobox-demo__panel combobox-demo__tone">
+    <p class="demo-label">INK · PRESELECTED, ERROR, CUSTOM TEXT</p>
+    <cm-combobox
+      label="Venue"
+      name="venue"
+      value="chapel"
+      hint="The list adapts to the ink tone."
+    >
+      <option value="main">Main Stage</option>
+      <option value="chapel">Chapel</option>
+      <option value="garden">Garden</option>
+    </cm-combobox>
+    <cm-combobox
+      label="Act name"
+      name="act"
+      allow-custom
+      placeholder="Pick or type an act"
+      error="That act is not on the bill yet."
+    >
+      <option value="mara-vane">Mara Vane</option>
+      <option value="kite-theory">Kite Theory</option>
+    </cm-combobox>
+  </cm-tile>
+</div>
+
+<div class="demo-panel combobox-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="combobox-form-demo" class="demo-row combobox-demo__form-row">
+    <cm-combobox
+      label="Stage"
+      name="stage"
+      placeholder="Search stages"
+      required
+      hint="Required before adding to the line-up."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+    </cm-combobox>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-combobox-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const stageDemo = document.querySelector<HTMLElement & { value: string }>('#combobox-stage-demo');
+  const valueOutput = document.querySelector<HTMLElement>('[data-combobox-value]');
+  stageDemo?.addEventListener('change', () => {
+    if (valueOutput) valueOutput.textContent = `Committed: ${stageDemo.value || 'nothing yet'}.`;
+  });
+
+  const form = document.getElementById('combobox-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-combobox-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const stage = String(new FormData(form).get('stage') ?? '');
+    if (status) status.textContent = `Submitted: ${stage}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      if (status) status.textContent = 'Reset: field cleared.';
+    }, 0);
+  });
+</script>
+
+<style>
+  .combobox-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .combobox-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .combobox-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .combobox-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .combobox-demo__tone .demo-label,
+  .combobox-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .combobox-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .combobox-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .combobox-demo__form-row cm-combobox {
+    inline-size: min(320px, 100%);
+  }
+</style>

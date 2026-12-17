@@ -1,0 +1,59 @@
+<div class="demo-row dialog-demo">
+  <cm-button variant="solid" data-open-drawer="drawer-filters-demo">Open filters drawer</cm-button>
+  <cm-button variant="outline" data-open-drawer="drawer-details-demo">Open detail drawer</cm-button>
+  <span class="demo-muted">Esc, backdrop click and the close button all close it. Focus returns to the button that opened it.</span>
+</div>
+
+<cm-drawer
+  id="drawer-filters-demo"
+  heading="Filter the line-up"
+  eyebrow="PROGRAMME / FILTERS"
+  side="right"
+  size="md"
+>
+  <p>
+    This is a native <code>&lt;dialog&gt;</code> anchored to the edge with <code>showModal()</code>. The body scrolls
+    independently, so the header and footer stay put.
+  </p>
+  <div class="drawer-demo__fields">
+    <cm-select label="Stage" name="drawer-stage" value="main" hint="Pick a stage to focus.">
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+      <option value="warehouse">Warehouse</option>
+      <option value="garden">Garden</option>
+      <option value="late">Late Room</option>
+    </cm-select>
+    <cm-input label="Artist or act" name="drawer-artist" placeholder="e.g. Low Atlas"></cm-input>
+    <cm-switch label="Only show free shows"></cm-switch>
+  </div>
+  <div slot="footer">
+    <cm-button variant="quiet" data-close-drawer>Cancel</cm-button>
+    <cm-button variant="solid" data-close-drawer>Apply filters</cm-button>
+  </div>
+</cm-drawer>
+
+<cm-drawer
+  id="drawer-details-demo"
+  heading="Late Room"
+  eyebrow="STAGE / CAPACITY 700"
+  side="left"
+  size="sm"
+>
+  <p>The Late Room runs until late, with a flat 4px gutter and a 3px side rule by default.</p>
+  <cm-callout tone="sun" heading="Almost sold out">
+    Fewer than 40 tickets remain for the late room.
+  </cm-callout>
+  <div slot="footer">
+    <cm-button variant="outline" data-close-drawer>Close</cm-button>
+  </div>
+</cm-drawer>
+
+<style>
+  .drawer-demo__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-block-start: 18px;
+  }
+</style>
