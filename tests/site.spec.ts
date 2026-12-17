@@ -435,10 +435,15 @@ test.describe('edges, outlines and crop marks', () => {
     await expect(panel).toHaveCSS('border-top-width', '0px');
   });
 
-  test('nothing carries crop marks by default; the helper is opt-in', async ({ page }) => {
+  test('crop marks are opt-in: one deliberate specimen on the home grid, docs helper elsewhere', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page.locator('cm-cropmarks')).toHaveCount(0);
+    // One crop-marked tile is shown on purpose in the live-parts grid; nothing else is framed.
+    await expect(page.locator('cm-cropmarks')).toHaveCount(1);
+    await expect(page.locator('.parts cm-cropmarks')).toHaveCount(1);
     await expect(page.locator('.hero__install cm-tile')).toHaveCSS('border-top-width', '0px');
+
+    await page.goto('/docs/components/button/', { waitUntil: 'networkidle' });
+    await expect(page.locator('cm-cropmarks')).toHaveCount(0);
 
     await page.goto('/docs/', { waitUntil: 'networkidle' });
     const cropmarks = page.locator('cm-cropmarks').first();
@@ -497,22 +502,27 @@ test.describe('edges, outlines and crop marks', () => {
     expect(statStyle.fill).toBe('rgba(0, 0, 0, 0)');
 
     await page.goto('/showcase/festival/', { waitUntil: 'networkidle' });
-    const heroGradient = await page.locator('.fest-hero').evaluate((element) => getComputedStyle(element).backgroundImage);
-    expect(heroGradient).toContain('linear-gradient');
-    const snapGradient = await page.locator('.fest-snap .snap-tile').last().evaluate((element) => getComputedStyle(element).backgroundImage);
-    expect(snapGradient).toContain('linear-gradient');
-    const heroButton = await page.locator('.fest-hero__actions cm-button').first().evaluate((element) => {
-      const button = element.shadowRoot!.querySelector<HTMLElement>('.btn')!;
-      const style = getComputedStyle(button);
-      return { image: style.backgroundImage, color: style.backgroundColor, text: style.color };
-    });
-    expect(heroButton).toEqual({ image: 'none', color: 'rgb(244, 241, 231)', text: 'rgb(11, 15, 14)' });
+    // The festival showcase stays flat by design.
+    const heroImage = await page.locator('.fest-hero').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(heroImage).toBe('none');
+    const snapImage = await page.locator('.fest-snap .snap-tile').last().evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(snapImage).toBe('none');
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    const rulesGradient = await page.locator('.rule-tile--5').evaluate((element) => getComputedStyle(element).backgroundImage);
-    expect(rulesGradient).toContain('linear-gradient');
+    // Home: rules stay flat; the live-parts grid carries the gradient tile and the crop-marked tile.
+    const rulesImage = await page.locator('.rule-tile--5').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(rulesImage).toBe('none');
+    const partsGradient = await page.locator('.parts .part--dialog').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(partsGradient).toContain('linear-gradient');
     const heroDot = await page.locator('.hero__dot').evaluate((element) => getComputedStyle(element).backgroundImage);
     expect(heroDot).toContain('linear-gradient');
+    await expect(page.locator('.parts cm-cropmarks')).toHaveCount(1);
+    const marksInside = await page.locator('.parts cm-cropmarks').evaluate((wrapper) => {
+      const mark = wrapper.shadowRoot!.querySelector('.mark--tl')!.getBoundingClientRect();
+      const target = wrapper.querySelector('cm-tile')!.getBoundingClientRect();
+      return mark.left >= target.left && mark.top >= target.top && mark.right <= target.right && mark.bottom <= target.bottom;
+    });
+    expect(marksInside).toBe(true);
   });
 
   test('progress is a single track and fill, with no segments', async ({ page }) => {

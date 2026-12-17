@@ -122,11 +122,7 @@ const palette = [
         <cm-tile variant="quiet" class="rule-tile">
           <cm-stat value="2" label="typefaces, no more" size="xl"></cm-stat>
         </cm-tile>
-        <cm-tile
-          tone="sun"
-          class="rule-tile rule-tile--5"
-          style="--cm-gradient: linear-gradient(135deg, var(--cm-sun) 0%, var(--cm-clay) 100%);"
-        >
+        <cm-tile tone="sun" class="rule-tile rule-tile--5">
           <cm-stat value="1" label="accent colour, used with intent" size="xl"></cm-stat>
         </cm-tile>
       </div>
@@ -201,21 +197,27 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile tone="grass" class="part part--toggles">
-          <div class="part__inner">
-            <div class="part__head">
-              <span class="part__tag">SWITCH / CHECKBOX</span>
-              <h3 class="part__title">Square on.<br />Square off.</h3>
+        <cm-cropmarks class="crop-slot part--toggles">
+          <cm-tile tone="grass" class="part part--toggles">
+            <div class="part__inner">
+              <div class="part__head">
+                <span class="part__tag">SWITCH / CHECKBOX</span>
+                <h3 class="part__title">Square on.<br />Square off.</h3>
+              </div>
+              <div class="part__body part__body--stack">
+                <cm-switch checked label="Density"></cm-switch>
+                <cm-switch label="Motion"></cm-switch>
+                <cm-checkbox checked label="Snap to grid"></cm-checkbox>
+              </div>
             </div>
-            <div class="part__body part__body--stack">
-              <cm-switch checked label="Density"></cm-switch>
-              <cm-switch label="Motion"></cm-switch>
-              <cm-checkbox checked label="Snap to grid"></cm-checkbox>
-            </div>
-          </div>
-        </cm-tile>
+          </cm-tile>
+        </cm-cropmarks>
 
-        <cm-tile tone="sun" class="part part--dialog">
+        <cm-tile
+          tone="sun"
+          class="part part--dialog"
+          style="--cm-gradient: linear-gradient(135deg, #ffc83d 0%, #f4522d 100%); --cm-tone-muted: #3b1206;"
+        >
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">DIALOG</span>
@@ -754,6 +756,18 @@ const palette = [
 
   .part--toggles {
     grid-column: span 3;
+  }
+
+  .crop-slot {
+    --cm-cropmark-size: 16px;
+    --cm-cropmark-width: 3px;
+    --cm-cropmark-offset: 8px;
+    --cm-cropmark-color: var(--cm-ink);
+    display: flex;
+  }
+
+  .crop-slot > cm-tile {
+    flex: 1 1 auto;
   }
 
   .part--dialog {

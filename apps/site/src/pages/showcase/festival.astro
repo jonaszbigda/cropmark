@@ -77,11 +77,7 @@ const stages = [
   description="A working festival programme built entirely from Cropmark components: tabs, stat tiles, stage filters, a line-up table, a menu, a dialog and toasts."
 >
   <!-- HERO -->
-  <section
-    class="fest-hero"
-    data-tone="ink"
-    style="--cm-gradient: linear-gradient(120deg, #0b0f0e 0%, #12245c 55%, #43195f 100%);"
-  >
+  <section class="fest-hero" data-tone="ink">
     <div class="fest-hero__inner shell band">
       <div class="fest-hero__top">
         <span class="kicker"><CropMark size={14} stroke={2.8} /> BROADSIDE / FESTIVAL OF SOUND</span>
@@ -130,11 +126,7 @@ const stages = [
         <cm-tile variant="quiet" class="snap-tile">
           <cm-stat data-kpi-late value="03" label="late additions" size="lg"></cm-stat>
         </cm-tile>
-        <cm-tile
-          tone="sun"
-          class="snap-tile"
-          style="--cm-gradient: linear-gradient(135deg, #ffc83d 0%, #f4522d 100%);"
-        >
+        <cm-tile tone="sun" class="snap-tile">
           <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
         </cm-tile>
       </div>
