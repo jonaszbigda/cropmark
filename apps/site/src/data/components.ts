@@ -178,7 +178,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['base', 'fill'],
     keyboard: ['Non-interactive. Exposed as role="progressbar" with aria-valuemin, aria-valuemax and aria-valuenow.'],
-    notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state in 0.1.', 'Set --cm-gradient on the progress element to fill the bar with a gradient.'],
+    notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state.', 'Set --cm-gradient on the progress element to fill the bar with a gradient.'],
   },
   {
     slug: 'table',

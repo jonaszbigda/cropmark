@@ -2,7 +2,11 @@
 
 **UI components with hard edges.** Square corners, flat colour blocks, tight gutters, oversized type, zero shadows. Built as framework-agnostic web components so the whole design language travels with each element.
 
-Cropmark is a small UI library (`cropmark` on npm) and a documentation / playground site built with the library itself. The name comes from the printer's crop mark: the mark that shows exactly where the edge is cut.
+Cropmark is a small UI library ([`cropmark` on npm](https://www.npmjs.com/package/cropmark)) and a documentation / playground site built with the library itself. The name comes from the printer's crop mark: the mark that shows exactly where the edge is cut.
+
+[![npm version](https://img.shields.io/npm/v/cropmark.svg)](https://www.npmjs.com/package/cropmark)
+
+**Current release: [cropmark v0.3.0](https://www.npmjs.com/package/cropmark)** · [Documentation](https://cropmark.dev/docs) · [Playground](https://cropmark.dev/playground)
 
 ![Cropmark landing page — UI components with hard edges](https://cropmark.dev/readme/hero.png)
 

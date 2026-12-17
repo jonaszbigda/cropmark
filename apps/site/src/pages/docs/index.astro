@@ -552,8 +552,7 @@ const metrics = [
       </div>
       <p class="docs-muted">
         Measured with esbuild 0.27, ESM, browser target, minified and gzipped at level 9. The one-component bundle for
-        Button is 7.3 kB gzipped including Lit. Importing a component that imports another one — Tabs, for example —
-        adds only what it needs.
+        Button is 7.3 kB gzipped including Lit. Shared internals stay in the graph only when a component needs them.
       </p>
       <p>
         A check runs in <code>scripts/treeshake-check.mjs</code> (<code>npm run test:treeshake</code>). It bundles one
@@ -569,7 +568,7 @@ const metrics = [
         express the pattern.
       </p>
       <ul class="docs-list">
-        <li><strong>Keyboard complete.</strong> Tabs, accordions, menus, dialogs, tooltips and the form controls have documented key behaviour on every component page.</li>
+        <li><strong>Keyboard complete.</strong> Tables, pagination, breadcrumbs, tabs, accordions, menus, dialogs, tooltips and every form control have documented key behaviour on their component pages.</li>
         <li><strong>Visible square focus.</strong> Every interactive control uses a 2px outline, offset 2px, in a colour chosen per tone. No focus shadows, no blurs.</li>
         <li><strong>Contrast checked per tone.</strong> Text, muted text, inverted surfaces and action colours are checked against their backgrounds for each palette pairing. Colour is never the only signal: errors pair a clay icon with text.</li>
         <li><strong>Reduced motion respected.</strong> <code>prefers-reduced-motion</code> zeroes the motion tokens and removes the few translations and transitions that remain.</li>

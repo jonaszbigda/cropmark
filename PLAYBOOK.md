@@ -18,8 +18,8 @@ Checklist for every Cropmark release. Keep this list boring and complete.
   `ComponentDemo.astro` and `apps/site/src/pages/docs/components/[slug].astro`.
 - Update category counts and copy in `apps/site/src/pages/docs/components/index.astro` and `apps/site/src/pages/docs/index.astro`.
 - Adopt new components in the landing page, playground and/or festival showcase where it makes sense.
-- Update `README.md`: repo table, parts table, component count, the `Not in x.y` line, token/edge notes and bundle numbers
-  from `npm run test:treeshake`.
+- Update `README.md`: repo table, parts table, component count, the current-release npm line/version, the `Not in x.y`
+  line, token/edge notes and bundle numbers from `npm run test:treeshake`.
 
 ## 3. Refresh README screenshots (every release)
 
