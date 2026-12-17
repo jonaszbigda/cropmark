@@ -1,0 +1,84 @@
+<div class="demo-grid demo-grid--2 stacked-bar-demo">
+  <div class="demo-panel stacked-bar-demo__panel">
+    <p class="demo-label">PAPER · COMPOSITION + LEGEND</p>
+    <cm-stacked-bar id="stacked-bar-demo" label="Ticket mix by stage"></cm-stacked-bar>
+    <p class="demo-muted">
+      Segments sit flush in one flat bar. The visible legend and bar are aria-hidden; a hidden list carries the labels and
+      values for assistive tech.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="stacked-bar-demo__panel stacked-bar-demo__tone">
+    <p class="demo-label">INK · TOTAL DENOMINATOR</p>
+    <cm-stacked-bar
+      id="stacked-bar-ink-demo"
+      label="Indoor and outdoor allocation"
+      total="100"
+      suffix="%"
+    ></cm-stacked-bar>
+    <p class="demo-muted">
+      With <code>total="100"</code> the unallocated remainder stays as the quiet track. Bar height follows
+      <code>--cm-stacked-bar-height</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  function initStackedBars(): void {
+    const demo = document.getElementById('stacked-bar-demo') as
+      | (HTMLElement & { data: Array<{ label: string; value: number; tone?: string }> })
+      | null;
+    const ink = document.getElementById('stacked-bar-ink-demo') as
+      | (HTMLElement & { data: Array<{ label: string; value: number; tone?: string }> })
+      | null;
+    if (demo) {
+      demo.data = [
+        { label: 'Main Stage', value: 50, tone: 'cobalt' },
+        { label: 'Harbour', value: 30, tone: 'grass' },
+        { label: 'Chapel', value: 20, tone: 'sun' },
+      ];
+    }
+    if (ink) {
+      ink.data = [
+        { label: 'Indoor', value: 42, tone: 'sky' },
+        { label: 'Outdoor', value: 28, tone: 'sun' },
+      ];
+    }
+  }
+
+  if (document.readyState === 'complete') initStackedBars();
+  else window.addEventListener('load', initStackedBars, { once: true });
+</script>
+
+<style>
+  .stacked-bar-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .stacked-bar-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .stacked-bar-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .stacked-bar-demo__tone .demo-label,
+  .stacked-bar-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .stacked-bar-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .stacked-bar-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

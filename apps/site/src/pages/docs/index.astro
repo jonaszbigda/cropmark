@@ -218,6 +218,10 @@ const metrics = [
   { entry: "import 'cropmark/divider'", js: '6.3 kB', regs: 'cm-divider' },
   { entry: "import 'cropmark/split-button'", js: '9.5 kB', regs: 'cm-split-button' },
   { entry: "import 'cropmark/kbd'", js: '6.1 kB', regs: 'cm-kbd' },
+  { entry: "import 'cropmark/sparkline'", js: '6.6 kB', regs: 'cm-sparkline' },
+  { entry: "import 'cropmark/bar-chart'", js: '7.6 kB', regs: 'cm-bar-chart' },
+  { entry: "import 'cropmark/heatmap'", js: '6.7 kB', regs: 'cm-heatmap' },
+  { entry: "import 'cropmark/stacked-bar'", js: '6.9 kB', regs: 'cm-stacked-bar' },
   { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
 ];
 ---
@@ -229,7 +233,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v0.6.0"
+    section="Guide / v0.7.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -250,7 +254,7 @@ const metrics = [
       <h2>Install</h2>
       <p>
         Cropmark ships as a single npm package with one entry point per component. It is ESM-only and targets current
-        evergreen browsers. There is no umbrella import that registers all thirty-four components.
+        evergreen browsers. There is no umbrella import that registers all thirty-eight components.
       </p>
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
@@ -303,15 +307,16 @@ const metrics = [
     <section class="docs-section" id="components">
       <h2>The parts</h2>
       <p>
-        Thirty-four components across seven groups: two surfaces, two actions, six display parts, two feedback parts,
-        twelve form controls (including a searchable combobox, date picker, linked date range, number stepper and file
-        upload), five navigation parts and five overlays (including a non-modal popover and an edge-anchored drawer).
-        Every component page has a live example, API tables, keyboard notes and copyable markup.
+        Thirty-eight components across seven groups: two surfaces, two actions, ten display parts (including four chart
+        and data-display parts), two feedback parts, twelve form controls (including a searchable combobox, date picker,
+        linked date range, number stepper and file upload), five navigation parts and five overlays (including a
+        non-modal popover and an edge-anchored drawer). Every component page has a live example, API tables, keyboard
+        notes and copyable markup.
       </p>
       <div class="stat-line">
         <span>Surface · 2</span>
         <span>Actions · 2</span>
-        <span>Display · 6</span>
+        <span>Display · 10</span>
         <span>Feedback · 2</span>
         <span>Forms · 12</span>
         <span>Navigation · 5</span>
@@ -319,7 +324,7 @@ const metrics = [
       </div>
       <div class="docs-actions">
         <cm-button variant="solid" href="/docs/components">
-          See all 34 parts
+          See all 38 parts
           <Icon slotName="icon" name="arrow-right" size={17} />
         </cm-button>
       </div>
@@ -592,6 +597,7 @@ const metrics = [
         <li><strong>Semantic tables and grids.</strong> Tables render real table markup inside shadow DOM, and sortable headers are native buttons with <code>aria-sort</code> kept in sync. Calendar and date range grids use a roving tabindex and full date names.</li>
         <li><strong>Forms submit and reset.</strong> Input, Checkbox, Switch, Select, Radio group, Textarea, Slider, Combobox, Date picker, Date range, Number input and File upload are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
         <li><strong>Images have names.</strong> Avatars expose their <code>alt</code> or <code>name</code> as an accessible label; an explicit empty <code>alt</code> marks them decorative.</li>
+        <li><strong>Charts speak data.</strong> Chart components hide the visual geometry from assistive tech and expose the same labels and values through a visually hidden list or table. Sparklines are named when labelled and hidden when decorative.</li>
       </ul>
       <cm-callout tone="clay">
         <strong>Found an issue?</strong> Accessibility is never finished. If something fails with your keyboard,

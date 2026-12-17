@@ -42,6 +42,10 @@ const COMPONENTS = [
   'divider',
   'split-button',
   'kbd',
+  'sparkline',
+  'bar-chart',
+  'heatmap',
+  'stacked-bar',
 ];
 
 test('package: every component has its own export entry and built module', () => {

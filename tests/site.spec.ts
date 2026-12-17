@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'divider', 'split-button', 'kbd', 'skeleton', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
+  const slugs = ['tile', 'divider', 'split-button', 'kbd', 'skeleton', 'sparkline', 'bar-chart', 'heatmap', 'stacked-bar', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
 
-  test('all thirty-four pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all thirty-eight pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -1189,6 +1189,142 @@ test.describe('divider, kbd, skeleton and split button', () => {
     const disabled = page.locator('.split-demo__tone cm-split-button[disabled]');
     await expect(disabled.locator('[part="primary"]')).toBeDisabled();
     await expect(disabled.locator('[part="toggle"]')).toBeDisabled();
+  });
+});
+
+test.describe('sparkline, bar chart, heatmap and stacked bar', () => {
+  test('sparkline draws a line or bars from reactive values with an accessible label', async ({ page }) => {
+    await page.goto('/docs/components/sparkline/', { waitUntil: 'networkidle' });
+    const line = page.locator('#sparkline-line-demo');
+    const lineSvg = line.locator('[part="base"]');
+    await expect(lineSvg).toHaveAttribute('role', 'img');
+    await expect(lineSvg).toHaveAttribute('aria-label', 'Ticket sales trend');
+    await expect(line.locator('polyline')).toHaveCount(1);
+    const points = await line.locator('polyline').getAttribute('points');
+    expect(points?.trim().split(/\s+/)).toHaveLength(8);
+    await expect(line.locator('[part="frame"]')).toHaveCSS('height', '40px');
+
+    const bars = page.locator('#sparkline-bars-demo');
+    await expect(bars.locator('rect')).toHaveCount(6);
+    await expect(bars.locator('svg')).toHaveAttribute('role', 'img');
+    await expect(bars.locator('svg')).toHaveAttribute('aria-label', 'Daily shows');
+
+    const inkBars = page.locator('#sparkline-bars-ink-demo');
+    await expect(inkBars.locator('rect')).toHaveCount(6);
+    const negativeY = await inkBars
+      .locator('rect')
+      .nth(1)
+      .evaluate((element) => Number(element.getAttribute('y')));
+    const positiveY = await inkBars
+      .locator('rect')
+      .nth(0)
+      .evaluate((element) => Number(element.getAttribute('y')));
+    expect(negativeY).toBeGreaterThan(positiveY);
+  });
+
+  test('bar chart renders vertical and horizontal bars, values, tones and hidden data', async ({ page }) => {
+    await page.goto('/docs/components/bar-chart/', { waitUntil: 'networkidle' });
+    const vertical = page.locator('#bar-chart-vertical-demo');
+    await expect(vertical.locator('[part="base"]')).toHaveAttribute('role', 'group');
+    await expect(vertical.locator('[part="base"]')).toHaveAttribute('aria-label', 'Shows by stage');
+    await expect(vertical.locator('[part="bar"]')).toHaveCount(6);
+    await expect(vertical.locator('[part="label"]')).toHaveText([
+      'Main Stage',
+      'Harbour',
+      'Chapel',
+      'Warehouse',
+      'Garden',
+      'Late Room',
+    ]);
+    await expect(vertical.locator('[part="value"]')).toHaveText(['18', '12', '9', '8', '7', '4']);
+    await expect(vertical.locator('[part="data"] li')).toHaveCount(6);
+    await expect(vertical.locator('[part="data"] li').first()).toHaveText('Main Stage: 18');
+    expect(await vertical.locator('[part="bar"]').first().evaluate((element) => (element as HTMLElement).style.height)).toBe(
+      '100%',
+    );
+
+    const horizontal = page.locator('#bar-chart-horizontal-demo');
+    await expect(horizontal).toHaveAttribute('orientation', 'horizontal');
+    await expect(horizontal.locator('[part="bar"]')).toHaveCount(4);
+    await expect(horizontal.locator('[part="value"]')).toHaveText(['96%', '88%', '100%', '91%']);
+    await expect(horizontal.locator('[part="data"] li').first()).toHaveText('Main Stage: 96%');
+    expect(
+      await horizontal.locator('[part="bar"]').first().evaluate((element) => (element as HTMLElement).style.inlineSize),
+    ).toBe('96%');
+    expect(await horizontal.locator('[part="bar"]').first().getAttribute('style')).toContain('var(--cm-sun)');
+  });
+
+  test('heatmap quantises cells into levels and mirrors values in a hidden table', async ({ page }) => {
+    await page.goto('/docs/components/heatmap/', { waitUntil: 'networkidle' });
+    const paper = page.locator('#heatmap-paper-demo');
+    await expect(paper.locator('[part="base"]')).toHaveAttribute('role', 'group');
+    await expect(paper.locator('[part="base"]')).toHaveAttribute('aria-label', 'Late Room activity by hour');
+    const cells = paper.locator('[part="cell"]');
+    await expect(cells).toHaveCount(28);
+    await expect(cells.nth(0)).toHaveAttribute('data-level', '0');
+    await expect(cells.nth(1)).toHaveAttribute('data-level', '2');
+    await expect(cells.nth(5)).toHaveAttribute('data-level', '4');
+    await expect(paper.locator('[part="grid"]')).toHaveAttribute('aria-hidden', 'true');
+    const table = paper.locator('table');
+    await expect(table.locator('caption')).toHaveText('Late Room activity by hour');
+    await expect(table.locator('tbody tr')).toHaveCount(4);
+    await expect(table.locator('tbody tr').first().locator('th')).toHaveText('Row 1');
+    await expect(table.locator('tbody tr').first().locator('td')).toHaveText([
+      '0',
+      '2',
+      '4',
+      '1',
+      '3',
+      '5',
+      '0',
+    ]);
+
+    const ink = page.locator('#heatmap-ink-demo');
+    await expect(ink.locator('[part="cell"]')).toHaveCount(16);
+    await expect(ink.locator('[part="cell"][data-level="3"]').first()).toBeVisible();
+    await expect(ink.locator('table caption')).toHaveText('Stage density by day');
+    await expect(ink.locator('tbody tr')).toHaveCount(4);
+  });
+
+  test('stacked bar sizes segments, builds a legend and exposes hidden data', async ({ page }) => {
+    await page.goto('/docs/components/stacked-bar/', { waitUntil: 'networkidle' });
+    const demo = page.locator('#stacked-bar-demo');
+    await expect(demo.locator('[part="base"]')).toHaveAttribute('role', 'group');
+    await expect(demo.locator('[part="base"]')).toHaveAttribute('aria-label', 'Ticket mix by stage');
+    const segments = demo.locator('[part="segment"]');
+    await expect(segments).toHaveCount(3);
+    const widths = await segments.evaluateAll((elements) =>
+      elements.map((element) => (element as HTMLElement).style.inlineSize),
+    );
+    expect(widths).toEqual(['50%', '30%', '20%']);
+    expect(await segments.nth(0).getAttribute('style')).toContain('var(--cm-cobalt)');
+    expect(await segments.nth(1).getAttribute('style')).toContain('var(--cm-grass)');
+    await expect(demo.locator('[part="bar"]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(demo.locator('[part="legend"]')).toBeVisible();
+    await expect(demo.locator('[part="legend"] .legend-label')).toHaveText(['Main Stage', 'Harbour', 'Chapel']);
+    await expect(demo.locator('[part="legend"] .legend-value')).toHaveText(['50', '30', '20']);
+    await expect(demo.locator('[part="data"] li')).toHaveText([
+      'Main Stage: 50',
+      'Harbour: 30',
+      'Chapel: 20',
+    ]);
+
+    const ink = page.locator('#stacked-bar-ink-demo');
+    const inkSegments = ink.locator('[part="segment"]');
+    await expect(inkSegments).toHaveCount(2);
+    expect(
+      await inkSegments.evaluateAll((elements) =>
+        elements.map((element) => (element as HTMLElement).style.inlineSize),
+      ),
+    ).toEqual(['42%', '28%']);
+    await expect(ink.locator('[part="legend"] .legend-value')).toHaveText(['42%', '28%']);
+    await expect(ink.locator('[part="data"] li')).toHaveText(['Indoor: 42%', 'Outdoor: 28%']);
+
+    await ink.evaluate((element) => {
+      (element as HTMLElement & { hideLegend: boolean }).hideLegend = true;
+    });
+    await expect(ink.locator('[part="legend"]')).toBeHidden();
+    await expect(ink.locator('[part="data"] li')).toHaveText(['Indoor: 42%', 'Outdoor: 28%']);
   });
 });
 

@@ -36,6 +36,10 @@ const cases = [
   { name: 'divider', source: "import 'cropmark/divider';", tag: 'cm-divider', forbidden: ['cm-tile', 'cm-button', 'cm-callout', 'cm-table'] },
   { name: 'split', source: "import 'cropmark/split-button';", tag: 'cm-split-button', forbidden: ['cm-menu"', 'cm-button', 'cm-dialog', 'cm-popover'] },
   { name: 'kbd', source: "import 'cropmark/kbd';", tag: 'cm-kbd', forbidden: ['cm-badge', 'cm-code', 'cm-button', 'cm-tile'] },
+  { name: 'sparkline', source: "import 'cropmark/sparkline';", tag: 'cm-sparkline', forbidden: ['cm-bar-chart', 'cm-heatmap', 'cm-stacked-bar', 'cm-tile'] },
+  { name: 'bar-chart', source: "import 'cropmark/bar-chart';", tag: 'cm-bar-chart', forbidden: ['cm-sparkline', 'cm-heatmap', 'cm-stacked-bar', 'cm-table'] },
+  { name: 'heatmap', source: "import 'cropmark/heatmap';", tag: 'cm-heatmap', forbidden: ['cm-bar-chart', 'cm-sparkline', 'cm-stacked-bar', 'cm-table'] },
+  { name: 'stacked-bar', source: "import 'cropmark/stacked-bar';", tag: 'cm-stacked-bar', forbidden: ['cm-progress', 'cm-bar-chart', 'cm-sparkline', 'cm-heatmap'] },
   { name: 'marks', source: "import 'cropmark/cropmarks';", tag: 'cm-cropmarks', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast'] },
 ];
 

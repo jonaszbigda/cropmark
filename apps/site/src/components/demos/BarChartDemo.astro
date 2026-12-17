@@ -1,0 +1,89 @@
+<div class="demo-grid demo-grid--2 bar-chart-demo">
+  <div class="demo-panel bar-chart-demo__panel">
+    <p class="demo-label">PAPER · VERTICAL + VALUES</p>
+    <cm-bar-chart id="bar-chart-vertical-demo" label="Shows by stage"></cm-bar-chart>
+    <p class="demo-muted">
+      The domain always includes zero. A visually hidden list mirrors every label and value for screen readers.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="bar-chart-demo__panel bar-chart-demo__tone">
+    <p class="demo-label">INK · HORIZONTAL + TONES</p>
+    <cm-bar-chart
+      id="bar-chart-horizontal-demo"
+      label="Stage capacity sold"
+      orientation="horizontal"
+      max="100"
+      suffix="%"
+    ></cm-bar-chart>
+    <p class="demo-muted">
+      Per-bar tones use the raw palette tokens; tracks sit on the tone quiet surface. The baseline rule follows
+      <code>--cm-bar-chart-rule</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  function initBarCharts(): void {
+    const vertical = document.getElementById('bar-chart-vertical-demo') as
+      | (HTMLElement & { data: Array<{ label: string; value: number; tone?: string }> })
+      | null;
+    const horizontal = document.getElementById('bar-chart-horizontal-demo') as
+      | (HTMLElement & { data: Array<{ label: string; value: number; tone?: string }> })
+      | null;
+    if (vertical) {
+      vertical.data = [
+        { label: 'Main Stage', value: 18 },
+        { label: 'Harbour', value: 12 },
+        { label: 'Chapel', value: 9 },
+        { label: 'Warehouse', value: 8 },
+        { label: 'Garden', value: 7 },
+        { label: 'Late Room', value: 4 },
+      ];
+    }
+    if (horizontal) {
+      horizontal.data = [
+        { label: 'Main Stage', value: 96, tone: 'sun' },
+        { label: 'Harbour', value: 88, tone: 'grass' },
+        { label: 'Chapel', value: 100, tone: 'cobalt' },
+        { label: 'Warehouse', value: 91, tone: 'clay' },
+      ];
+    }
+  }
+
+  if (document.readyState === 'complete') initBarCharts();
+  else window.addEventListener('load', initBarCharts, { once: true });
+</script>
+
+<style>
+  .bar-chart-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .bar-chart-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .bar-chart-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .bar-chart-demo__tone .demo-label,
+  .bar-chart-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .bar-chart-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .bar-chart-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

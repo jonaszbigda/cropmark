@@ -22,6 +22,7 @@ import 'cropmark/slider';
 import 'cropmark/cropmarks';
 import 'cropmark/number-input';
 import 'cropmark/split-button';
+import 'cropmark/sparkline';
 
 const accents = [
   { id: 'cobalt', label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
@@ -198,6 +199,7 @@ const densities = [
           <div class="preview__board">
             <cm-tile tone="grass" class="pv-tile pv-tile--stat">
               <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
+              <cm-sparkline id="pv-sparkline" label="Ticket sales trend" height="32px"></cm-sparkline>
             </cm-tile>
             <cm-tile tone="ink" class="pv-tile pv-tile--stat">
               <cm-stat value="48" label="shows on the bill" size="lg"></cm-stat>
@@ -336,6 +338,7 @@ const densities = [
   import 'cropmark/cropmarks';
   import 'cropmark/number-input';
   import 'cropmark/split-button';
+  import 'cropmark/sparkline';
 
   type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky' | 'custom';
   type BaseId = 'light' | 'dark';
@@ -604,6 +607,13 @@ const densities = [
   });
 
   render();
+
+  const pvSparkline = document.getElementById('pv-sparkline') as (HTMLElement & { values: number[] }) | null;
+  function initSparkline(): void {
+    if (pvSparkline) pvSparkline.values = [62, 68, 64, 72, 78, 74, 82, 88];
+  }
+  if (document.readyState === 'complete') initSparkline();
+  else window.addEventListener('load', initSparkline, { once: true });
 </script>
 
 <style>

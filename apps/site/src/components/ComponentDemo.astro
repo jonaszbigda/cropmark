@@ -33,6 +33,10 @@ import DividerDemo from './demos/DividerDemo.astro';
 import SplitButtonDemo from './demos/SplitButtonDemo.astro';
 import KbdDemo from './demos/KbdDemo.astro';
 import SkeletonDemo from './demos/SkeletonDemo.astro';
+import SparklineDemo from './demos/SparklineDemo.astro';
+import BarChartDemo from './demos/BarChartDemo.astro';
+import HeatmapDemo from './demos/HeatmapDemo.astro';
+import StackedBarDemo from './demos/StackedBarDemo.astro';
 
 interface Props {
   slug: string;
@@ -81,5 +85,9 @@ const { slug } = Astro.props;
     {slug === 'split-button' && <SplitButtonDemo />}
     {slug === 'kbd' && <KbdDemo />}
     {slug === 'skeleton' && <SkeletonDemo />}
+    {slug === 'sparkline' && <SparklineDemo />}
+    {slug === 'bar-chart' && <BarChartDemo />}
+    {slug === 'heatmap' && <HeatmapDemo />}
+    {slug === 'stacked-bar' && <StackedBarDemo />}
   </div>
 </div>

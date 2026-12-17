@@ -1,0 +1,83 @@
+<div class="demo-grid demo-grid--2 heatmap-demo">
+  <div class="demo-panel heatmap-demo__panel">
+    <p class="demo-label">PAPER · 7 × 4 ACTIVITY</p>
+    <cm-heatmap id="heatmap-paper-demo" label="Late Room activity by hour" columns="7"></cm-heatmap>
+    <p class="demo-muted">
+      Four stepped shade levels between the tone quiet surface and foreground. Zero cells stay flat quiet.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="heatmap-demo__panel heatmap-demo__tone">
+    <p class="demo-label">INK · 4 × 4, THREE LEVELS</p>
+    <cm-heatmap
+      id="heatmap-ink-demo"
+      label="Stage density by day"
+      columns="4"
+      levels="3"
+      max="6"
+    ></cm-heatmap>
+    <p class="demo-muted">
+      The visual grid is aria-hidden; a visually hidden table with a caption and row headers carries the same values.
+      Cell size follows <code>--cm-heatmap-cell</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  function initHeatmaps(): void {
+    const paper = document.getElementById('heatmap-paper-demo') as (HTMLElement & { values: number[] }) | null;
+    const ink = document.getElementById('heatmap-ink-demo') as (HTMLElement & { values: number[] }) | null;
+    if (paper) {
+      paper.values = [
+        0, 2, 4, 1, 3, 5, 0,
+        1, 3, 5, 2, 4, 6, 0,
+        0, 1, 2, 3, 4, 5, 6,
+        2, 4, 1, 0, 3, 5, 2,
+      ];
+    }
+    if (ink) {
+      ink.values = [
+        1, 3, 5, 2,
+        4, 6, 2, 0,
+        3, 1, 5, 4,
+        6, 2, 0, 3,
+      ];
+    }
+  }
+
+  if (document.readyState === 'complete') initHeatmaps();
+  else window.addEventListener('load', initHeatmaps, { once: true });
+</script>
+
+<style>
+  .heatmap-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .heatmap-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .heatmap-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .heatmap-demo__tone .demo-label,
+  .heatmap-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .heatmap-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .heatmap-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

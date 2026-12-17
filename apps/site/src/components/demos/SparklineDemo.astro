@@ -1,0 +1,119 @@
+<div class="demo-grid demo-grid--2 sparkline-demo">
+  <div class="demo-panel sparkline-demo__panel">
+    <p class="demo-label">PAPER · LINE + BARS</p>
+    <div class="sparkline-demo__block">
+      <div class="sparkline-demo__meta">
+        <span>Ticket sales</span>
+        <strong>+18%</strong>
+      </div>
+      <cm-sparkline id="sparkline-line-demo" label="Ticket sales trend"></cm-sparkline>
+    </div>
+    <div class="sparkline-demo__block">
+      <div class="sparkline-demo__meta">
+        <span>Daily shows</span>
+        <span>6 days</span>
+      </div>
+      <cm-sparkline id="sparkline-bars-demo" variant="bars" height="48px" label="Daily shows"></cm-sparkline>
+    </div>
+    <p class="demo-muted">
+      The line scales to the data min / max; bars scale from zero. Both draw in currentColor with square caps and joins.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="sparkline-demo__panel sparkline-demo__tone">
+    <p class="demo-label">INK · TONE + NEGATIVE BARS</p>
+    <div class="sparkline-demo__block">
+      <div class="sparkline-demo__meta">
+        <span>Late Room capacity</span>
+        <span>latest 72%</span>
+      </div>
+      <cm-sparkline id="sparkline-ink-demo" label="Late Room capacity trend" height="52px"></cm-sparkline>
+    </div>
+    <div class="sparkline-demo__block">
+      <div class="sparkline-demo__meta">
+        <span>Net change by day</span>
+        <span>+5 / −4</span>
+      </div>
+      <cm-sparkline id="sparkline-bars-ink-demo" variant="bars" height="44px" label="Net change by day"></cm-sparkline>
+    </div>
+    <p class="demo-muted">
+      Bars can cross below the zero baseline. The stroke follows the ink tone foreground and accepts
+      <code>--cm-sparkline-stroke</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  function initSparklines(): void {
+    const line = document.getElementById('sparkline-line-demo') as (HTMLElement & { values: number[] }) | null;
+    const bars = document.getElementById('sparkline-bars-demo') as (HTMLElement & { values: number[] }) | null;
+    const inkLine = document.getElementById('sparkline-ink-demo') as (HTMLElement & { values: number[] }) | null;
+    const inkBars = document.getElementById('sparkline-bars-ink-demo') as (HTMLElement & { values: number[] }) | null;
+    if (line) line.values = [12, 18, 9, 24, 21, 28, 26, 34];
+    if (bars) bars.values = [3, 5, 4, 6, 2, 7];
+    if (inkLine) inkLine.values = [88, 82, 79, 84, 76, 72];
+    if (inkBars) inkBars.values = [4, -2, 6, 3, -4, 5];
+  }
+
+  if (document.readyState === 'complete') initSparklines();
+  else window.addEventListener('load', initSparklines, { once: true });
+</script>
+
+<style>
+  .sparkline-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .sparkline-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .sparkline-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .sparkline-demo__tone .demo-label,
+  .sparkline-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .sparkline-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  .sparkline-demo__block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: 100%;
+  }
+
+  .sparkline-demo__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--cm-font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .sparkline-demo__meta span:last-child {
+    color: var(--cm-tone-muted);
+  }
+
+  .sparkline-demo__tone .sparkline-demo__meta span:last-child {
+    color: #a8afa8;
+  }
+
+  @media (max-width: 760px) {
+    .sparkline-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

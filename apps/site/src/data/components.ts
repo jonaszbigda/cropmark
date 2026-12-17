@@ -284,6 +284,122 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state.', 'Set --cm-gradient on the progress element to fill the bar with a gradient.'],
   },
   {
+    slug: 'sparkline',
+    name: 'Sparkline',
+    tag: '<cm-sparkline>',
+    category: 'display',
+    summary: 'A small flat inline chart. A square-capped line or square bars in currentColor, scaled automatically and labelled for assistive tech.',
+    example: `<cm-sparkline id="sales-trend" label="Ticket sales trend"></cm-sparkline>
+
+<cm-sparkline id="sales-bars" variant="bars" label="Ticket sales by day"></cm-sparkline>
+
+<script type="module">
+  document.querySelector('#sales-trend').values = [12, 18, 9, 24, 21, 28];
+  document.querySelector('#sales-bars').values = [12, 18, 9, 24, 21, 28];
+</script>`,
+    attrs: [
+      { name: 'values (property)', type: 'number[]', default: '[]', description: 'Data points in order. Non-finite entries are ignored.' },
+      { name: 'variant', type: '"line" | "bars"', default: '"line"', description: 'Polyline scaled to the data range, or square bars from a zero baseline.' },
+      { name: 'label', type: 'string', default: '""', description: 'Accessible name. When present the SVG is role="img"; when omitted it is aria-hidden and decorative.' },
+      { name: 'width', type: 'CSS length', default: '"100%"', description: 'Chart frame width.' },
+      { name: 'height', type: 'CSS length', default: '"40px"', description: 'Chart frame height.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['frame', 'base', 'line', 'bar'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Line variant scales to the data min/max with a flat baseline for a single value. Bars always scale from zero, including negative values below the baseline.', 'The SVG uses preserveAspectRatio="none" while stroke width is kept constant by vector-effect; tune the line with --cm-sparkline-stroke (default 2px).', 'Drawing uses currentColor, so the sparkline inherits the current tone or any colour set on it. Corners and caps stay square; there are no gradients or shadows.', 'Set values as a property after the element is defined; the chart re-renders whenever the array is reassigned.'],
+  },
+  {
+    slug: 'bar-chart',
+    name: 'Bar chart',
+    tag: '<cm-bar-chart>',
+    category: 'display',
+    summary: 'A flat HTML bar chart, vertical or horizontal. Per-bar tones, a zero baseline, value labels and a screen-reader data list come built in.',
+    example: `<cm-bar-chart id="shows-by-stage" label="Shows by stage"></cm-bar-chart>
+
+<script type="module">
+  const chart = document.querySelector('#shows-by-stage');
+  chart.data = [
+    { label: 'Main Stage', value: 18, tone: 'cobalt' },
+    { label: 'Harbour', value: 12, tone: 'grass' },
+    { label: 'Chapel', value: 9, tone: 'sun' },
+  ];
+</script>`,
+    attrs: [
+      { name: 'data (property)', type: 'BarChartDatum[]', default: '[]', description: 'Bars as { label, value, tone? }. Tone is a palette name; omit it for the current foreground.' },
+      { name: 'orientation', type: '"vertical" | "horizontal"', default: '"vertical"', description: 'Chart direction.' },
+      { name: 'label', type: 'string', default: '""', description: 'Accessible name for the chart group.' },
+      { name: 'max', type: 'number', default: '—', description: 'Optional upper bound. Used when it is at least as large as the largest data value.' },
+      { name: 'suffix', type: 'string', default: '""', description: 'Appended to visible value labels and the hidden data list, for example "%".' },
+      { name: 'hide-values', type: 'boolean', default: 'false', description: 'Hides the visible value labels; the hidden data list still carries the values.' },
+      { name: 'empty', type: 'string', default: '"No data."', description: 'Message shown when data is empty.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'plot', 'track', 'bar', 'value', 'label', 'data', 'empty'],
+    keyboard: ['Non-interactive.'],
+    notes: ['The domain always includes zero, so bar lengths stay honest; negative values extend below or left of the zero baseline.', 'The visual chart is aria-hidden. A visually hidden list carries each label and formatted value, and the group is named by label.', 'Per-bar tones map to the raw palette tokens, so bars stay legible in any tone context. Untoned bars use the current foreground and accept --cm-gradient.', 'Sizing tokens: --cm-bar-chart-height (180px), --cm-bar-chart-gap (8px vertical / 6px horizontal), --cm-bar-chart-rule (2px baseline), --cm-bar-chart-label-width (7rem) and --cm-bar-chart-row (28px).', 'Values round to at most two decimals. Bars, tracks and labels all have 0px corners; tracks sit on the tone quiet surface.'],
+  },
+  {
+    slug: 'heatmap',
+    name: 'Heatmap',
+    tag: '<cm-heatmap>',
+    category: 'display',
+    summary: 'A matrix of flat square cells shaded in stepped mixes of the current tone. A visually hidden table mirrors every value for assistive tech.',
+    example: `<cm-heatmap id="late-room-activity" label="Late Room activity by hour" columns="7"></cm-heatmap>
+
+<script type="module">
+  document.querySelector('#late-room-activity').values = [
+    0, 2, 4, 1, 3, 5, 0,
+    2, 5, 3, 4, 1, 2, 0,
+  ];
+</script>`,
+    attrs: [
+      { name: 'values (property)', type: 'number[]', default: '[]', description: 'Values filled left to right, row by row. Negative or invalid entries are treated as zero.' },
+      { name: 'columns', type: 'number', default: '7', description: 'Number of cells per row; values wrap into further rows.' },
+      { name: 'label', type: 'string', default: '""', description: 'Accessible group name and caption for the hidden data table.' },
+      { name: 'max', type: 'number', default: '—', description: 'Optional scale maximum. Used when at least as large as the data maximum.' },
+      { name: 'levels', type: 'number', default: '4', description: 'Number of discrete shade steps between quiet and the full tone foreground.' },
+      { name: 'empty', type: 'string', default: '"No data."', description: 'Message shown when values is empty.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'grid', 'cell', 'empty'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Zero cells use the tone quiet surface. Positive cells quantise into levels and mix the current tone foreground over its background with color-mix, so the map adapts to every tone and theme.', 'The grid is aria-hidden. A visually hidden semantic table with a caption, row headers and every value mirrors the data for screen readers.', 'Cell size and spacing follow --cm-heatmap-cell (default 16px) and --cm-heatmap-gap (default 2px); cells stay square with 0px radius.', 'Values are laid out row-major with columns cells per row. Reassign values or columns to update the map.'],
+  },
+  {
+    slug: 'stacked-bar',
+    name: 'Stacked bar',
+    tag: '<cm-stacked-bar>',
+    category: 'display',
+    summary: 'A single flat composition bar with square segments and a segmented legend. An optional total leaves the remainder of the track quiet.',
+    example: `<cm-stacked-bar id="ticket-mix" label="Ticket mix"></cm-stacked-bar>
+
+<script type="module">
+  const bar = document.querySelector('#ticket-mix');
+  bar.data = [
+    { label: 'Main Stage', value: 50, tone: 'cobalt' },
+    { label: 'Harbour', value: 30, tone: 'grass' },
+    { label: 'Chapel', value: 20, tone: 'sun' },
+  ];
+</script>`,
+    attrs: [
+      { name: 'data (property)', type: 'StackedBarSegment[]', default: '[]', description: 'Segments as { label, value, tone? }. Omit tone to cycle through the palette.' },
+      { name: 'label', type: 'string', default: '""', description: 'Accessible name for the composition group.' },
+      { name: 'total', type: 'number', default: '—', description: 'Optional denominator. When larger than the segment sum the remaining track stays quiet; values are never compressed below their sum.' },
+      { name: 'suffix', type: 'string', default: '""', description: 'Appended to legend values and the hidden data list.' },
+      { name: 'hide-legend', type: 'boolean', default: 'false', description: 'Hides the visible legend; the hidden data list still carries the labels and values.' },
+      { name: 'empty', type: 'string', default: '"No data."', description: 'Message shown when data is empty.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'bar', 'segment', 'legend', 'data', 'empty'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Values are clamped to zero or above. Segments sit contiguously in a track on the tone quiet surface; the bar height follows --cm-stacked-bar-height (default 16px).', 'Tones use the raw palette tokens; custom uses --cm-custom-bg when set. With no tone, segments cycle through cobalt, grass, sun, clay, plum and sky.', 'The visual bar and legend are aria-hidden. A visually hidden list mirrors each label and formatted value, and the group is named by label.', 'Segments and the track all keep 0px radius; segments are flat colour blocks without gradients.'],
+  },
+  {
     slug: 'table',
     name: 'Table',
     tag: '<cm-table>',
