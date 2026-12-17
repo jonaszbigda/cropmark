@@ -1,6 +1,6 @@
 {
   "name": "cropmark",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Square, flat, colour-blocked web components with tight gutters and hard edges.",
   "type": "module",
   "license": "MIT",
@@ -163,6 +163,14 @@
       "types": "./dist/components/skeleton.d.ts",
       "import": "./dist/components/skeleton.js"
     },
+    "./spinner": {
+      "types": "./dist/components/spinner.d.ts",
+      "import": "./dist/components/spinner.js"
+    },
+    "./empty": {
+      "types": "./dist/components/empty.d.ts",
+      "import": "./dist/components/empty.js"
+    },
     "./divider": {
       "types": "./dist/components/divider.d.ts",
       "import": "./dist/components/divider.js"
@@ -170,6 +178,14 @@
     "./split-button": {
       "types": "./dist/components/split-button.d.ts",
       "import": "./dist/components/split-button.js"
+    },
+    "./segmented": {
+      "types": "./dist/components/segmented.d.ts",
+      "import": "./dist/components/segmented.js"
+    },
+    "./chip": {
+      "types": "./dist/components/chip.d.ts",
+      "import": "./dist/components/chip.js"
     },
     "./kbd": {
       "types": "./dist/components/kbd.d.ts",

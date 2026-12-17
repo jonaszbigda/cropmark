@@ -6,7 +6,7 @@ Cropmark is a small UI library ([`cropmark` on npm](https://www.npmjs.com/packag
 
 [![npm version](https://img.shields.io/npm/v/cropmark.svg)](https://www.npmjs.com/package/cropmark)
 
-**Current release: [cropmark v0.7.0](https://www.npmjs.com/package/cropmark)** · [Documentation](https://cropmark.dev/docs) · [Playground](https://cropmark.dev/playground)
+**Current release: [cropmark v0.8.0](https://www.npmjs.com/package/cropmark)** · [Documentation](https://cropmark.dev/docs) · [Playground](https://cropmark.dev/playground)
 
 ![Cropmark landing page — UI components with hard edges](https://cropmark.dev/readme/hero.png)
 
@@ -20,7 +20,7 @@ Cropmark is a small UI library ([`cropmark` on npm](https://www.npmjs.com/packag
 
 | Path | What it is |
 |---|---|
-| `packages/core` | The `cropmark` npm package: tokens, 38 components, icon set, TypeScript declarations |
+| `packages/core` | The `cropmark` npm package: tokens, 42 components, icon set, TypeScript declarations |
 | `apps/site` | The Astro site: landing page, documentation, live playground, and the Broadside Festival programme showcase |
 | `scripts/treeshake-check.mjs` | Builds one component import at a time and fails if another `cm-*` tag leaks into the output |
 | `PLAYBOOK.md` | Release checklist, including regenerating the README screenshots before every release |
@@ -48,23 +48,23 @@ import 'cropmark/button';
 
 Fonts are not bundled. Cropmark references `Archivo` / `Archivo Variable` and `IBM Plex Mono` with system fallbacks; the site self-hosts them via `@fontsource`.
 
-### The parts (v0.7.0)
+### The parts (v0.8.0)
 
 | Group | Components |
 |---|---|
 | Surface | `tile`, `divider` |
-| Actions | `button`, `split-button` |
-| Display | `avatar`, `badge`, `kbd`, `stat`, `progress`, `sparkline`, `bar-chart`, `heatmap`, `stacked-bar`, `table` |
-| Feedback | `callout`, `skeleton` |
+| Actions | `button`, `split-button`, `segmented` |
+| Display | `avatar`, `badge`, `chip`, `kbd`, `stat`, `progress`, `sparkline`, `bar-chart`, `heatmap`, `stacked-bar`, `table` |
+| Feedback | `callout`, `skeleton`, `spinner`, `empty` |
 | Forms | `input`, `number-input`, `checkbox`, `switch`, `select`, `combobox`, `radio-group`, `textarea`, `file-upload`, `slider`, `date-picker`, `date-range` |
 | Navigation | `breadcrumbs`, `tabs`, `accordion`, `menu`, `pagination` |
 | Overlays | `dialog`, `drawer`, `popover`, `tooltip`, `toast` |
 
-Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element (`cropmark/date-picker` registers both `cm-date-picker` and `cm-calendar`; `cropmark/date-range` registers both `cm-date-range` and `cm-calendar` without pulling in `cm-date-picker`; `cropmark/radio-group` registers both radio elements; `cropmark/breadcrumbs` registers both breadcrumb elements). There is no umbrella import that pulls in all thirty-eight. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks inside any block. Nothing in the library carries crop marks by default.
+Each one is a separate export: `cropmark/tile`, `cropmark/button`, `cropmark/dialog`, etc. Importing an entry registers its element (`cropmark/date-picker` registers both `cm-date-picker` and `cm-calendar`; `cropmark/date-range` registers both `cm-date-range` and `cm-calendar` without pulling in `cm-date-picker`; `cropmark/radio-group` registers both radio elements; `cropmark/breadcrumbs` registers both breadcrumb elements). There is no umbrella import that pulls in all forty-two. `cropmark/icons` exports the icon path data; `cropmark/cropmarks` is an opt-in helper that draws corner crop marks inside any block. Nothing in the library carries crop marks by default.
 
 **Why npm imports instead of copy-in?** shadcn's copy-in model gives you ownership, but it ties source to a framework and turns every upstream fix into manual patching. Cropmark is package-first: each component is still small, readable TypeScript under MIT, but bug fixes ship as version bumps, upgrades stay boring, and unused components never enter your bundle. Theme through CSS custom properties; reach internals through documented `::part` hooks.
 
-Not in 0.7: React wrapper package or canvas/WebGL chart engines. Charts ship as small, flat HTML/SVG parts — `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar`. Date pickers and linked date ranges ship as `cm-date-picker` and `cm-date-range` on the reusable `cm-calendar`; uploads ship as `cm-file-upload`. The festival programme still renders its line-up with a plain semantic table styled with tokens, now surrounded by combobox, split button, drawer, popover, charts and avatars while `cm-table` covers data-driven tables with sorting and custom cell rendering.
+Not in 0.8: React wrapper package or canvas/WebGL chart engines. Charts ship as small, flat HTML/SVG parts — `cm-sparkline`, `cm-bar-chart`, `cm-heatmap` and `cm-stacked-bar`. Date pickers and linked date ranges ship as `cm-date-picker` and `cm-date-range` on the reusable `cm-calendar`; uploads ship as `cm-file-upload`. New in 0.8: `cm-segmented` joins button and split button as a form-associated radio group or toggle group, `cm-chip` adds removable tags, `cm-spinner` covers compact busy states with a square step indicator, and `cm-empty` provides a flat empty-state block. The festival programme still renders its line-up with a plain semantic table styled with tokens, now surrounded by segmented stage filters, combobox, split button, drawer, popover, charts and avatars while `cm-table` covers data-driven tables with sorting and custom cell rendering.
 
 ### Charts, flat
 
@@ -84,7 +84,7 @@ Sparkline, bar chart, heatmap and stacked bar are HTML/SVG parts with no canvas 
 
 ## Design system in one minute
 
-- **Tone contexts.** `tone="grass"` on a `<cm-tile>` (or `data-tone="grass"` on any container) sets a flat colour context. Components inside adapt: solid buttons and split buttons invert the context, outlines use current text colour, inputs, number inputs, comboboxes and file uploads sit on transparent fills, selects open their listbox in the current tone, comboboxes filter in the current tone, date pickers, date ranges and calendars sit on the current tone, avatars use the tone quiet surface, callouts and skeletons sit on the tone quiet surface, dividers, keyboard hints, sparklines and heatmaps inherit the tone, chart tracks and stacked bars sit on the tone quiet surface, tables, pagination, breadcrumbs and sliders inherit the tone, popovers and menus pop over in the current tone, and drawers inherit it too.
+- **Tone contexts.** `tone="grass"` on a `<cm-tile>` (or `data-tone="grass"` on any container) sets a flat colour context. Components inside adapt: solid buttons and split buttons invert the context, outlines use current text colour, inputs, number inputs, comboboxes and file uploads sit on transparent fills, selects open their listbox in the current tone, comboboxes filter in the current tone, date pickers, date ranges and calendars sit on the current tone, avatars use the tone quiet surface, callouts and skeletons sit on the tone quiet surface, dividers, keyboard hints, sparklines and heatmaps inherit the tone, chart tracks and stacked bars sit on the tone quiet surface, tables, pagination, breadcrumbs and sliders inherit the tone, popovers and menus pop over in the current tone, drawers inherit it too, selected segments invert the strong pair, and chips, spinners and empty states sit on their matching surfaces.
 - **Palette.** `ink`, `paper`, `grass`, `cobalt`, `sky`, `sun`, `clay`, `plum`. Every tone defines `bg`, `fg`, `muted`, `quiet`, `quiet-fg`, `strong`, `strong-fg`, and `focus`. Text pairings are contrast-checked (4.5:1) in unit tests.
 - **Zero radius, few edges.** No radius tokens, no gradients by default, no blur, no decorative shadows. Outlines are off by default: `--cm-edge` stays `0px` for tiles and toasts unless you opt in (globally or per surface). The dialog top rule (`--cm-dialog-edge`, 6px), open accordion rule (`--cm-accordion-edge`, 3px), menu and select/combobox panel frames (`--cm-menu-edge`, `--cm-select-edge`, 2px), popover, date picker and date range panels (`--cm-popover-edge`, 2px), drawer side rule (`--cm-drawer-edge`, 4px), callout left rule (`--cm-callout-edge`, 4px), table top/header rules (`--cm-table-edge`, 2px) and divider rule (`--cm-divider-edge`, 2px) are independent tokens, each removable. Focus rings, form-field borders and outline button/badge variants are functional and always stay. Depth comes from colour and contrast.
 - **Crop marks are opt-in and inset.** Nothing wears corner crop marks by default. Wrap any block in `<cm-cropmarks>` when a composition calls for them; the marks sit inside the block's bounds so gutters stay aligned. Tune size, weight, inset and colour with `--cm-cropmark-*` variables.
@@ -120,7 +120,7 @@ The site is static output in `apps/site/dist`. `npm run preview -w cropmark-site
 
 - **Astro 7 + Lit SSR.** `@astrojs/lit@4.3.0` expects an older `@lit-labs/ssr`; the root `package.json` overrides it to `3.2.2`. Astro 7 also does not emit the integration's before-hydration script for raw custom-element tags, so the layout imports `@astrojs/lit/hydration-support.js` explicitly and releases `defer-hydration` attributes after the page parses. All public reactive properties reflect to attributes so raw tags retain their values through SSR. If you upgrade Astro or `@astrojs/lit`, revisit those three pieces first.
 - **Playwright browser.** Tests expect Chromium installed via `npx playwright install chromium`. To reuse an existing Chromium binary, set `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
-- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.3 kB, toast 8.6 kB, menu 9.3 kB, select 10.4 kB, radio-group 9.1 kB, textarea 8.2 kB, callout 7.7 kB, table 9.4 kB, pagination 7.9 kB, breadcrumbs 6.4 kB, slider 8.5 kB, combobox 10.8 kB, date-picker 12.1 kB, popover 8.6 kB, drawer 8.6 kB, avatar 6.5 kB, number-input 9.2 kB, file-upload 9.7 kB, date-range 12.8 kB, skeleton 6.3 kB, divider 6.3 kB, split-button 9.5 kB, kbd 6.1 kB, sparkline 6.6 kB, bar-chart 7.6 kB, heatmap 6.7 kB, stacked-bar 6.9 kB, cropmarks helper 6.1 kB; `tokens.css` 2.0 kB; `layout.css` 0.4 kB.
+- **Bundle numbers.** `npm run test:treeshake` reports minified + gzip sizes. Current numbers: tile 6.4 kB, button 7.3 kB, toast 8.6 kB, menu 9.3 kB, select 10.4 kB, radio-group 9.1 kB, textarea 8.2 kB, callout 7.7 kB, table 9.4 kB, pagination 7.9 kB, breadcrumbs 6.4 kB, slider 8.5 kB, combobox 10.8 kB, date-picker 12.1 kB, popover 8.6 kB, drawer 8.6 kB, avatar 6.5 kB, number-input 9.2 kB, file-upload 9.7 kB, date-range 12.8 kB, skeleton 6.3 kB, divider 6.3 kB, split-button 9.5 kB, kbd 6.1 kB, sparkline 6.6 kB, bar-chart 7.6 kB, heatmap 6.7 kB, stacked-bar 6.9 kB, segmented 7.9 kB, chip 7.8 kB, spinner 6.3 kB, empty 7.5 kB, cropmarks helper 6.1 kB; `tokens.css` 2.0 kB; `layout.css` 0.4 kB.
 - **README screenshots.** Run `npm run build && npm run readme:screenshots` before every release to refresh `apps/site/public/readme/hero.png` and `apps/site/public/readme/live-parts.png`. The images are referenced from the README with absolute `https://cropmark.dev/readme/...` URLs so the copied npm README renders them too. The full pre-release checklist lives in `PLAYBOOK.md`.
 - **Domain.** The site is configured for `https://cropmark.dev` (`site` in `astro.config.mjs`, per-page canonical URLs, and `apps/site/public/CNAME` for GitHub Pages).
 

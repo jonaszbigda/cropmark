@@ -11,6 +11,7 @@ const { path } = Astro.props;
 const guide = [
   { label: 'Install', href: '/docs#install' },
   { label: 'Quick start', href: '/docs#quick-start' },
+  { label: 'Forms & validation', href: '/docs/forms' },
   { label: 'Theming & tokens', href: '/docs#theming' },
   { label: 'Edges & crop marks', href: '/docs#edges' },
   { label: 'Colours & gradients', href: '/docs#custom-colors' },
@@ -30,7 +31,7 @@ const guide = [
     <p class="side-nav__title">Guide</p>
     {
       guide.map((item) => (
-        <a class="side-nav__link" href={item.href}>
+        <a class="side-nav__link" href={item.href} aria-current={item.href === path ? 'page' : undefined}>
           {item.label}
         </a>
       ))

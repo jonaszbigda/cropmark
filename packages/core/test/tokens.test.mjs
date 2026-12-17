@@ -99,6 +99,23 @@ test('tokens: components consume the configurable edge tokens', () => {
   assert.match(divider, /var\(--cm-divider-edge\)/);
 });
 
+test('tokens: new utility parts stay flat, square and motion-switched', () => {
+  const segmented = readFileSync(resolve(root, 'src/components/segmented.ts'), 'utf8');
+  const chip = readFileSync(resolve(root, 'src/components/chip.ts'), 'utf8');
+  const spinner = readFileSync(resolve(root, 'src/components/spinner.ts'), 'utf8');
+  const empty = readFileSync(resolve(root, 'src/components/empty.ts'), 'utf8');
+  for (const source of [segmented, chip, empty]) {
+    assert.match(source, /border-radius:\s*0;/);
+    for (const match of source.matchAll(/border-radius:\s*([^;]+);/g)) {
+      assert.equal(match[1].trim(), '0', 'new parts keep 0px corners');
+    }
+  }
+  assert.match(spinner, /background:\s*currentColor;/);
+  assert.match(spinner, /prefers-reduced-motion:\s*reduce/);
+  assert.match(segmented, /prefers-reduced-motion:\s*reduce/);
+  assert.match(chip, /prefers-reduced-motion:\s*reduce/);
+});
+
 test('tokens: all eight tones define the full contract', () => {
   const blocks = toneBlocks();
   assert.deepEqual([...blocks.keys()].sort(), ['clay', 'cobalt', 'grass', 'ink', 'paper', 'plum', 'sky', 'sun']);

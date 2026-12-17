@@ -23,15 +23,14 @@ const isComponent = path.startsWith('/docs/components/');
       <cm-breadcrumbs label="Breadcrumb" class="docs-hero__crumb">
         <cm-breadcrumb href="/">Home</cm-breadcrumb>
         {isRoot ? <cm-breadcrumb current>Docs</cm-breadcrumb> : <cm-breadcrumb href="/docs">Docs</cm-breadcrumb>}
-        {
-          !isRoot &&
-            (isIndex || isComponent ? (
-              <cm-breadcrumb href="/docs/components">Components</cm-breadcrumb>
-            ) : (
-              <cm-breadcrumb>Guide</cm-breadcrumb>
-            ))
-        }
-        {isComponent && <cm-breadcrumb current>{title}</cm-breadcrumb>}
+        {isIndex && <cm-breadcrumb current>Components</cm-breadcrumb>}
+        {isComponent && (
+          <>
+            <cm-breadcrumb href="/docs/components">Components</cm-breadcrumb>
+            <cm-breadcrumb current>{title}</cm-breadcrumb>
+          </>
+        )}
+        {!isRoot && !isIndex && !isComponent && <cm-breadcrumb current>{title}</cm-breadcrumb>}
       </cm-breadcrumbs>
 
       <div class="docs-hero__grid">

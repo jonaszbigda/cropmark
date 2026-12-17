@@ -674,7 +674,7 @@
 .part-index a {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 8px;
   min-block-size: 112px;
   padding: 14px;
   background: var(--cm-tone-quiet);
@@ -690,6 +690,14 @@
   color: var(--cm-tone-strong-fg);
 }
 
+.part-index__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
 .part-index strong {
   font-size: 1.05rem;
   font-weight: 700;
@@ -703,6 +711,13 @@
   font-size: 0.625rem !important;
   font-weight: 500;
   opacity: 0.64;
+}
+
+.part-index__summary {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+  opacity: 0.86;
 }
 
 .stat-line {

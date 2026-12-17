@@ -1,0 +1,87 @@
+<div class="demo-stack chip-demo">
+  <div class="demo-panel chip-demo__panel">
+    <p class="demo-label">QUIET / SOLID / OUTLINE</p>
+    <div class="demo-row">
+      <cm-chip>Festival</cm-chip>
+      <cm-chip variant="solid" tone="grass">On sale</cm-chip>
+      <cm-chip variant="outline">Main Stage</cm-chip>
+      <cm-chip variant="outline">Harbour</cm-chip>
+    </div>
+    <p class="demo-muted">
+      Chips are sentence-case Archivo and inherit the current tone. Use badges for static uppercase status labels and
+      chips for tags, filters or selections.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="chip-demo__panel chip-demo__tone">
+    <p class="demo-label">REMOVABLE · CANCELABLE EVENT</p>
+    <div class="demo-row chip-demo__filters" id="chip-filters">
+      <cm-chip variant="solid" removable>Saturday</cm-chip>
+      <cm-chip variant="solid" removable>On sale</cm-chip>
+      <cm-chip variant="solid" removable disabled>Archived</cm-chip>
+    </div>
+    <p class="demo-muted" data-chip-output>
+      Remove a chip to fire <code>cm-chip-remove</code>. The chip removes itself unless the event is canceled.
+    </p>
+  </cm-tile>
+
+  <div class="demo-panel chip-demo__panel">
+    <p class="demo-label">CUSTOM REMOVE LABEL + TONES</p>
+    <div class="demo-row">
+      <cm-chip removable tone="grass" remove-label="Remove Main Stage">Main Stage</cm-chip>
+      <cm-chip removable tone="sun" variant="solid">Late Room</cm-chip>
+      <cm-chip variant="solid" tone="plum">Press</cm-chip>
+    </div>
+    <p class="demo-muted">
+      Set <code>remove-label</code> when the chip text alone is not a clear accessible name, or disable the whole chip to
+      keep the tag visible while freezing removal.
+    </p>
+  </div>
+</div>
+
+<script>
+  const filters = document.getElementById('chip-filters');
+  const output = document.querySelector<HTMLElement>('[data-chip-output]');
+  filters?.addEventListener('cm-chip-remove', (event) => {
+    const chip = (event as CustomEvent<{ chip: HTMLElement }>).detail.chip;
+    if (output) output.textContent = `Removed: ${chip.textContent?.trim() ?? 'chip'}.`;
+  });
+</script>
+
+<style>
+  .chip-demo {
+    inline-size: 100%;
+  }
+
+  .chip-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .chip-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .chip-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .chip-demo__tone .demo-label,
+  .chip-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .chip-demo__panel .demo-muted,
+  .chip-demo__tone .demo-muted {
+    margin: 0;
+    max-inline-size: 56ch;
+  }
+
+  .chip-demo__panel .demo-muted code,
+  .chip-demo__tone .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+</style>

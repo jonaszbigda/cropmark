@@ -13,6 +13,7 @@ import 'cropmark/number-input';
 import 'cropmark/switch';
 import 'cropmark/tabs';
 import 'cropmark/split-button';
+import 'cropmark/segmented';
 import 'cropmark/drawer';
 import 'cropmark/select';
 import 'cropmark/combobox';
@@ -229,20 +230,15 @@ const lateArtists = [
 
         <div slot="panel" data-value="lineup" class="fest-panel">
           <div class="fest-filters">
-            <div class="fest-filters__btns" role="group" aria-label="Filter line-up by stage">
+            <cm-segmented id="fest-stage-filter" label="Filter line-up by stage" value="all" size="sm">
               {
                 stageFilters.map((filter) => (
-                  <button
-                    type="button"
-                    class="filter-btn"
-                    data-filter={filter.id}
-                    aria-pressed={filter.id === 'all' ? 'true' : 'false'}
-                  >
-                    {filter.label} <span data-filter-count={filter.id}>{filterCounts[filter.id]}</span>
+                  <button slot="segment" type="button" data-value={filter.id}>
+                    {filter.label} <span class="fest-filter-count" data-filter-count={filter.id}>{filterCounts[filter.id]}</span>
                   </button>
                 ))
               }
-            </div>
+            </cm-segmented>
             <span class="fest-visible" data-visible-count>Showing {acts.length} of {acts.length}</span>
           </div>
 
@@ -312,7 +308,7 @@ const lateArtists = [
           <span class="kicker">HOW THIS IS BUILT</span>
           <span>
             Tabs, tiles, badges, progress, inputs, combobox, select, switch, number input, upload, avatars, split button,
-            charts, popover, drawer and toasts — all from <code class="inline-code">cropmark</code>. The line-up table is
+            segmented control, charts, popover, drawer and toasts — all from <code class="inline-code">cropmark</code>. The line-up table is
             plain semantic HTML styled with tokens; the only page-specific script is filtering, charts and adding a late
             act.
           </span>
@@ -388,6 +384,7 @@ const lateArtists = [
   import 'cropmark/switch';
   import 'cropmark/tabs';
   import 'cropmark/split-button';
+  import 'cropmark/segmented';
   import 'cropmark/drawer';
   import 'cropmark/select';
   import 'cropmark/combobox';
@@ -428,7 +425,9 @@ const lateArtists = [
 
   const table = document.getElementById('lineup-table') as HTMLTableElement | null;
   const tbody = table?.querySelector('tbody') ?? null;
-  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const stageFilter = document.getElementById('fest-stage-filter') as
+    | (HTMLElement & { value: string })
+    | null;
   const visibleCount = document.querySelector<HTMLElement>('[data-visible-count]');
   const form = document.getElementById('act-form') as HTMLFormElement | null;
   const drawer = document.getElementById('add-drawer') as (HTMLElement & { close?: (value?: string) => void }) | null;
@@ -467,9 +466,7 @@ const lateArtists = [
     for (const row of rows) {
       row.hidden = filter !== 'all' && row.dataset.stage !== filter;
     }
-    for (const button of filterButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
-    }
+    if (stageFilter && stageFilter.value !== filter) stageFilter.value = filter;
     updateVisibleCount();
   }
 
@@ -530,12 +527,9 @@ const lateArtists = [
     tbody.prepend(row);
   }
 
-  document.querySelector('.fest-filters__btns')?.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const button = target.closest<HTMLButtonElement>('.filter-btn');
-    if (!button?.dataset.filter) return;
-    applyFilter(button.dataset.filter);
+  stageFilter?.addEventListener('cm-segment-change', (event) => {
+    const value = (event as CustomEvent<{ value: string }>).detail.value || 'all';
+    applyFilter(value);
   });
 
   exportSplit?.addEventListener('cm-split-button-action', async (event) => {
@@ -880,35 +874,11 @@ const lateArtists = [
     gap: 10px 18px;
   }
 
-  .fest-filters__btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cm-gutter);
+  #fest-stage-filter {
+    max-inline-size: 100%;
   }
 
-  .filter-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-block-size: 40px;
-    padding: 0 11px;
-    border: 0;
-    border-radius: 0;
-    background: var(--cm-tone-quiet);
-    color: var(--cm-tone-quiet-fg);
-    font-family: var(--cm-font-sans);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    cursor: pointer;
-    appearance: none;
-    transition:
-      background-color 90ms var(--site-ease),
-      color 90ms var(--site-ease);
-  }
-
-  .filter-btn span {
+  .fest-filter-count {
     display: inline-grid;
     place-items: center;
     min-inline-size: 18px;
@@ -920,16 +890,7 @@ const lateArtists = [
     letter-spacing: 0;
   }
 
-  .filter-btn:hover {
-    background: color-mix(in srgb, var(--cm-tone-quiet), var(--cm-tone-fg) 10%);
-  }
-
-  .filter-btn[aria-pressed='true'] {
-    background: var(--cm-tone-strong);
-    color: var(--cm-tone-strong-fg);
-  }
-
-  .filter-btn[aria-pressed='true'] span {
+  #fest-stage-filter [slot='segment'][aria-checked='true'] .fest-filter-count {
     background: var(--cm-tone-strong-fg);
     color: var(--cm-tone-strong);
   }

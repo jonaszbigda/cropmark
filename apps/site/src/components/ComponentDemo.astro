@@ -31,8 +31,12 @@ import FileUploadDemo from './demos/FileUploadDemo.astro';
 import DateRangeDemo from './demos/DateRangeDemo.astro';
 import DividerDemo from './demos/DividerDemo.astro';
 import SplitButtonDemo from './demos/SplitButtonDemo.astro';
+import SegmentedDemo from './demos/SegmentedDemo.astro';
+import ChipDemo from './demos/ChipDemo.astro';
 import KbdDemo from './demos/KbdDemo.astro';
 import SkeletonDemo from './demos/SkeletonDemo.astro';
+import SpinnerDemo from './demos/SpinnerDemo.astro';
+import EmptyDemo from './demos/EmptyDemo.astro';
 import SparklineDemo from './demos/SparklineDemo.astro';
 import BarChartDemo from './demos/BarChartDemo.astro';
 import HeatmapDemo from './demos/HeatmapDemo.astro';
@@ -83,8 +87,12 @@ const { slug } = Astro.props;
     {slug === 'date-range' && <DateRangeDemo />}
     {slug === 'divider' && <DividerDemo />}
     {slug === 'split-button' && <SplitButtonDemo />}
+    {slug === 'segmented' && <SegmentedDemo />}
+    {slug === 'chip' && <ChipDemo />}
     {slug === 'kbd' && <KbdDemo />}
     {slug === 'skeleton' && <SkeletonDemo />}
+    {slug === 'spinner' && <SpinnerDemo />}
+    {slug === 'empty' && <EmptyDemo />}
     {slug === 'sparkline' && <SparklineDemo />}
     {slug === 'bar-chart' && <BarChartDemo />}
     {slug === 'heatmap' && <HeatmapDemo />}

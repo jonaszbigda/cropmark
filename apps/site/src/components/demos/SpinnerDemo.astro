@@ -1,0 +1,131 @@
+<div class="demo-grid demo-grid--2 spinner-demo">
+  <div class="demo-panel spinner-demo__panel">
+    <p class="demo-label">PAPER · SIZES + STATUS</p>
+    <div class="demo-row spinner-demo__sizes">
+      <span class="spinner-demo__item">
+        <cm-spinner size="sm"></cm-spinner>
+        <code>sm · 16px</code>
+      </span>
+      <span class="spinner-demo__item">
+        <cm-spinner></cm-spinner>
+        <code>md · 24px</code>
+      </span>
+      <span class="spinner-demo__item">
+        <cm-spinner size="lg"></cm-spinner>
+        <code>lg · 36px</code>
+      </span>
+    </div>
+    <div class="spinner-demo__busy">
+      <cm-spinner size="sm"></cm-spinner>
+      <span>Saving changes…</span>
+    </div>
+    <p class="demo-muted">
+      Without a label the spinner is hidden from assistive tech. Labelled spinners become <code>role="status"</code> and
+      announce their busy text. Cells step with hard opacity changes and stop under <code>prefers-reduced-motion</code>.
+    </p>
+  </div>
+
+  <cm-tile tone="cobalt" class="spinner-demo__panel spinner-demo__tone">
+    <p class="demo-label">COBALT · INHERITS TONE</p>
+    <div class="demo-row spinner-demo__tone-row">
+      <cm-spinner size="lg" label="Caching programme"></cm-spinner>
+      <cm-spinner label="Syncing stages"></cm-spinner>
+      <cm-spinner size="sm" label="Updating count"></cm-spinner>
+    </div>
+    <div class="spinner-demo__tiny" style="--cm-spinner-size: 12px">
+      <cm-spinner label="Checking"></cm-spinner>
+      <code>--cm-spinner-size: 12px</code>
+    </div>
+    <p class="demo-muted">
+      Cells use <code>currentColor</code>, so the spinner follows the current tone. Size it with the
+      <code>size</code> attribute or <code>--cm-spinner-size</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<style>
+  .spinner-demo {
+    inline-size: 100%;
+  }
+
+  .spinner-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .spinner-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .spinner-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .spinner-demo__tone .demo-label,
+  .spinner-demo__tone .demo-muted {
+    color: #d6e0ff;
+  }
+
+  .spinner-demo__panel .demo-muted,
+  .spinner-demo__tone .demo-muted {
+    margin: 0;
+    max-inline-size: 46ch;
+  }
+
+  .spinner-demo__panel .demo-muted code,
+  .spinner-demo__tone .demo-muted code,
+  .spinner-demo__item code,
+  .spinner-demo__tiny code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  .spinner-demo__sizes {
+    align-items: flex-end;
+    gap: 18px;
+  }
+
+  .spinner-demo__item {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-block-size: 60px;
+  }
+
+  .spinner-demo__item code {
+    color: var(--cm-tone-muted);
+  }
+
+  .spinner-demo__busy {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--cm-tone-quiet);
+    color: var(--cm-tone-quiet-fg);
+    font-family: var(--cm-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .spinner-demo__tone-row {
+    align-items: center;
+    gap: 22px;
+  }
+
+  .spinner-demo__tiny {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .spinner-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

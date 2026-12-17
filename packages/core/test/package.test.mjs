@@ -46,6 +46,10 @@ const COMPONENTS = [
   'bar-chart',
   'heatmap',
   'stacked-bar',
+  'segmented',
+  'chip',
+  'spinner',
+  'empty',
 ];
 
 test('package: every component has its own export entry and built module', () => {

@@ -1,0 +1,88 @@
+<div class="demo-stack empty-demo">
+  <div class="demo-grid demo-grid--2">
+    <div class="demo-panel empty-demo__panel">
+      <p class="demo-label">QUIET · ICON + ACTION</p>
+      <cm-empty id="empty-quiet" heading="No shows match that stage" icon="search">
+        <p>Try another filter or clear the stage selection.</p>
+        <cm-button id="empty-clear" slot="action" variant="solid">Clear filter</cm-button>
+      </cm-empty>
+      <p class="demo-muted" data-empty-output>Action buttons slot in and keep their native focus order.</p>
+    </div>
+
+    <cm-tile tone="ink" class="empty-demo__panel empty-demo__tone">
+      <p class="demo-label">QUIET · INSIDE INK</p>
+      <cm-empty id="empty-ink" heading="The late room is quiet" icon="calendar">
+        New additions appear here as they are confirmed.
+      </cm-empty>
+      <p class="demo-muted">
+        The quiet surface follows the host tone, so the same component stays legible on ink without extra classes.
+      </p>
+    </cm-tile>
+  </div>
+
+  <div class="demo-panel empty-demo__panel">
+    <p class="demo-label">SOLID · COPY-ONLY + CUSTOM ICON SLOT</p>
+    <cm-empty variant="solid">
+      <p>No heading needed for simple empty lists — drop in the copy and an optional action.</p>
+    </cm-empty>
+    <cm-empty variant="solid" heading="Custom mark" icon="warning">
+      <p>The <code>icon</code> attribute picks a built-in mark, or the <code>icon</code> slot replaces it with your own SVG.</p>
+      <svg slot="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 4h16v16H4z"></path>
+        <path d="M8 12h8M12 8v8"></path>
+      </svg>
+    </cm-empty>
+  </div>
+</div>
+
+<script>
+  const clear = document.getElementById('empty-clear');
+  const output = document.querySelector<HTMLElement>('[data-empty-output]');
+  clear?.addEventListener('click', () => {
+    if (output) output.textContent = 'Action: clear filter clicked.';
+  });
+</script>
+
+<style>
+  .empty-demo {
+    inline-size: 100%;
+  }
+
+  .empty-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .empty-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+    align-items: stretch;
+  }
+
+  .empty-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .empty-demo__tone .demo-label,
+  .empty-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .empty-demo__panel .demo-muted {
+    margin: 0;
+    max-inline-size: 46ch;
+  }
+
+  .empty-demo__panel .demo-muted code,
+  .empty-demo__tone .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .empty-demo .demo-grid--2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

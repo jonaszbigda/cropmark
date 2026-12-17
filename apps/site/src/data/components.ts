@@ -176,6 +176,98 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['The primary button emits value from the component value attribute or its label. Menu items use data-value, a value attribute or their text content.', 'The menu panel opens in the browser top layer aligned to the right edge of the group and flips above when there is no room. Its frame follows --cm-menu-edge (default 2px).', 'The panel accepts --cm-gradient; solid and accent variants also paint --cm-gradient on the two trigger buttons.', 'Importing cropmark/split-button registers only cm-split-button — it does not pull in cm-menu or cm-button.'],
   },
   {
+    slug: 'segmented',
+    name: 'Segmented',
+    tag: '<cm-segmented>',
+    category: 'actions',
+    summary: 'A flat segmented control or toggle group. Single-select behaves like a radio group; add multiple for independent square toggles.',
+    example: `<cm-segmented label="Programme view" name="view" value="lineup">
+  <button slot="segment" type="button" data-value="lineup">Line-up</button>
+  <button slot="segment" type="button" data-value="stages">Stages</button>
+  <button slot="segment" type="button" data-value="map" disabled>Map</button>
+</cm-segmented>
+
+<cm-segmented label="Stages" value="main,harbour" multiple>
+  <button slot="segment" type="button" data-value="main">Main Stage</button>
+  <button slot="segment" type="button" data-value="harbour">Harbour</button>
+  <button slot="segment" type="button" data-value="chapel">Chapel</button>
+</cm-segmented>
+
+<script type="module">
+  document.querySelector('cm-segmented').addEventListener('cm-segment-change', (event) => {
+    console.log(event.detail); // { value: 'stages', values: ['stages'] }
+  });
+</script>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '""', description: 'Accessible name for the radiogroup or group.' },
+      { name: 'value', type: 'string', default: '""', description: 'Selected value. In multiple mode, a comma-separated list such as "main,harbour".' },
+      { name: 'name', type: 'string', default: '""', description: 'Form field name. The control is form-associated and submits its value with native forms.' },
+      { name: 'multiple', type: 'boolean', default: 'false', description: 'Independent toggle buttons instead of single radio selection.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables every segment and removes the group from the tab order.' },
+      { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Height 36, 44 or 52px.' },
+    ],
+    slots: [
+      { name: 'segment', description: 'Buttons with slot="segment". data-value (or value) names each option, falling back to its position. The component supplies role, aria-checked / aria-pressed and tabindex; disabled segments are skipped.' },
+    ],
+    events: [
+      { name: 'cm-segment-change', detail: '{ value: string, values: string[] }', description: 'Fires when the selection changes. value is the normalized string; values lists the selected values in DOM order. Native input and change events also fire.' },
+    ],
+    parts: ['base'],
+    keyboard: [
+      'Single-select: Tab enters and leaves the group as one stop. Arrow keys move focus and selection; Home / End jump to the first and last enabled segment; disabled segments are skipped.',
+      'Multiple: each enabled segment is a tab stop. Enter or Space toggles it; arrow keys and Home / End move focus without toggling.',
+    ],
+    notes: [
+      'Single-select uses role="radiogroup" with role="radio" children. Multiple uses role="group" with aria-pressed toggle buttons.',
+      'Form-associated: set name and value; form.reset() restores the initial selection and browser form state is restored on back navigation. In single mode an unset or invalid value falls back to the first enabled segment; multiple mode filters unknown entries and normalizes to DOM order.',
+      'Selected segments invert the current tone using the strong pair; unselected segments sit on the tone quiet surface with --cm-gutter between them. Selected segments accept --cm-gradient.',
+      'Use cm-segmented for compact view switches and filter groups, and cm-tabs when each segment should reveal its own content panel.',
+    ],
+  },
+  {
+    slug: 'chip',
+    name: 'Chip',
+    tag: '<cm-chip>',
+    category: 'display',
+    summary: 'A compact rectangular tag for filters, selections or metadata, with an optional square remove button. Sentence-case Archivo, 0px corners.',
+    example: `<cm-chip>Festival</cm-chip>
+<cm-chip variant="solid" tone="grass">On sale</cm-chip>
+<cm-chip variant="outline">Main Stage</cm-chip>
+<cm-chip removable>Harbour</cm-chip>
+
+<script type="module">
+  const chip = document.querySelector('cm-chip[removable]');
+  chip.addEventListener('cm-chip-remove', (event) => {
+    console.log(event.detail.chip);
+  });
+</script>`,
+    attrs: [
+      { name: 'variant', type: '"solid" | "quiet" | "outline"', default: '"quiet"', description: 'Solid inverts the current tone; quiet sits on its tint; outline draws a 2px frame.' },
+      { name: 'removable', type: 'boolean', default: 'false', description: 'Adds a square remove button that fires cm-chip-remove and removes the chip unless the event is canceled.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the remove button and dims the chip.' },
+      { name: 'remove-label', type: 'string', default: '"Remove " + chip text', description: 'Accessible name for the remove button. Defaults to Remove followed by the chip text.' },
+      { name: 'tone', type: 'tone name', default: 'inherited', description: 'Any palette tone or custom.' },
+    ],
+    slots: [{ name: 'default', description: 'Short label text, or a small inline icon plus text.' }],
+    events: [
+      { name: 'cm-chip-remove', detail: '{ chip: CmChip }', description: 'Cancelable event fired before a removable chip removes itself. Call preventDefault() to keep it.' },
+    ],
+    methods: [
+      { name: 'dismiss()', signature: '() => void', description: 'Fires cm-chip-remove and removes the chip unless the event is prevented.' },
+    ],
+    parts: ['base', 'label', 'remove'],
+    keyboard: [
+      'Without removable it is non-interactive.',
+      'With removable, Tab reaches the remove button; Enter or Space dismisses the chip. Disabled chips skip the button.',
+    ],
+    notes: [
+      'Chips are sentence-case Archivo at 13px; badges stay uppercase and static. Use badges for status labels and chips for tags, filters or selections you might remove.',
+      'The remove button stops its click from bubbling, so a removable chip can sit inside a clickable tile or card without triggering the outer action.',
+      'Solid chips paint --cm-gradient over their background when one is set. Corners stay at 0px in every variant.',
+      'A canceled cm-chip-remove event leaves the chip in place, so an application can confirm or animate the removal first.',
+    ],
+  },
+  {
     slug: 'badge',
     name: 'Badge',
     tag: '<cm-badge>',
@@ -504,6 +596,70 @@ table.addEventListener('cm-table-sort', (event) => {
     parts: ['base', 'bar'],
     keyboard: ['Non-interactive.'],
     notes: ['Without label the skeleton is role="presentation" and aria-hidden="true" so assistive tech is not told about visual noise. With label it becomes a role="status" live block with aria-busy="true".', 'Bars use the current tone quiet surface and accept --cm-gradient. Corners stay at 0px; there is no shimmer gradient.', 'The hard blink alternates opacity with a step timing function (--cm-skeleton-dur, default 1100ms). prefers-reduced-motion stops it.', 'Line spacing follows --cm-skeleton-gap (default 8px).'],
+  },
+  {
+    slug: 'spinner',
+    name: 'Spinner',
+    tag: '<cm-spinner>',
+    category: 'feedback',
+    summary: 'A compact four-square loading indicator. Hard-stepping blocks in currentColor — no rotation, no pill shapes, no gradient.',
+    example: `<cm-spinner size="sm"></cm-spinner>
+<cm-spinner label="Saving changes"></cm-spinner>
+
+<cm-tile tone="ink">
+  <cm-spinner size="lg" label="Loading line-up"></cm-spinner>
+</cm-tile>`,
+    attrs: [
+      { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Frame 16, 24 or 36px. Override with --cm-spinner-size.' },
+      { name: 'label', type: 'string', default: '—', description: 'Turns the spinner into role="status" with aria-busy="true" and this accessible label.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'cell'],
+    keyboard: ['Non-interactive.'],
+    notes: [
+      'Without label the spinner is role="presentation" and aria-hidden="true". With label it becomes a role="status" live block announcing the busy state.',
+      'The four square cells use currentColor and a hard step blink (800ms, steps(1), 200ms staggered delays) that keeps 0px corners. prefers-reduced-motion stops the animation and leaves a static checkerboard.',
+      'Use cm-skeleton for layout placeholders, cm-progress for determinate work and cm-spinner for compact busy states like buttons or inline saves.',
+      'The spinner sits inline with vertical-align: middle, so it can lead a button label or a status line. Size it with --cm-spinner-size or the size attribute.',
+    ],
+  },
+  {
+    slug: 'empty',
+    name: 'Empty state',
+    tag: '<cm-empty>',
+    category: 'feedback',
+    summary: 'A centred flat block for empty lists, no-results states and first-run screens. A square icon mark, heading, copy and an optional action slot.',
+    example: `<cm-empty heading="No shows match that stage" icon="search">
+  <p>Try another filter or clear the stage selection.</p>
+  <cm-button slot="action" variant="solid">Clear filter</cm-button>
+</cm-empty>
+
+<cm-tile tone="ink">
+  <cm-empty heading="The late room is quiet" icon="calendar" variant="solid">
+    New additions appear here as they are confirmed.
+  </cm-empty>
+</cm-tile>`,
+    attrs: [
+      { name: 'heading', type: 'string', default: '—', description: 'Title above the body copy. Omit it for a copy-only state.' },
+      { name: 'icon', type: 'icon name', default: '"layers"', description: 'Built-in icon drawn in the 48px square mark. Replace it with the icon slot.' },
+      { name: 'variant', type: '"quiet" | "solid"', default: '"quiet"', description: 'Quiet sits on the tone tint; solid uses the tone background and accepts --cm-gradient.' },
+      { name: 'tone', type: 'tone name', default: 'inherited', description: 'Any palette tone or custom.' },
+    ],
+    slots: [
+      { name: 'default', description: 'Body copy, short paragraphs or a small list.' },
+      { name: 'icon', description: 'Custom mark content replacing the built-in icon. It sits inside the 48px square.' },
+      { name: 'action', description: 'Action buttons or links. The row only takes space when content is assigned.' },
+    ],
+    events: [],
+    parts: ['base', 'icon', 'heading', 'body', 'action'],
+    keyboard: ['Non-interactive itself; controls in the action slot keep their native focus order and keyboard behaviour.'],
+    notes: [
+      'Quiet is the default and uses the tone quiet surface. Solid uses the tone background and paints --cm-gradient over it.',
+      'The icon mark is a 48px square in the tone strong colours and is decorative (aria-hidden="true"); the icon slot is hidden from assistive tech too.',
+      'Heading is rendered as a paragraph so the block fits any outline level. Put a heading element outside if you need a specific level.',
+      'Padding follows --cm-empty-pad. The body copy is capped at 46ch and the heading at 24ch for readable line lengths.',
+    ],
   },
   {
     slug: 'input',

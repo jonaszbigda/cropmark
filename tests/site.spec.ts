@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'divider', 'split-button', 'kbd', 'skeleton', 'sparkline', 'bar-chart', 'heatmap', 'stacked-bar', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
+  const slugs = ['tile', 'divider', 'split-button', 'segmented', 'chip', 'kbd', 'skeleton', 'spinner', 'empty', 'sparkline', 'bar-chart', 'heatmap', 'stacked-bar', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
 
-  test('all thirty-eight pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all forty-two pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -1103,6 +1103,114 @@ test.describe('divider, kbd, skeleton and split button', () => {
     await expect(outline.locator('kbd')).toHaveCSS('border-top-style', 'solid');
   });
 
+  test('segmented switches with pointer and keyboard, toggles multiple values, submits and resets', async ({ page }) => {
+    await page.goto('/docs/components/segmented/', { waitUntil: 'networkidle' });
+    const single = page.locator('#segmented-view');
+    await expect(single).toHaveJSProperty('value', 'lineup');
+    await expect(single.locator('[data-value="lineup"]')).toHaveAttribute('role', 'radio');
+    await expect(single.locator('[data-value="lineup"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(single.locator('[data-value="map"]')).toBeDisabled();
+
+    await single.locator('[data-value="stages"]').click();
+    await expect(single).toHaveJSProperty('value', 'stages');
+    await expect(single.locator('[data-value="stages"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('[data-segmented-single]')).toHaveText('stages');
+
+    await single.locator('[data-value="stages"]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(single).toHaveJSProperty('value', 'lineup');
+    await expect(single.locator('[data-value="lineup"]')).toBeFocused();
+    await expect(single.locator('[data-value="lineup"]')).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('End');
+    await expect(single).toHaveJSProperty('value', 'stages');
+
+    const multiple = page.locator('#segmented-stages');
+    await expect(multiple).toHaveJSProperty('value', 'main,harbour');
+    await multiple.locator('[data-value="garden"]').click();
+    await expect(multiple).toHaveJSProperty('value', 'main,harbour,garden');
+    await expect(multiple.locator('[data-value="garden"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-segmented-multiple]')).toHaveText('main,harbour,garden');
+    await multiple.locator('[data-value="main"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(multiple.locator('[data-value="harbour"]')).toBeFocused();
+    await expect(multiple).toHaveJSProperty('value', 'main,harbour,garden');
+
+    const form = page.locator('#segmented-form-demo');
+    const formControl = page.locator('#segmented-form');
+    await formControl.locator('[data-value="roomy"]').click();
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(form.locator('[data-segmented-form-status]')).toHaveText('Submitted: roomy.');
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(formControl).toHaveJSProperty('value', 'standard');
+    await expect(form.locator('[data-segmented-form-status]')).toHaveText('Reset to the initial selection.');
+    await expect(formControl.locator('[data-value="standard"]')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('chip removes itself, honors canceled events, disables removal and exposes labels', async ({ page }) => {
+    await page.goto('/docs/components/chip/', { waitUntil: 'networkidle' });
+    const filters = page.locator('#chip-filters');
+    const chips = filters.locator('cm-chip');
+    await expect(chips).toHaveCount(3);
+    await expect(chips.first().locator('[part="remove"]')).toHaveAttribute('aria-label', 'Remove Saturday');
+    await expect(chips.nth(2).locator('[part="remove"]')).toBeDisabled();
+
+    await chips.first().locator('[part="remove"]').click();
+    await expect(chips).toHaveCount(2);
+    await expect(page.locator('[data-chip-output]')).toHaveText('Removed: Saturday.');
+
+    await filters.locator('cm-chip').first().evaluate((chip) => {
+      chip.addEventListener('cm-chip-remove', (event) => event.preventDefault(), { once: true });
+    });
+    await filters.locator('cm-chip').first().locator('[part="remove"]').click();
+    await expect(filters.locator('cm-chip')).toHaveCount(2);
+    await expect(page.locator('[data-chip-output]')).toHaveText('Removed: On sale.');
+    await filters.locator('cm-chip').first().locator('[part="remove"]').click();
+    await expect(filters.locator('cm-chip')).toHaveCount(1);
+    await expect(filters.locator('cm-chip').first()).toHaveAttribute('disabled', '');
+
+    const staticChip = page.locator('.chip-demo cm-chip:not([removable])').first();
+    await expect(staticChip.locator('[part="remove"]')).toHaveCount(0);
+    const customLabel = page.locator('cm-chip[remove-label="Remove Main Stage"]');
+    await expect(customLabel.locator('[part="remove"]')).toHaveAttribute('aria-label', 'Remove Main Stage');
+  });
+
+  test('spinner hides unlabelled blocks, labels status blocks and keeps four square cells', async ({ page }) => {
+    await page.goto('/docs/components/spinner/', { waitUntil: 'networkidle' });
+    const unlabelled = page.locator('.demo-frame cm-spinner').first();
+    await expect(unlabelled).toHaveAttribute('size', 'sm');
+    await expect(unlabelled.locator('[part="base"]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(unlabelled.locator('[part="cell"]')).toHaveCount(4);
+
+    const labelled = page.locator('cm-spinner[label="Caching programme"]');
+    await expect(labelled.locator('[part="base"]')).toHaveAttribute('role', 'status');
+    await expect(labelled.locator('[part="base"]')).toHaveAttribute('aria-label', 'Caching programme');
+    await expect(labelled.locator('[part="base"]')).toHaveAttribute('aria-busy', 'true');
+    await expect(labelled.locator('[part="cell"]')).toHaveCount(4);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const animation = await labelled.locator('[part="cell"]').first().evaluate((cell) => getComputedStyle(cell).animationName);
+    expect(animation).toBe('none');
+  });
+
+  test('empty state renders its icon, heading, body and action slot', async ({ page }) => {
+    await page.goto('/docs/components/empty/', { waitUntil: 'networkidle' });
+    const quiet = page.locator('#empty-quiet');
+    await expect(quiet.locator('[part="heading"]')).toHaveText('No shows match that stage');
+    await expect(quiet.locator('[part="icon"] svg')).toHaveCount(1);
+    await expect(quiet.locator('[part="action"]')).toBeVisible();
+    await quiet.locator('#empty-clear').click();
+    await expect(page.locator('[data-empty-output]')).toHaveText('Action: clear filter clicked.');
+
+    const ink = page.locator('#empty-ink');
+    await expect(ink.locator('[part="icon"] svg')).toHaveCount(1);
+    await expect(ink.locator('[part="action"]')).toBeHidden();
+
+    const copyOnly = page.locator('.empty-demo cm-empty[variant="solid"]').first();
+    await expect(copyOnly.locator('[part="heading"]')).toHaveCount(0);
+    await expect(copyOnly.locator('[part="action"]')).toBeHidden();
+    await expect(page.locator('cm-empty svg[slot="icon"]')).toHaveCount(1);
+  });
+
   test('skeleton renders bars, hides decorative blocks and labels status blocks', async ({ page }) => {
     await page.goto('/docs/components/skeleton/', { waitUntil: 'networkidle' });
     const single = page.locator('#skeleton-single');
@@ -1619,15 +1727,16 @@ test.describe('festival showcase', () => {
     await expect(page.locator('.fest-late-item cm-avatar').first().locator('[part="initials"]')).toHaveText('SB');
 
     // Stage filters
-    await page.locator('.filter-btn[data-filter="main"]').click();
+    await page.locator('#fest-stage-filter [data-value="main"]').click();
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 3 of 12');
     expect(
       await rows.evaluateAll((elements) =>
         elements.filter((row) => !(row as HTMLTableRowElement).hidden).map((row) => row.getAttribute('data-stage')),
       ),
     ).toEqual(['main', 'main', 'main']);
-    await expect(page.locator('.filter-btn[data-filter="main"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('.filter-btn[data-filter="all"]').click();
+    await expect(page.locator('#fest-stage-filter')).toHaveJSProperty('value', 'main');
+    await expect(page.locator('#fest-stage-filter [data-value="main"]')).toHaveAttribute('aria-checked', 'true');
+    await page.locator('#fest-stage-filter [data-value="all"]').click();
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 12 of 12');
 
     // Tabs switch to the stages panel
@@ -1683,7 +1792,7 @@ test.describe('festival showcase', () => {
     );
 
     // The new row obeys the stage filter.
-    await page.locator('.filter-btn[data-filter="chapel"]').click();
+    await page.locator('#fest-stage-filter [data-value="chapel"]').click();
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 3 of 13');
     await expect(rows.first()).toBeVisible();
 

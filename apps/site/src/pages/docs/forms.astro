@@ -1,0 +1,340 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DocsLayout from '../../components/DocsLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+import 'cropmark/button';
+import 'cropmark/input';
+import 'cropmark/select';
+import 'cropmark/checkbox';
+import 'cropmark/callout';
+
+const formCode = `<form id="subscribe">
+  <cm-input
+    label="Email"
+    name="email"
+    type="email"
+    placeholder="you@studio.com"
+    required
+    hint="Used for the demo only."
+  ></cm-input>
+
+  <cm-select label="Ticket" name="ticket" value="standard" required>
+    <option value="standard">Standard</option>
+    <option value="concession">Concession</option>
+    <option value="vip">VIP</option>
+  </cm-select>
+
+  <cm-checkbox name="updates" value="yes" label="Send programme updates"></cm-checkbox>
+
+  <cm-button type="submit" variant="solid">Submit</cm-button>
+</form>`;
+
+const readCode = `const form = document.querySelector('#subscribe');
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = new FormData(form);
+
+  data.get('email');    // typed text, e.g. "you@studio.com"
+  data.get('ticket');   // committed option value, e.g. "standard"
+  data.get('updates');  // "yes" when checked, null when unchecked
+
+  // Multiple entries share one name: file uploads, and a date range's
+  // name-start / name-end pair.
+  for (const file of data.getAll('press')) {
+    console.log(file.name);
+  }
+});`;
+
+const validateCode = `<form id="subscribe">
+  <cm-input label="Email" name="email" type="email" required></cm-input>
+  <cm-number-input label="Tickets" name="tickets" value="2" min="1" max="10"></cm-number-input>
+  <cm-button type="submit" variant="solid">Subscribe</cm-button>
+</form>
+
+<script type="module">
+  const form = document.querySelector('#subscribe');
+  const email = form.querySelector('cm-input[name="email"]');
+
+  // Clear a server-side error as soon as the field is edited again.
+  email.addEventListener('input', () => email.removeAttribute('error'));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const response = await fetch('/api/subscribe', {
+      method: 'POST',
+      body: new FormData(form),
+    });
+
+    if (!response.ok) {
+      email.setAttribute('error', 'That address could not be saved. Try again.');
+    }
+  });
+</script>`;
+
+const resetCode = `<cm-button type="reset" variant="outline">Reset</cm-button>
+
+<script type="module">
+  const form = document.querySelector('#subscribe');
+  form.reset(); // every control returns to its initial value / checked state
+</script>`;
+---
+
+<Layout
+  title="Forms & validation — Cropmark"
+  description="How Cropmark form controls work inside a native HTML form: submitting values with FormData, constraint validation, error states, reset and a live example."
+  themeToggle
+>
+  <DocsLayout
+    path="/docs/forms"
+    section="Guide / Forms"
+    title="Forms & validation"
+    lead="Cropmark controls are form-associated custom elements. They submit values, validate, reset and report errors through the same form APIs as native inputs."
+  >
+    <p class="docs-lead">
+      Put a control inside a <code>&lt;form&gt;</code>, give it a <code>name</code>, and it behaves like a native input.
+      No hidden inputs, no wrapper state, no form library. The browser includes its value in <code>FormData</code>, runs
+      its constraints before submission and calls its reset callback when <code>form.reset()</code> runs.
+    </p>
+
+    <section class="docs-section" id="example">
+      <h2>A form, end to end</h2>
+      <p>
+        Name every field you want submitted. Clicking a <code>&lt;cm-button type="submit"&gt;</code> asks the surrounding
+        form to submit, and the browser checks required fields and input types first — the same way it does with a native
+        button.
+      </p>
+      <CodeBlock label="HTML" lang="html" code={formCode} />
+
+      <h3>The same form, live</h3>
+      <form class="forms-demo" id="forms-guide-demo">
+        <cm-input
+          label="Email"
+          name="email"
+          type="email"
+          placeholder="you@studio.com"
+          required
+          hint="Used for the demo only."
+        ></cm-input>
+
+        <cm-select label="Ticket" name="ticket" value="standard" required>
+          <option value="standard">Standard</option>
+          <option value="concession">Concession</option>
+          <option value="vip">VIP</option>
+        </cm-select>
+
+        <div class="forms-demo__check">
+          <cm-checkbox name="updates" value="yes" label="Send programme updates"></cm-checkbox>
+        </div>
+
+        <div class="forms-demo__actions">
+          <cm-button type="submit" variant="solid">Submit</cm-button>
+          <cm-button type="reset" variant="outline">Reset</cm-button>
+        </div>
+
+        <p class="forms-demo__status" data-forms-guide-status aria-live="polite">
+          Submit the form to see the FormData entries.
+        </p>
+      </form>
+    </section>
+
+    <section class="docs-section" id="reading-values">
+      <h2>Reading values</h2>
+      <p>
+        On submit, read the form with <code>new FormData(form)</code> or read a control's property directly. Controls
+        emit bubbling <code>input</code> and <code>change</code> events that cross the shadow boundary, so a listener on
+        the form works whether the control is a Cropmark element or one of your own.
+      </p>
+      <CodeBlock label="JavaScript" lang="js" code={readCode} />
+      <p>
+        Unchecked checkboxes and switches are left out of <code>FormData</code>, an empty field submits an empty string,
+        and a disabled control submits nothing — the same rules as native elements. Use <code>getAll()</code> for names
+        that can appear more than once, such as files or a date range.
+      </p>
+    </section>
+
+    <section class="docs-section" id="what-submits">
+      <h2>What each control sends</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Submitted form values by component">
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col">FormData entry</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/docs/components/input">Input</a>, <a href="/docs/components/number-input">Number input</a>, <a href="/docs/components/textarea">Textarea</a>, <a href="/docs/components/slider">Slider</a></td>
+              <td><code>name</code></td>
+              <td>The current value as a string. A cleared number input submits nothing.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/select">Select</a>, <a href="/docs/components/combobox">Combobox</a></td>
+              <td><code>name</code></td>
+              <td>The committed option's value. A combobox with <code>allow-custom</code> can submit typed text instead.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/radio-group">Radio group</a></td>
+              <td><code>name</code></td>
+              <td>The selected <code>cm-radio</code> value. The group owns the form value; individual options do not.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/segmented">Segmented</a></td>
+              <td><code>name</code></td>
+              <td>The selected segment value, or a comma-separated list in <code>multiple</code> mode. Nothing is submitted when the selection is empty.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/checkbox">Checkbox</a>, <a href="/docs/components/switch">Switch</a></td>
+              <td><code>name</code></td>
+              <td>The <code>value</code> (default <code>"on"</code>) when checked; nothing when unchecked.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/date-picker">Date picker</a></td>
+              <td><code>name</code></td>
+              <td>An ISO date, <code>YYYY-MM-DD</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/date-range">Date range</a></td>
+              <td><code>name-start</code>, <code>name-end</code></td>
+              <td>Two ISO dates. Without a <code>name</code> they fall back to <code>range-start</code> and <code>range-end</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/file-upload">File upload</a></td>
+              <td><code>name</code></td>
+              <td>One <code>File</code> entry per selected file; read them with <code>getAll()</code>. Without a <code>name</code> the key is <code>file</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/docs/components/button">Button</a></td>
+              <td>—</td>
+              <td>Sends no value. <code>type="submit"</code> submits the form and <code>type="reset"</code> resets it.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="docs-section" id="validation">
+      <h2>Validation &amp; errors</h2>
+      <p>
+        Constraints are native. <code>required</code>, <code>type="email"</code>, <code>min</code>, <code>max</code>,
+        <code>step</code>, <code>pattern</code>, <code>minlength</code> and <code>maxlength</code> all feed the browser's
+        constraint validation, and the submit event only fires once the form is valid. Each field also exposes
+        <code>checkValidity()</code> and <code>reportValidity()</code> for checking it earlier.
+      </p>
+      <p>
+        For server-side problems, set the <code>error</code> attribute on the field. It shows the message with an alert
+        icon, marks the control invalid for assistive tech, blocks submission until it is cleared, and anchors the
+        browser's validation bubble to the visible input.
+      </p>
+      <CodeBlock label="Submitting with fetch" lang="html" code={validateCode} />
+      <cm-callout tone="sun">
+        <strong>Clear errors when the user edits.</strong> An <code>error</code> stays until you remove it. Listen for
+        <code>input</code> on the field and call <code>removeAttribute('error')</code>, as in the example above, so a
+        corrected value can submit again.
+      </cm-callout>
+    </section>
+
+    <section class="docs-section" id="reset">
+      <h2>Reset &amp; default values</h2>
+      <p>
+        Resetting works like it does for native inputs. A <code>&lt;cm-button type="reset"&gt;</code> or
+        <code>form.reset()</code> returns each control to its initial <code>value</code>, <code>checked</code> or
+        <code>start</code> / <code>end</code> state, clears uploaded files, and removes any checked state that was not
+        set initially.
+      </p>
+      <CodeBlock label="Reset" lang="html" code={resetCode} />
+    </section>
+
+    <section class="docs-section" id="accessibility">
+      <h2>Accessible by default</h2>
+      <ul class="docs-list">
+        <li><strong>Labels are part of the control.</strong> Visible labels are built in, and hint and error text are linked with <code>aria-describedby</code> and <code>aria-invalid</code> automatically.</li>
+        <li><strong>Errors are not colour alone.</strong> An invalid field pairs its tone change with an alert icon and readable message; validation bubbles point at the visible input.</li>
+        <li><strong>Native form semantics.</strong> Form-associated controls use <code>ElementInternals</code>, so the browser handles constraint validation, form ownership and reset for you — there is no custom shadow-input workaround to maintain.</li>
+      </ul>
+      <p>
+        Every form control <a href="/docs/components">has its own page</a> with the full attribute list, keyboard notes and
+        a live example. For the visual system behind them, read the <a href="/docs#theming">theming guide</a>.
+      </p>
+    </section>
+
+    <nav class="doc-pager" aria-label="Guide pages">
+      <a href="/docs">
+        <span>← Guide</span>
+        <strong>Start here</strong>
+      </a>
+      <a href="/docs/components">
+        <span>Next →</span>
+        <strong>All components</strong>
+      </a>
+    </nav>
+  </DocsLayout>
+</Layout>
+
+<script>
+  import 'cropmark/button';
+  import 'cropmark/input';
+  import 'cropmark/select';
+  import 'cropmark/checkbox';
+
+  const form = document.querySelector<HTMLFormElement>('#forms-guide-demo');
+  const status = form?.querySelector<HTMLElement>('[data-forms-guide-status]');
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!status) return;
+    const entries = [...new FormData(form).entries()].map(([key, value]) => `${key} = ${String(value)}`);
+    status.textContent = `FormData → ${entries.join(' · ')}`;
+  });
+
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      if (status) status.textContent = 'Form reset. Submit again to see the FormData entries.';
+    });
+  });
+</script>
+
+<style>
+  .forms-demo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 14px;
+    align-items: start;
+    max-inline-size: 76ch;
+    margin-block: 16px 6px;
+    padding: clamp(14px, 2.4vw, 22px);
+    border: 2px solid var(--cm-tone-fg);
+  }
+
+  .forms-demo__check,
+  .forms-demo__actions,
+  .forms-demo__status {
+    grid-column: 1 / -1;
+  }
+
+  .forms-demo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .forms-demo__status {
+    margin: 0 !important;
+    padding: 10px 12px;
+    background: var(--cm-tone-strong);
+    color: var(--cm-tone-strong-fg);
+    font-family: var(--cm-font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .forms-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
