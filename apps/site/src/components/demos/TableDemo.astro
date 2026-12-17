@@ -1,0 +1,117 @@
+<div class="demo-stack table-demo">
+  <div class="demo-panel table-demo__panel">
+    <p class="demo-label">PAPER · SORTABLE + CUSTOM CELL RENDER</p>
+    <cm-table id="table-demo" label="Festival line-up" caption="Festival line-up / Day 2"></cm-table>
+    <p class="demo-muted" data-table-sort-status>
+      Click Artist or Time to sort. A second click reverses; a third clears it.
+    </p>
+  </div>
+
+  <div class="demo-panel table-demo__panel">
+    <p class="demo-label">EMPTY STATE</p>
+    <cm-table id="table-empty-demo" label="Late additions" empty="No late additions yet."></cm-table>
+  </div>
+</div>
+
+<script>
+  interface Column {
+    key: string;
+    heading?: string;
+    width?: string;
+    align?: 'start' | 'center' | 'end';
+    sortable?: boolean;
+    render?: (row: Record<string, unknown>, value: unknown) => unknown;
+  }
+
+  interface Row {
+    [key: string]: unknown;
+  }
+
+  interface TableElement extends HTMLElement {
+    columns: Column[];
+    rows: Row[];
+  }
+
+  const rows: Row[] = [
+    { time: '18:00', artist: 'Mara Vane', stage: 'Main Stage', status: 'Sold out' },
+    { time: '19:30', artist: 'Kite Theory', stage: 'Harbour', status: 'On sale' },
+    { time: '20:00', artist: 'The Long Rooms', stage: 'Chapel', status: 'Sold out' },
+    { time: '20:15', artist: 'Osei & The Quiet', stage: 'Main Stage', status: 'On sale' },
+    { time: '21:00', artist: 'Glasshouse Choir', stage: 'Warehouse', status: 'On sale' },
+    { time: '22:00', artist: 'Paper Satellites', stage: 'Garden', status: 'Free' },
+  ];
+
+  const statusTone: Record<string, string> = {
+    'Sold out': 'clay',
+    'On sale': 'grass',
+    Free: 'ink',
+  };
+
+  function initTableDemo(): void {
+    const table = document.querySelector<TableElement>('#table-demo');
+    if (table) {
+      table.columns = [
+        { key: 'time', heading: 'Time', width: '84px', sortable: true },
+        { key: 'artist', heading: 'Artist', sortable: true },
+        { key: 'stage', heading: 'Stage' },
+        {
+          key: 'status',
+          heading: 'Status',
+          render: (_row, value) => {
+            const badge = document.createElement('cm-badge');
+            badge.setAttribute('tone', statusTone[String(value)] ?? 'ink');
+            badge.setAttribute('variant', 'quiet');
+            badge.textContent = String(value);
+            return badge;
+          },
+        },
+      ];
+      table.rows = rows;
+    }
+
+    const status = document.querySelector<HTMLElement>('[data-table-sort-status]');
+    table?.addEventListener('cm-table-sort', (event) => {
+      const detail = (event as CustomEvent<{ key: string; direction: string }>).detail;
+      if (status) {
+        status.textContent =
+          detail.direction === 'none'
+            ? 'Sort cleared — original order restored.'
+            : `Sorted by ${detail.key} · ${detail.direction}.`;
+      }
+    });
+
+    const emptyTable = document.querySelector<TableElement>('#table-empty-demo');
+    if (emptyTable) {
+      emptyTable.columns = [
+        { key: 'time', heading: 'Time', width: '84px' },
+        { key: 'artist', heading: 'Artist' },
+        { key: 'stage', heading: 'Stage' },
+      ];
+      emptyTable.rows = [];
+    }
+  }
+
+  // Wait for hydration to release before mutating properties so Lit SSR stays quiet.
+  if (document.readyState === 'complete') initTableDemo();
+  else window.addEventListener('load', initTableDemo, { once: true });
+</script>
+
+<style>
+  .table-demo {
+    inline-size: 100%;
+  }
+
+  .table-demo__panel {
+    inline-size: 100%;
+    align-items: stretch;
+    padding: 22px;
+  }
+
+  .table-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .table-demo .demo-muted {
+    max-inline-size: 64ch;
+  }
+</style>

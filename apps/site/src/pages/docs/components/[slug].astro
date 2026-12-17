@@ -28,6 +28,10 @@ import 'cropmark/select';
 import 'cropmark/radio-group';
 import 'cropmark/textarea';
 import 'cropmark/callout';
+import 'cropmark/table';
+import 'cropmark/pagination';
+import 'cropmark/breadcrumbs';
+import 'cropmark/slider';
 
 export function getStaticPaths() {
   return COMPONENTS.map((doc, index) => ({
@@ -46,6 +50,8 @@ const previous = index > 0 ? COMPONENTS[index - 1] : undefined;
 const next = index < COMPONENTS.length - 1 ? COMPONENTS[index + 1] : undefined;
 const path = `/docs/components/${doc.slug}`;
 const title = `${doc.name} — Cropmark`;
+const exampleLang = doc.exampleLang ?? (doc.slug === 'toast' ? 'js' : 'html');
+const exampleLabel = exampleLang === 'js' ? 'JavaScript' : 'HTML';
 ---
 
 <Layout title={title} description={doc.summary} themeToggle>
@@ -61,7 +67,7 @@ const title = `${doc.name} — Cropmark`;
 
     <section class="docs-section" id="usage">
       <h2>Usage</h2>
-      <CodeBlock code={doc.example} lang={doc.slug === 'toast' ? 'js' : 'html'} label={doc.slug === 'toast' ? 'JavaScript' : 'HTML'} />
+      <CodeBlock code={doc.example} lang={exampleLang} label={exampleLabel} />
     </section>
 
     <section class="docs-section" id="api">
@@ -243,4 +249,8 @@ const title = `${doc.name} — Cropmark`;
   import 'cropmark/radio-group';
   import 'cropmark/textarea';
   import 'cropmark/callout';
+  import 'cropmark/table';
+  import 'cropmark/pagination';
+  import 'cropmark/breadcrumbs';
+  import 'cropmark/slider';
 </script>

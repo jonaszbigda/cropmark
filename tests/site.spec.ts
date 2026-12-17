@@ -19,7 +19,7 @@ test.describe('landing page', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('h1')).toContainText('CUT THE');
-    await expect(page.locator('.part')).toHaveCount(8);
+    await expect(page.locator('.part')).toHaveCount(9);
     await expect(page.locator('[defer-hydration]')).toHaveCount(0);
 
     // Tabs switch panels.
@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'callout', 'input', 'checkbox', 'switch', 'select', 'radio-group', 'textarea', 'tabs', 'accordion', 'menu', 'dialog', 'tooltip', 'toast'];
+  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'table', 'callout', 'input', 'checkbox', 'switch', 'select', 'radio-group', 'textarea', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'tooltip', 'toast'];
 
-  test('all eighteen pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all twenty-two pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -443,6 +443,159 @@ test.describe('forms completion and callouts', () => {
     await page.locator('#dismissible-callout [part="close"]').click();
     await expect(page.locator('#dismissible-callout')).toHaveCount(0);
     expect(await page.evaluate(() => (window as unknown as { __callouts: string[] }).__callouts)).toEqual(['dismiss']);
+  });
+});
+
+test.describe('data, navigation and slider', () => {
+  test('table renders semantic rows, custom cells, sorting and empty state', async ({ page }) => {
+    await page.goto('/docs/components/table/', { waitUntil: 'networkidle' });
+    const table = page.locator('#table-demo');
+
+    await expect(table.locator('caption')).toHaveText('Festival line-up / Day 2');
+    await expect(table.locator('thead th')).toHaveText(['Time', 'Artist', 'Stage', 'Status']);
+    await expect(table.locator('tbody tr')).toHaveCount(6);
+    await expect(table.locator('tbody cm-badge')).toHaveCount(6);
+    await expect(table.locator('tbody tr').first().locator('td')).toHaveText(['18:00', 'Mara Vane', 'Main Stage', 'Sold out']);
+
+    const sortStatus = page.locator('[data-table-sort-status]');
+    const artistSort = table.locator('[part="sort"]', { hasText: 'Artist' });
+    await artistSort.click();
+    await expect(table.locator('tbody tr').first().locator('td').nth(1)).toHaveText('Glasshouse Choir');
+    await expect(artistSort.locator('xpath=ancestor::th')).toHaveAttribute('aria-sort', 'ascending');
+    await expect(sortStatus).toHaveText('Sorted by artist · ascending.');
+
+    await artistSort.click();
+    await expect(table.locator('tbody tr').first().locator('td').nth(1)).toHaveText('The Long Rooms');
+    await expect(artistSort.locator('xpath=ancestor::th')).toHaveAttribute('aria-sort', 'descending');
+    await expect(sortStatus).toHaveText('Sorted by artist · descending.');
+
+    await artistSort.click();
+    await expect(table.locator('tbody tr').first().locator('td').nth(1)).toHaveText('Mara Vane');
+    await expect(artistSort.locator('xpath=ancestor::th')).not.toHaveAttribute('aria-sort');
+    await expect(sortStatus).toHaveText('Sort cleared — original order restored.');
+
+    const emptyTable = page.locator('#table-empty-demo');
+    await expect(emptyTable.locator('[part="empty"]')).toHaveText('No late additions yet.');
+    await expect(emptyTable.locator('tbody tr')).toHaveCount(1);
+  });
+
+  test('pagination changes pages, emits details, clamps values and collapses ranges', async ({ page }) => {
+    await page.goto('/docs/components/pagination/', { waitUntil: 'networkidle' });
+    const basic = page.locator('#pagination-basic');
+    const status = page.locator('[data-pagination-status]');
+
+    await expect(basic).toHaveJSProperty('page', 1);
+    await expect(basic).toHaveJSProperty('pages', 5);
+    await expect(basic.locator('[part="prev"]')).toBeDisabled();
+    await expect(basic.locator('[part="next"]')).toBeEnabled();
+    await expect(basic.locator('[part~="button"]')).toHaveCount(5);
+    await expect(basic.locator('[part~="current"]')).toHaveText('1');
+    await expect(basic.locator('[part~="current"]')).toHaveAttribute('aria-current', 'page');
+
+    await page.evaluate(() => {
+      const target = window as unknown as { __pages: Array<{ page: number; previousPage: number }> };
+      target.__pages = [];
+      document.querySelector('#pagination-basic')?.addEventListener('cm-page-change', (event) => {
+        target.__pages.push((event as CustomEvent<{ page: number; previousPage: number }>).detail);
+      });
+    });
+
+    await basic.locator('[part="button"]', { hasText: '3' }).click();
+    await expect(basic).toHaveJSProperty('page', 3);
+    await expect(basic.locator('[part~="current"]')).toHaveText('3');
+    await expect(status).toHaveText('Page 3 of 5.');
+    expect(await page.evaluate(() => (window as unknown as { __pages: Array<{ page: number; previousPage: number }> }).__pages)).toEqual([
+      { page: 3, previousPage: 1 },
+    ]);
+
+    await basic.locator('[part="next"]').click();
+    await expect(basic).toHaveJSProperty('page', 4);
+    await basic.locator('[part="prev"]').click();
+    await expect(basic).toHaveJSProperty('page', 3);
+
+    // Programmatic values clamp without emitting another event.
+    await basic.evaluate((element) => {
+      const pagination = element as HTMLElement & { page: number };
+      pagination.page = 99;
+    });
+    await expect(basic).toHaveJSProperty('page', 5);
+    await expect(basic.locator('[part="next"]')).toBeDisabled();
+    expect(await page.evaluate(() => (window as unknown as { __pages: unknown[] }).__pages.length)).toBe(3);
+
+    const long = page.locator('#pagination-long');
+    await expect(long.locator('[part~="button"]')).toHaveCount(5);
+    await expect(long.locator('[part="ellipsis"]')).toHaveCount(2);
+    await expect(long.locator('[part~="current"]')).toHaveText('10');
+    await long.locator('[part~="button"]', { hasText: '20' }).click();
+    await expect(long).toHaveJSProperty('page', 20);
+    await expect(long.locator('[part~="button"]')).toHaveCount(5);
+    await expect(long.locator('[part="ellipsis"]')).toHaveCount(1);
+    await expect(long.locator('[part="next"]')).toBeDisabled();
+  });
+
+  test('breadcrumbs mark the current item and hide the trailing separator', async ({ page }) => {
+    await page.goto('/docs/components/breadcrumbs/', { waitUntil: 'networkidle' });
+    const crumbs = page.locator('#breadcrumbs-demo');
+    const items = crumbs.locator('cm-breadcrumb');
+
+    await expect(crumbs.locator('nav')).toHaveAttribute('aria-label', 'Breadcrumb');
+    await expect(items).toHaveCount(4);
+    await expect(items.nth(0).locator('[part="link"]')).toHaveAttribute('href', '#home');
+    await expect(items.nth(1).locator('[part="link"]')).toHaveAttribute('href', '#docs');
+    await expect(items.nth(2).locator('[part="link"]')).toHaveAttribute('href', '#components');
+    await expect(items.nth(3).locator('[part="link"]')).toHaveCount(0);
+    await expect(items.nth(3).locator('[part="current"]')).toHaveAttribute('aria-current', 'page');
+    await expect(items.nth(3)).toContainText('Breadcrumbs');
+    await expect(items.nth(0).locator('[part="separator"]')).toBeVisible();
+    await expect(items.nth(3).locator('[part="separator"]')).toBeHidden();
+  });
+
+  test('slider updates its value and output, is form-associated and resets', async ({ page }) => {
+    await page.goto('/docs/components/slider/', { waitUntil: 'networkidle' });
+    const basic = page.locator('#slider-basic');
+    const control = basic.locator('input');
+
+    await expect(basic).toHaveJSProperty('value', 68);
+    await expect(basic.locator('[part="value"]')).toHaveText('68%');
+    await expect(control).toHaveValue('68');
+
+    await control.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(basic).toHaveJSProperty('value', 69);
+    await expect(basic.locator('[part="value"]')).toHaveText('69%');
+    await expect(page.locator('[data-slider-readout]')).toHaveText('Value: 69%');
+
+    const errorSlider = page.locator('.demo-panel cm-slider').nth(1);
+    await expect(errorSlider.locator('[part="error"]')).toBeVisible();
+    await expect(errorSlider.locator('input')).toHaveAttribute('aria-invalid', 'true');
+
+    const disabledSlider = page.locator('.demo-panel cm-slider').nth(2);
+    await expect(disabledSlider.locator('input')).toBeDisabled();
+
+    // Programmatic values clamp to min / max.
+    await basic.evaluate((element) => {
+      (element as HTMLElement & { value: number }).value = 150;
+    });
+    await expect(basic).toHaveJSProperty('value', 100);
+    await expect(basic.locator('[part="value"]')).toHaveText('100%');
+
+    const form = page.locator('#slider-form-demo');
+    const field = page.locator('#slider-form-field');
+    const status = page.locator('[data-slider-form-status]');
+    await expect(field).toHaveJSProperty('value', 50);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('capacity'))).toBe('50');
+
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: 50.');
+
+    await field.locator('input').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(field).toHaveJSProperty('value', 51);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('capacity'))).toBe('51');
+
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(field).toHaveJSProperty('value', 50);
+    await expect(status).toHaveText('Reset: 50.');
   });
 });
 

@@ -62,6 +62,7 @@ test('tokens: surface outlines are off by default and edges are configurable', (
   assert.match(css, /--cm-menu-edge:\s*2px;/);
   assert.match(css, /--cm-select-edge:\s*2px;/);
   assert.match(css, /--cm-callout-edge:\s*4px;/);
+  assert.match(css, /--cm-table-edge:\s*2px;/);
 });
 
 test('tokens: components consume the configurable edge tokens', () => {
@@ -72,6 +73,7 @@ test('tokens: components consume the configurable edge tokens', () => {
   const accordion = readFileSync(resolve(root, 'src/components/accordion.ts'), 'utf8');
   const select = readFileSync(resolve(root, 'src/components/select.ts'), 'utf8');
   const callout = readFileSync(resolve(root, 'src/components/callout.ts'), 'utf8');
+  const table = readFileSync(resolve(root, 'src/components/table.ts'), 'utf8');
   assert.match(toast, /border:\s*var\(--cm-edge\) solid var\(--cm-edge-color\)/);
   assert.match(tile, /border:\s*var\(--cm-edge\) solid var\(--cm-edge-color\)/);
   assert.match(dialog, /var\(--cm-dialog-edge\)/);
@@ -79,6 +81,7 @@ test('tokens: components consume the configurable edge tokens', () => {
   assert.match(accordion, /var\(--cm-accordion-edge\)/);
   assert.match(select, /var\(--cm-select-edge\)/);
   assert.match(callout, /var\(--cm-callout-edge\)/);
+  assert.match(table, /var\(--cm-table-edge\)/);
 });
 
 test('tokens: all eight tones define the full contract', () => {

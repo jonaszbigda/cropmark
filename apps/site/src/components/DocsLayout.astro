@@ -1,5 +1,6 @@
 ---
 import DocsSidebar from './DocsSidebar.astro';
+import 'cropmark/breadcrumbs';
 
 interface Props {
   path: string;
@@ -19,23 +20,19 @@ const isComponent = path.startsWith('/docs/components/');
 <div class="docs-page">
   <header class="docs-hero" data-tone="ink">
     <div class="docs-hero__inner shell">
-      <nav class="docs-hero__crumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        {isRoot ? <span aria-current="page">Docs</span> : <a href="/docs">Docs</a>}
-        {!isRoot && (
-          <>
-            <span aria-hidden="true">/</span>
-            {isIndex || isComponent ? <a href="/docs/components">Components</a> : <span>Guide</span>}
-          </>
-        )}
-        {isComponent && (
-          <>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{title}</span>
-          </>
-        )}
-      </nav>
+      <cm-breadcrumbs label="Breadcrumb" class="docs-hero__crumb">
+        <cm-breadcrumb href="/">Home</cm-breadcrumb>
+        {isRoot ? <cm-breadcrumb current>Docs</cm-breadcrumb> : <cm-breadcrumb href="/docs">Docs</cm-breadcrumb>}
+        {
+          !isRoot &&
+            (isIndex || isComponent ? (
+              <cm-breadcrumb href="/docs/components">Components</cm-breadcrumb>
+            ) : (
+              <cm-breadcrumb>Guide</cm-breadcrumb>
+            ))
+        }
+        {isComponent && <cm-breadcrumb current>{title}</cm-breadcrumb>}
+      </cm-breadcrumbs>
 
       <div class="docs-hero__grid">
         <div>

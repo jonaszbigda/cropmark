@@ -66,8 +66,8 @@ try {
   await page.waitForTimeout(150);
 
   await page.locator('.hero').screenshot({ path: resolve(outputDir, 'hero.png') });
-  // Element screenshots scroll the grid under the sticky header; hide it for a clean grid shot.
-  await page.addStyleTag({ content: '.site-header { display: none !important; }' });
+  // Element screenshots scroll the grid under the sticky header; hide fixed chrome for a clean grid shot.
+  await page.addStyleTag({ content: '.site-header, .skip-link { display: none !important; }' });
   await page.locator('.parts__grid').screenshot({ path: resolve(outputDir, 'live-parts.png') });
 
   console.log('Captured README screenshots:');

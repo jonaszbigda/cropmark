@@ -55,6 +55,7 @@
   --cm-menu-edge: 2px;
   --cm-select-edge: 2px;
   --cm-callout-edge: 4px;
+  --cm-table-edge: 2px;
 
   /* Motion: a switch, not a bounce */
   --cm-dur-fast: 90ms;

@@ -26,6 +26,10 @@ const COMPONENTS = [
   'radio-group',
   'textarea',
   'callout',
+  'table',
+  'pagination',
+  'breadcrumbs',
+  'slider',
 ];
 
 test('package: every component has its own export entry and built module', () => {

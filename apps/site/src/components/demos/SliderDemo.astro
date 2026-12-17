@@ -1,0 +1,118 @@
+<div class="demo-grid slider-demo__grid">
+  <div class="demo-panel slider-demo__panel">
+    <p class="demo-label">PAPER · LIVE VALUE + SUFFIX</p>
+    <cm-slider
+      id="slider-basic"
+      label="Stage capacity"
+      name="capacity"
+      value="68"
+      min="0"
+      max="100"
+      step="1"
+      suffix="%"
+      hint="Drag or use the arrow keys."
+    ></cm-slider>
+    <p class="demo-muted" data-slider-readout>Value: 68%</p>
+  </div>
+
+  <div class="demo-panel slider-demo__panel">
+    <p class="demo-label">ERROR + DISABLED</p>
+    <cm-slider
+      label="Late-room capacity"
+      name="late"
+      value="96"
+      suffix="%"
+      error="Capacity cannot exceed the fire limit."
+    ></cm-slider>
+    <cm-slider
+      label="Presale allocation"
+      name="presale"
+      value="25"
+      suffix="%"
+      disabled
+      hint="Set by the box office."
+    ></cm-slider>
+  </div>
+</div>
+
+<div class="demo-panel slider-demo__form">
+  <p class="demo-label">FORM-ASSOCIATED + RESET</p>
+  <form id="slider-form-demo" class="demo-row slider-demo__form-row">
+    <cm-slider
+      id="slider-form-field"
+      label="Capacity"
+      name="capacity"
+      value="50"
+      min="0"
+      max="100"
+      step="1"
+      suffix="%"
+      hint="Submitted as a numeric string."
+    ></cm-slider>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-slider-form-status>Submit or reset to see the form value.</span>
+  </form>
+</div>
+
+<script>
+  const basic = document.querySelector<HTMLElement & { value: number }>('#slider-basic');
+  const readout = document.querySelector<HTMLElement>('[data-slider-readout]');
+  basic?.addEventListener('input', () => {
+    if (readout) readout.textContent = `Value: ${basic.value}%`;
+  });
+
+  const form = document.getElementById('slider-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-slider-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const capacity = String(new FormData(form).get('capacity') ?? '');
+    if (status) status.textContent = `Submitted: ${capacity}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      const capacity = String(new FormData(form).get('capacity') ?? '');
+      if (status) status.textContent = `Reset: ${capacity}.`;
+    }, 0);
+  });
+</script>
+
+<style>
+  .slider-demo__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+
+  .slider-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .slider-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .slider-demo__panel cm-slider + cm-slider {
+    margin-block-start: 18px;
+  }
+
+  .slider-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .slider-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .slider-demo__form-row cm-slider {
+    inline-size: min(320px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .slider-demo__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

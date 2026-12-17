@@ -19,6 +19,10 @@ import 'cropmark/select';
 import 'cropmark/radio-group';
 import 'cropmark/textarea';
 import 'cropmark/callout';
+import 'cropmark/table';
+import 'cropmark/pagination';
+import 'cropmark/breadcrumbs';
+import 'cropmark/slider';
 
 const installSnippet = `npm install cropmark`;
 
@@ -49,8 +53,8 @@ const palette = [
   <section class="hero" data-tone="ink">
     <div class="hero__inner shell">
       <div class="hero__meta">
-        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.2.0</span>
-        <span class="hero__meta-right">18 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
+        <span class="kicker"><CropMark size={14} stroke={2.8} /> UI LIBRARY / V0.3.0</span>
+        <span class="hero__meta-right">22 COMPONENTS · 0PX RADIUS · 4PX GUTTERS</span>
       </div>
 
       <h1 class="hero__title display">
@@ -78,7 +82,7 @@ const palette = [
               <span class="kicker">01 <span class="dim">/ INSTALL</span></span>
               <cm-badge variant="outline">ESM</cm-badge>
             </div>
-            <p class="install-tile__label">One package. Eighteen parts. Import only the ones you use.</p>
+            <p class="install-tile__label">One package. Twenty-two parts. Import only the ones you use.</p>
             <div class="install-tile__cmd">
               <code>npm install cropmark</code>
               <cm-button variant="solid" size="md" data-copy-text="npm install cropmark">
@@ -151,10 +155,10 @@ const palette = [
         </div>
         <div class="parts__head-copy">
           <p class="lead">
-            Eighteen components, all built on the same rectangle. Poke at the ones below — the selects, radios, toggles,
-            tabs and menu are the real thing.
+            Twenty-two components, all built on the same rectangle. Poke at the ones below — the tables, selects, radios,
+            toggles, tabs and menu are the real thing.
           </p>
-          <a class="text-link" href="/docs/components">Browse all 18 parts <Icon name="arrow-right" size={15} /></a>
+          <a class="text-link" href="/docs/components">Browse all 22 parts <Icon name="arrow-right" size={15} /></a>
         </div>
       </div>
 
@@ -338,6 +342,32 @@ const palette = [
             </div>
           </div>
         </cm-tile>
+
+        <cm-tile tone="sky" class="part part--data">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">TABLE / PAGINATION / BREADCRUMBS / SLIDER</span>
+              <h3 class="part__title">Data, pages and a square thumb.</h3>
+              <p class="part__desc">
+                A real semantic data table, page controls, a tone-aware breadcrumb trail and a form-associated range.
+              </p>
+            </div>
+            <div class="part__data-grid">
+              <div class="part__data-table">
+                <cm-table id="landing-table" label="Festival stages"></cm-table>
+                <cm-pagination page="1" pages="5" label="Stage pages"></cm-pagination>
+              </div>
+              <div class="part__data-controls">
+                <cm-breadcrumbs label="Breadcrumb">
+                  <cm-breadcrumb href="/">Home</cm-breadcrumb>
+                  <cm-breadcrumb href="/docs/components">Components</cm-breadcrumb>
+                  <cm-breadcrumb current>Table</cm-breadcrumb>
+                </cm-breadcrumbs>
+                <cm-slider label="Tickets sold" name="landing-sold" value="92" suffix="%"></cm-slider>
+              </div>
+            </div>
+          </div>
+        </cm-tile>
       </div>
 
       <cm-dialog
@@ -381,7 +411,7 @@ const palette = [
             <cm-stat value="1" label="runtime dependency" note="Lit 3. That is the entire list." size="md"></cm-stat>
           </cm-tile>
           <cm-tile variant="quiet" class="fact">
-            <cm-stat value="18" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
+            <cm-stat value="22" label="entry points" note="Import cropmark/button, nothing else." size="md"></cm-stat>
           </cm-tile>
           <cm-tile variant="quiet" class="fact">
             <cm-stat value="100%" label="self-contained styles" note="Shadow DOM keeps your CSS out of ours." size="md"></cm-stat>
@@ -397,7 +427,7 @@ const palette = [
       <div class="build__foot">
         <p>
           <span class="kicker">TREE-SHAKING</span>
-          <span>Eighteen entry points in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
+          <span>Twenty-two entry points in the package. Import one part and the rest never enter the graph. A build-time check keeps it that way.</span>
         </p>
         <a class="text-link text-link--paper" href="/docs#tree-shaking">Read the build notes <Icon name="arrow-right" size={15} /></a>
       </div>
@@ -487,6 +517,34 @@ const palette = [
   import 'cropmark/radio-group';
   import 'cropmark/textarea';
   import 'cropmark/callout';
+  import 'cropmark/table';
+  import 'cropmark/pagination';
+  import 'cropmark/breadcrumbs';
+  import 'cropmark/slider';
+
+  function initLandingTable(): void {
+    const landingTable = document.querySelector<
+      HTMLElement & {
+        columns: Array<{ key: string; heading?: string; width?: string; align?: 'start' | 'center' | 'end'; sortable?: boolean }>;
+        rows: Array<Record<string, string>>;
+      }
+    >('#landing-table');
+    if (!landingTable) return;
+    landingTable.columns = [
+      { key: 'stage', heading: 'Stage', sortable: true },
+      { key: 'capacity', heading: 'Capacity', align: 'end' },
+      { key: 'sold', heading: 'Sold', align: 'end', width: '70px' },
+    ];
+    landingTable.rows = [
+      { stage: 'Main Stage', capacity: '5,000', sold: '96%' },
+      { stage: 'Harbour', capacity: '2,500', sold: '88%' },
+      { stage: 'Chapel', capacity: '1,000', sold: '100%' },
+    ];
+  }
+
+  // Wait for hydration to release before mutating properties so Lit SSR stays quiet.
+  if (document.readyState === 'complete') initLandingTable();
+  else window.addEventListener('load', initLandingTable, { once: true });
 
   const forms = document.querySelectorAll<HTMLFormElement>('[data-demo-form]');
   for (const form of forms) {
@@ -830,11 +888,40 @@ const palette = [
     grid-column: span 6;
   }
 
+  .part--data {
+    grid-column: span 12;
+  }
+
   .part__columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     align-items: start;
+  }
+
+  .part__data-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .part__data-table {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-inline-size: 0;
+  }
+
+  .part__data-table :global(cm-table) {
+    --cm-table-min-width: 420px;
+  }
+
+  .part__data-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-inline-size: 0;
   }
 
   .part__inner {
@@ -1164,6 +1251,10 @@ const palette = [
       grid-column: span 6;
     }
 
+    .part__data-grid {
+      grid-template-columns: 1fr;
+    }
+
     .build__grid {
       grid-template-columns: 1fr;
     }
@@ -1243,7 +1334,8 @@ const palette = [
     .part--form,
     .part--menu,
     .part--select,
-    .part--callout {
+    .part--callout,
+    .part--data {
       grid-column: span 12;
       min-block-size: 0;
     }

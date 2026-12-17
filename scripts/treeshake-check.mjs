@@ -20,6 +20,10 @@ const cases = [
   { name: 'radio', source: "import 'cropmark/radio-group';", tag: 'cm-radio-group', required: ['cm-radio'], forbidden: ['cm-select', 'cm-button', 'cm-checkbox', 'cm-dialog'] },
   { name: 'textarea', source: "import 'cropmark/textarea';", tag: 'cm-textarea', forbidden: ['cm-input', 'cm-select', 'cm-button', 'cm-dialog'] },
   { name: 'callout', source: "import 'cropmark/callout';", tag: 'cm-callout', forbidden: ['cm-toast', 'cm-tile', 'cm-button', 'cm-dialog'] },
+  { name: 'table', source: "import 'cropmark/table';", tag: 'cm-table', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-pagination', 'cm-menu'] },
+  { name: 'pager', source: "import 'cropmark/pagination';", tag: 'cm-pagination', forbidden: ['cm-table', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-breadcrumbs'] },
+  { name: 'crumbs', source: "import 'cropmark/breadcrumbs';", tag: 'cm-breadcrumbs', required: ['cm-breadcrumb'], forbidden: ['cm-tabs', 'cm-menu', 'cm-pagination', 'cm-button'] },
+  { name: 'slider', source: "import 'cropmark/slider';", tag: 'cm-slider', forbidden: ['cm-input', 'cm-select', 'cm-button', 'cm-dialog'] },
   { name: 'marks', source: "import 'cropmark/cropmarks';", tag: 'cm-cropmarks', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast'] },
 ];
 

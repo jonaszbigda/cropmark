@@ -35,6 +35,7 @@ export interface ComponentDoc {
   category: CategoryId;
   summary: string;
   example: string;
+  exampleLang?: 'html' | 'js';
   attrs: AttrDoc[];
   slots: SlotDoc[];
   events: EventDoc[];
@@ -178,6 +179,58 @@ export const COMPONENTS: ComponentDoc[] = [
     parts: ['base', 'fill'],
     keyboard: ['Non-interactive. Exposed as role="progressbar" with aria-valuemin, aria-valuemax and aria-valuenow.'],
     notes: ['The filled line uses the current tone foreground; the track is a 6px line in its quiet colour.', 'Width is simply value ÷ max. There are no segment options and no indeterminate state in 0.1.', 'Set --cm-gradient on the progress element to fill the bar with a gradient.'],
+  },
+  {
+    slug: 'table',
+    name: 'Table',
+    tag: '<cm-table>',
+    category: 'display',
+    summary: 'A flat data table rendered as a real semantic table inside shadow DOM. Columns and rows are plain properties; sorting and custom cell rendering are built in.',
+    example: `import 'cropmark/table';
+
+const table = document.querySelector('cm-table');
+
+table.columns = [
+  { key: 'time', heading: 'Time', width: '84px' },
+  { key: 'artist', heading: 'Artist', sortable: true },
+  { key: 'stage', heading: 'Stage' },
+  {
+    key: 'status',
+    heading: 'Status',
+    render: (row, value) => {
+      const badge = document.createElement('cm-badge');
+      badge.setAttribute('tone', value === 'Sold out' ? 'clay' : 'grass');
+      badge.setAttribute('variant', 'quiet');
+      badge.textContent = String(value);
+      return badge;
+    },
+  },
+];
+
+table.rows = [
+  { time: '18:00', artist: 'Mara Vane', stage: 'Main Stage', status: 'Sold out' },
+  { time: '19:30', artist: 'Kite Theory', stage: 'Harbour', status: 'On sale' },
+  { time: '20:15', artist: 'Osei & The Quiet', stage: 'Main Stage', status: 'On sale' },
+];
+
+table.addEventListener('cm-table-sort', (event) => {
+  console.log(event.detail); // { key: 'artist', direction: 'ascending' }
+});`,
+    exampleLang: 'js',
+    attrs: [
+      { name: 'columns (property)', type: 'TableColumn[]', default: '[]', description: 'Column definitions: key, heading, align, width, sortable, render(row, value) and sortValue(row).' },
+      { name: 'rows (property)', type: 'TableRow[]', default: '[]', description: 'Row objects keyed by column key. Assign a new array to update the table.' },
+      { name: 'caption', type: 'string', default: '—', description: 'Visible caption above the table. Also names the table for assistive tech.' },
+      { name: 'label', type: 'string', default: '—', description: 'Accessible name when there is no caption; labels the scrollable region.' },
+      { name: 'empty', type: 'string', default: '"No rows."', description: 'Text shown when rows is empty.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'cm-table-sort', detail: '{ key: string, direction: "ascending" | "descending" | "none" }', description: 'Fires when a sortable column button changes the sort.' },
+    ],
+    parts: ['wrapper', 'table', 'caption', 'thead', 'tbody', 'header', 'row', 'cell', 'sort', 'empty'],
+    keyboard: ['Sortable column headers are native buttons: Tab to focus; Enter or Space cycles ascending → descending → none.', 'The wrapper is a focusable scroll region, so wide tables scroll horizontally with arrow keys once focused.'],
+    notes: ['The table renders real <table>, <thead>, <tbody>, <th scope="col"> and <td> elements inside shadow DOM — semantic table markup without a data-grid dependency.', 'columns and rows are properties rather than attributes so render functions and rich row objects stay in JavaScript. Set them after selecting the element.', 'Built-in sorting is stable and numeric-aware. Use sortValue(row) for custom ordering and render(row, value) to return a string, Lit template or DOM node such as <cm-badge>.', 'The top rules follow --cm-table-edge (default 2px). Set --cm-table-min-width (default 560px) on an instance to change when the wrapper scrolls horizontally.'],
   },
   {
     slug: 'callout',
@@ -418,6 +471,72 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['Form-associated through ElementInternals: it submits with a surrounding form, supports required, and resets with form.reset().', 'Vertical resize is enabled by default; disabled textareas cannot be resized.', 'Set error="…" to show an error state linked with aria-describedby and aria-invalid.'],
   },
   {
+    slug: 'slider',
+    name: 'Slider',
+    tag: '<cm-slider>',
+    category: 'forms',
+    summary: 'A form-associated range slider with a flat 6px track, square thumb and a live value readout.',
+    example: `<form>
+  <cm-slider
+    label="Stage capacity"
+    name="capacity"
+    value="68"
+    min="0"
+    max="100"
+    step="1"
+    suffix="%"
+    hint="How full should the stage be?"
+  ></cm-slider>
+  <cm-button variant="solid" type="submit">Save capacity</cm-button>
+</form>`,
+    attrs: [
+      { name: 'name / value', type: 'string / number', default: '"" / 0', description: 'Form field name and current value, clamped between min and max.' },
+      { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'Native range bounds and step size.' },
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label rendered above the control, or an accessible name when no label is shown.' },
+      { name: 'suffix', type: 'string', default: '""', description: 'Appended to the live value readout, for example "%" or " seats".' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the slider.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires continuously as the value changes. Bubbles and crosses the shadow boundary.' },
+      { name: 'change', detail: 'Event', description: 'Fires when the value is committed.' },
+    ],
+    methods: [
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows the browser validation bubble anchored to the control.' },
+    ],
+    parts: ['field', 'label', 'value', 'control', 'hint', 'error'],
+    keyboard: ['Native range keys: Arrow Left or Down decreases by step; Arrow Right or Up increases by step.', 'Home and End jump to min and max; Page Up and Page Down move in larger steps.', 'Tab moves focus; the focus ring is a 2px square outline around the control.'],
+    notes: ['Form-associated through ElementInternals: it submits its value with a surrounding form, resets with form.reset() and participates in validation.', 'Value is clamped between min and max, including when set programmatically.', 'The track fill is a hard two-colour stop over the quiet track — a functional meter, not the opt-in decorative gradient. Error state turns the fill clay.', 'The thumb is a 20px square with a 2px surface-coloured border so it stays legible on the 6px track.'],
+  },
+  {
+    slug: 'breadcrumbs',
+    name: 'Breadcrumbs',
+    tag: '<cm-breadcrumbs>',
+    category: 'navigation',
+    summary: 'An accessible breadcrumb trail built from cm-breadcrumb items. Slash separators sit between items and the current item is marked for assistive tech.',
+    example: `<cm-breadcrumbs label="Breadcrumb">
+  <cm-breadcrumb href="/">Home</cm-breadcrumb>
+  <cm-breadcrumb href="/docs">Docs</cm-breadcrumb>
+  <cm-breadcrumb href="/docs/components">Components</cm-breadcrumb>
+  <cm-breadcrumb current>Breadcrumbs</cm-breadcrumb>
+</cm-breadcrumbs>`,
+    attrs: [
+      { name: 'label', type: 'string', default: '"Breadcrumb"', description: 'On cm-breadcrumbs: accessible label for the nav landmark.' },
+      { name: 'href', type: 'string', default: '—', description: 'On cm-breadcrumb: link target. Renders an anchor unless the item is current.' },
+      { name: 'current', type: 'boolean', default: 'false', description: 'On cm-breadcrumb: marks the current page with aria-current="page" and renders plain text.' },
+    ],
+    slots: [
+      { name: 'default (cm-breadcrumbs)', description: 'cm-breadcrumb children.' },
+      { name: 'default (cm-breadcrumb)', description: 'The item label text or inline content.' },
+    ],
+    events: [],
+    parts: ['base', 'list', 'link', 'current', 'separator'],
+    keyboard: ['Links use native anchor behaviour: Tab to focus, Enter to follow.', 'The current item is plain text and not focusable.'],
+    notes: ['The entry cropmark/breadcrumbs registers both cm-breadcrumbs and cm-breadcrumb.', 'The trail is a labelled navigation landmark; links keep native anchor semantics, the current item is plain text with aria-current="page", and separators are aria-hidden with the last one hidden.', 'It inherits the current tone: links use currentColor, hover/focus use --cm-tone-focus and the slash separator uses --cm-tone-muted.'],
+  },
+  {
     slug: 'tabs',
     name: 'Tabs',
     tag: '<cm-tabs>',
@@ -503,6 +622,33 @@ export const COMPONENTS: ComponentDoc[] = [
     parts: ['trigger', 'panel'],
     keyboard: ['Enter, Space or Arrow Down on the trigger opens the menu and focuses the first item; Arrow Up focuses the last.', 'Arrow Up / Down cycles items; Home / End jump to the ends; typing letters jumps by label.', 'Escape closes and returns focus to the trigger. Tab closes and moves on.'],
     notes: ['Separators: use role="separator" on an hr or a div.', 'The popover API is required for top-layer placement; without it the panel falls back to a fixed-position panel.', 'The panel border is controlled by --cm-menu-edge (default 2px). Set it to 0px if you want no outline and are placing the menu over a contrasting surface.', 'The panel and the solid / accent triggers paint --cm-gradient when one is set on them.'],
+  },
+  {
+    slug: 'pagination',
+    name: 'Pagination',
+    tag: '<cm-pagination>',
+    category: 'navigation',
+    summary: 'Square page navigation with previous / next controls, compact ellipses for long ranges and a cm-page-change event.',
+    example: `<cm-pagination id="lineup-pages" page="1" pages="8" label="Line-up pages"></cm-pagination>
+
+<script type="module">
+  const pagination = document.querySelector('#lineup-pages');
+  pagination.addEventListener('cm-page-change', (event) => {
+    console.log(event.detail); // { page: 2, previousPage: 1 }
+  });
+</script>`,
+    attrs: [
+      { name: 'page', type: 'number', default: '1', description: 'Current page (1-based). Clamped between 1 and pages and reflected to the attribute.' },
+      { name: 'pages', type: 'number', default: '1', description: 'Total number of pages.' },
+      { name: 'label', type: 'string', default: '"Pagination"', description: 'Accessible label for the nav landmark.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'cm-page-change', detail: '{ page: number, previousPage: number }', description: 'Fires when the user selects a different page.' },
+    ],
+    parts: ['base', 'prev', 'next', 'button', 'current', 'ellipsis'],
+    keyboard: ['Native buttons: Tab moves focus; Enter or Space activates the focused page, previous or next button.', 'Previous and next are disabled at the first and last page.'],
+    notes: ['Page numbers collapse into ellipses when there are more than seven pages, always keeping the first, last, current page and its immediate neighbours.', 'Setting page programmatically clamps it into range and does not fire cm-page-change; only user activation emits the event.', 'Page buttons and arrows are at least 44×44px; the current page uses the tone strong inverted pair.'],
   },
   {
     slug: 'dialog',

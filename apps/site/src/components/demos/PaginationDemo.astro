@@ -1,0 +1,46 @@
+<div class="demo-stack pagination-demo">
+  <div class="demo-panel pagination-demo__panel">
+    <p class="demo-label">PAPER · FIVE PAGES</p>
+    <cm-pagination id="pagination-basic" page="1" pages="5" label="Programme pages"></cm-pagination>
+    <p class="demo-muted" data-pagination-status>Page 1 of 5.</p>
+  </div>
+
+  <cm-tile tone="cobalt" class="pagination-demo__panel">
+    <p class="demo-label">INSIDE COBALT · 20 PAGES WITH ELLIPSES</p>
+    <cm-pagination id="pagination-long" page="10" pages="20" label="Line-up pages"></cm-pagination>
+  </cm-tile>
+</div>
+
+<script>
+  const basic = document.querySelector<HTMLElement & { page: number; pages: number }>('#pagination-basic');
+  const status = document.querySelector<HTMLElement>('[data-pagination-status]');
+
+  basic?.addEventListener('cm-page-change', (event) => {
+    const detail = (event as CustomEvent<{ page: number; previousPage: number }>).detail;
+    if (status) status.textContent = `Page ${detail.page} of ${basic.pages}.`;
+  });
+</script>
+
+<style>
+  .pagination-demo {
+    inline-size: 100%;
+    align-items: stretch;
+  }
+
+  .pagination-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .pagination-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .pagination-demo cm-pagination {
+    inline-size: 100%;
+  }
+
+  .pagination-demo p.demo-muted {
+    margin-block-start: 0;
+  }
+</style>

@@ -18,6 +18,7 @@ import 'cropmark/select';
 import 'cropmark/radio-group';
 import 'cropmark/textarea';
 import 'cropmark/callout';
+import 'cropmark/slider';
 import 'cropmark/cropmarks';
 
 const accents = [
@@ -245,6 +246,7 @@ const densities = [
                     <cm-badge variant="outline">ESM</cm-badge>
                   </div>
                 </div>
+                <cm-slider class="pv-form__wide" label="Stage capacity" name="pv-capacity" value="68" suffix="%"></cm-slider>
                 <cm-textarea class="pv-form__wide" label="Programme note" name="pv-note" rows="2" placeholder="Optional note."></cm-textarea>
                 <cm-callout class="pv-form__wide" heading="Preview note" tone="cobalt">
                   Tokens update every part live, including this callout.
@@ -315,6 +317,7 @@ const densities = [
   import 'cropmark/radio-group';
   import 'cropmark/textarea';
   import 'cropmark/callout';
+  import 'cropmark/slider';
   import 'cropmark/cropmarks';
 
   type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky' | 'custom';

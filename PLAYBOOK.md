@@ -52,7 +52,7 @@ npm run test:e2e
 ## 5. Publish
 
 - Commit the release changes and push to `main`.
-- Create and publish a GitHub release/tag (for example `v0.2.0`).
+- Create and publish a GitHub release/tag (for example `vX.Y.Z`).
 - `.github/workflows/publish.yml` publishes the package from a published GitHub release using npm Trusted Publishing
   (GitHub OIDC); no `NPM_TOKEN` secret is required.
 - After publishing, check the npm package page and the deployed site so the new README images, counts and docs pages are
