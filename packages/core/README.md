@@ -25,7 +25,6 @@ Cropmark is a small UI library ([`cropmark` on npm](https://www.npmjs.com/packag
 | `scripts/treeshake-check.mjs` | Builds one component import at a time and fails if another `cm-*` tag leaks into the output |
 | `PLAYBOOK.md` | Release checklist, including regenerating the README screenshots before every release |
 | `tests` | Playwright end-to-end and accessibility tests |
-| `refs` | Local visual references, ignored by git and not used by the site |
 
 ## Quick start
 
