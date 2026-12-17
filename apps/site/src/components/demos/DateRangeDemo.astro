@@ -1,0 +1,118 @@
+<div class="demo-grid demo-grid--2 date-range-demo">
+  <div class="demo-panel date-range-demo__panel">
+    <p class="demo-label">PAPER · LINKED CALENDARS</p>
+    <cm-date-range
+      id="date-range-demo"
+      label="Festival stay"
+      name="stay"
+      start="2026-12-18"
+      end="2026-12-22"
+      min="2026-12-01"
+      max="2027-12-31"
+      hint="Pick a start day, then an end day."
+    ></cm-date-range>
+    <p class="demo-muted" data-date-range-value>Selected: 2026-12-18 / 2026-12-22.</p>
+  </div>
+
+  <cm-tile tone="ink" class="date-range-demo__panel date-range-demo__tone">
+    <p class="demo-label">INK · ERROR + DISABLED</p>
+    <cm-date-range
+      label="Build window"
+      name="build"
+      min="2026-12-01"
+      max="2027-12-31"
+      start="2026-12-18"
+      end="2026-12-16"
+      error="End date must be on or after the start date."
+    ></cm-date-range>
+    <cm-date-range label="Members presale" name="presale" disabled hint="Set by the box office."></cm-date-range>
+  </cm-tile>
+</div>
+
+<div class="demo-panel date-range-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="date-range-form-demo" class="demo-row date-range-demo__form-row">
+    <cm-date-range
+      id="date-range-form-field"
+      label="Festival stay"
+      name="stay"
+      min="2026-12-01"
+      max="2027-12-31"
+      required
+      hint="Both dates are required."
+    ></cm-date-range>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-date-range-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const demo = document.querySelector<HTMLElement & { start: string; end: string }>('#date-range-demo');
+  const demoOutput = document.querySelector<HTMLElement>('[data-date-range-value]');
+  demo?.addEventListener('change', () => {
+    if (demoOutput) demoOutput.textContent = `Selected: ${demo.start || 'none'} / ${demo.end || 'none'}.`;
+  });
+
+  const form = document.getElementById('date-range-form-demo') as HTMLFormElement | null;
+  const field = document.querySelector<HTMLElement & { start: string; end: string }>('#date-range-form-field');
+  const status = document.querySelector<HTMLElement>('[data-date-range-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    if (status) status.textContent = `Submitted: ${String(data.get('stay-start') ?? '')} / ${String(data.get('stay-end') ?? '')}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      if (!status) return;
+      status.textContent =
+        field?.start && field?.end ? `Reset: ${field.start} / ${field.end}.` : 'Reset: no dates.';
+    }, 0);
+  });
+</script>
+
+<style>
+  .date-range-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .date-range-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .date-range-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .date-range-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .date-range-demo__tone .demo-label,
+  .date-range-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .date-range-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .date-range-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .date-range-demo__form-row cm-date-range {
+    inline-size: min(340px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .date-range-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

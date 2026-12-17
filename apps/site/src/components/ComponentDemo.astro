@@ -25,6 +25,10 @@ import ComboboxDemo from './demos/ComboboxDemo.astro';
 import DatePickerDemo from './demos/DatePickerDemo.astro';
 import PopoverDemo from './demos/PopoverDemo.astro';
 import DrawerDemo from './demos/DrawerDemo.astro';
+import AvatarDemo from './demos/AvatarDemo.astro';
+import NumberInputDemo from './demos/NumberInputDemo.astro';
+import FileUploadDemo from './demos/FileUploadDemo.astro';
+import DateRangeDemo from './demos/DateRangeDemo.astro';
 
 interface Props {
   slug: string;
@@ -65,5 +69,9 @@ const { slug } = Astro.props;
     {slug === 'date-picker' && <DatePickerDemo />}
     {slug === 'popover' && <PopoverDemo />}
     {slug === 'drawer' && <DrawerDemo />}
+    {slug === 'avatar' && <AvatarDemo />}
+    {slug === 'number-input' && <NumberInputDemo />}
+    {slug === 'file-upload' && <FileUploadDemo />}
+    {slug === 'date-range' && <DateRangeDemo />}
   </div>
 </div>

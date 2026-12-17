@@ -131,9 +131,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'button', 'badge', 'stat', 'progress', 'table', 'callout', 'input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'radio-group', 'textarea', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
+  const slugs = ['tile', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
 
-  test('all twenty-six pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all thirty pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -821,6 +821,251 @@ test.describe('combobox, date picker, popover and drawer', () => {
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __drawerEvents: string[] }).__drawerEvents))
       .toEqual(['open', 'close', 'open', 'close', 'open', 'close']);
+  });
+});
+
+test.describe('avatar, number input, file upload and date range', () => {
+  test('avatar derives initials, labels images and hides decorative blocks', async ({ page }) => {
+    await page.goto('/docs/components/avatar/', { waitUntil: 'networkidle' });
+    const initials = page.locator('#avatar-initials-demo');
+    const base = initials.locator('[part="base"]');
+    await expect(base).toHaveAttribute('role', 'img');
+    await expect(base).toHaveAttribute('aria-label', 'Mara Vane');
+    await expect(initials.locator('[part="initials"]')).toHaveText('MV');
+
+    const multiWord = page.locator('.avatar-demo__panel cm-avatar').nth(2);
+    await expect(multiWord.locator('[part="initials"]')).toHaveText('OQ');
+
+    const image = page.locator('#avatar-image-demo');
+    await expect(image.locator('img')).toBeVisible();
+    await expect(image.locator('img')).toHaveAttribute('alt', '');
+    await expect(image.locator('[part="base"]')).toHaveAttribute('aria-label', 'Cropmark mark');
+
+    const decorative = page.locator('.avatar-demo__tone cm-avatar[alt=""]');
+    await expect(decorative.locator('[part="base"]')).toHaveAttribute('role', 'presentation');
+    await expect(decorative.locator('[part="base"]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(decorative.locator('[part="base"]')).not.toHaveAttribute('aria-label', /.*/);
+  });
+
+  test('number input steps, clamps, validates, submits and resets', async ({ page }) => {
+    await page.goto('/docs/components/number-input/', { waitUntil: 'networkidle' });
+    const basic = page.locator('#number-basic');
+    const input = basic.locator('[part="input"]');
+    const decrement = basic.locator('[part="decrement"]');
+    const increment = basic.locator('[part="increment"]');
+
+    await expect(basic).toHaveJSProperty('value', 4);
+    await expect(input).toHaveValue('4');
+    await expect(decrement).toBeEnabled();
+    await expect(increment).toBeEnabled();
+
+    await increment.click();
+    await expect(basic).toHaveJSProperty('value', 5);
+    await expect(input).toHaveValue('5');
+    await expect(page.locator('[data-number-value]')).toHaveText('Value: 5.');
+
+    await input.fill('10');
+    await expect(basic).toHaveJSProperty('value', 10);
+    await expect(increment).toBeDisabled();
+    await decrement.click();
+    await expect(basic).toHaveJSProperty('value', 9);
+    await expect(increment).toBeEnabled();
+
+    await input.fill('');
+    await expect(basic).toHaveJSProperty('value', null);
+    await expect(input).toHaveValue('');
+    await expect(page.locator('[data-number-value]')).toHaveText('Value: empty.');
+
+    // Decimal stepping keeps precision.
+    const decimal = page.locator('#number-decimal');
+    await expect(decimal).toHaveJSProperty('value', 2.5);
+    await decimal.locator('[part="increment"]').click();
+    await expect(decimal).toHaveJSProperty('value', 3);
+    await decimal.locator('[part="decrement"]').click();
+    await expect(decimal).toHaveJSProperty('value', 2.5);
+
+    const errorField = page.locator('.number-demo__tone cm-number-input').nth(1);
+    await expect(errorField.locator('[part="error"]')).toBeVisible();
+    await expect(errorField.locator('[part="input"]')).toHaveAttribute('aria-invalid', 'true');
+    const disabledField = page.locator('.number-demo__tone cm-number-input').nth(2);
+    await expect(disabledField.locator('[part="input"]')).toBeDisabled();
+    await expect(disabledField.locator('[part="increment"]')).toBeDisabled();
+
+    const form = page.locator('#number-form-demo');
+    const field = page.locator('#number-form-field');
+    const status = page.locator('[data-number-form-status]');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+
+    await field.locator('[part="increment"]').click();
+    await expect(field).toHaveJSProperty('value', 1);
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('limit'))).toBe('1');
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: 1.');
+
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(field).toHaveJSProperty('value', null);
+    await expect(field.locator('[part="input"]')).toHaveValue('');
+    await expect(status).toHaveText('Reset: field cleared.');
+  });
+
+  test('file upload lists, filters, removes, submits File entries and resets', async ({ page }) => {
+    await page.goto('/docs/components/file-upload/', { waitUntil: 'networkidle' });
+    const form = page.locator('#file-upload-form-demo');
+    const field = page.locator('#file-upload-form-field');
+    const input = field.locator('[part="input"]');
+    const list = field.locator('[part="list"]');
+    const status = page.locator('[data-file-upload-form-status]');
+
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+    await expect(list).toBeHidden();
+
+    await input.setInputFiles([
+      { name: 'poster.png', mimeType: 'image/png', buffer: Buffer.from('png-bytes') },
+      { name: 'press.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf-bytes') },
+    ]);
+    await expect(list).toBeVisible();
+    await expect(field.locator('[part="item"]')).toHaveCount(2);
+    await expect(field.locator('[part="filename"]')).toHaveText(['poster.png', 'press.pdf']);
+    expect(await field.evaluate((element) => (element as unknown as { files: File[] }).files.map((file) => file.name))).toEqual([
+      'poster.png',
+      'press.pdf',
+    ]);
+    expect(
+      await form.evaluate((element: HTMLFormElement) =>
+        new FormData(element)
+          .getAll('press')
+          .map((entry) => (typeof entry === 'string' ? entry : entry.name)),
+      ),
+    ).toEqual(['poster.png', 'press.pdf']);
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+
+    await field.locator('[part="remove"]').first().click();
+    await expect(field.locator('[part="item"]')).toHaveCount(1);
+    await expect(field.locator('[part="filename"]')).toHaveText('press.pdf');
+    await expect(input).toBeFocused();
+
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: press.pdf.');
+
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(field).toHaveJSProperty('files', []);
+    await expect(list).toBeHidden();
+    await expect(status).toHaveText('Reset: no files.');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+
+    // Single mode replaces instead of appending; accept filters dropped/picked files.
+    const single = page.locator('#file-upload-single');
+    const singleInput = single.locator('[part="input"]');
+    await singleInput.setInputFiles({ name: 'rider.pdf', mimeType: 'application/pdf', buffer: Buffer.from('one') });
+    await expect(single.locator('[part="item"]')).toHaveCount(1);
+    await singleInput.setInputFiles({ name: 'rider-2.pdf', mimeType: 'application/pdf', buffer: Buffer.from('two') });
+    await expect(single.locator('[part="item"]')).toHaveCount(1);
+    await expect(single.locator('[part="filename"]')).toHaveText('rider-2.pdf');
+    await singleInput.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no') });
+    await expect(single.locator('[part="filename"]')).toHaveText('rider-2.pdf');
+  });
+
+  test('date range links two calendars, orders dates, submits a pair and resets', async ({ page }) => {
+    await page.goto('/docs/components/date-range/', { waitUntil: 'networkidle' });
+    const picker = page.locator('#date-range-demo');
+    const trigger = picker.locator('[part="control"]');
+    const panel = picker.locator('[part="panel"]');
+    const startCal = picker.locator('cm-calendar[data-side="start"]');
+    const endCal = picker.locator('cm-calendar[data-side="end"]');
+
+    await expect(trigger).toContainText('18 Dec 2026 – 22 Dec 2026');
+    await expect(panel).toBeHidden();
+
+    await trigger.click();
+    await expect(picker).toHaveJSProperty('open', true);
+    await expect(panel).toBeVisible();
+    await expect(picker.locator('cm-calendar')).toHaveCount(2);
+    await expect(startCal.locator('td[aria-selected="true"] [part="day"]')).toHaveText('18');
+    await expect(endCal.locator('td[aria-selected="true"] [part="day"]')).toHaveText('22');
+    await expect(startCal.locator('button[data-date="2026-12-18"]')).toBeFocused();
+
+    // Choosing a new start leaves the end in place while the range stays ordered.
+    await startCal.locator('button[data-date="2026-12-19"]').click();
+    await expect(picker).toHaveJSProperty('start', '2026-12-19');
+    await expect(picker).toHaveJSProperty('end', '2026-12-22');
+    await expect(panel).toBeVisible();
+    await expect(page.locator('[data-date-range-value]')).toHaveText('Selected: 2026-12-19 / 2026-12-22.');
+
+    // A start after the current end clears the end and raises the end calendar minimum.
+    await startCal.locator('button[data-date="2026-12-26"]').click();
+    await expect(picker).toHaveJSProperty('start', '2026-12-26');
+    await expect(picker).toHaveJSProperty('end', '');
+    await expect(endCal.locator('button[data-date="2026-12-25"]')).toBeDisabled();
+    await expect(endCal.locator('button[data-date="2026-12-27"]')).toBeEnabled();
+    await expect(panel).toBeVisible();
+    await expect(trigger).toContainText('26 Dec 2026 – Select end');
+
+    await endCal.locator('button[data-date="2026-12-28"]').click();
+    await expect(picker).toHaveJSProperty('end', '2026-12-28');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toContainText('26 Dec 2026 – 28 Dec 2026');
+    await expect(page.locator('[data-date-range-value]')).toHaveText('Selected: 2026-12-26 / 2026-12-28.');
+
+    // Keyboard opens onto the selected start day and Escape returns focus.
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await expect(startCal.locator('button[data-date="2026-12-26"]')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(startCal.locator('button[data-date="2026-12-27"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveJSProperty('start', '2026-12-27');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    // Required form validation, paired FormData values and reset.
+    const form = page.locator('#date-range-form-demo');
+    const field = page.locator('#date-range-form-field');
+    const status = page.locator('[data-date-range-form-status]');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submit empty to see required validation.');
+
+    const formTrigger = field.locator('[part="control"]');
+    await formTrigger.click();
+    const formStart = field.locator('cm-calendar[data-side="start"]');
+    const formEnd = field.locator('cm-calendar[data-side="end"]');
+    await formStart.locator('button[data-date="2026-12-18"]').click();
+    await expect(field).toHaveJSProperty('start', '2026-12-18');
+    await expect(field).toHaveJSProperty('end', '');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await formEnd.locator('button[data-nav="prev"]').click();
+    await expect(formEnd.locator('[part="month"]')).toHaveText('December 2026');
+    await expect(formEnd.locator('button[data-date="2026-12-17"]')).toBeDisabled();
+    await formEnd.locator('button[data-date="2026-12-22"]').click();
+    await expect(field).toHaveJSProperty('end', '2026-12-22');
+    await expect(field.locator('[part="panel"]')).toBeHidden();
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    expect(
+      await form.evaluate((element: HTMLFormElement) => {
+        const data = new FormData(element);
+        return { start: data.get('stay-start'), end: data.get('stay-end') };
+      }),
+    ).toEqual({ start: '2026-12-18', end: '2026-12-22' });
+
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(status).toHaveText('Submitted: 2026-12-18 / 2026-12-22.');
+    await form.locator('cm-button[type="reset"]').click();
+    await expect(field).toHaveJSProperty('start', '');
+    await expect(field).toHaveJSProperty('end', '');
+    await expect(status).toHaveText('Reset: no dates.');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+
+    // The explicit error specimen still shows its error and disabled specimen is disabled.
+    await expect(page.locator('.date-range-demo__tone cm-date-range').first().locator('[part="error"]')).toBeVisible();
+    await expect(page.locator('.date-range-demo__tone cm-date-range').nth(1).locator('[part="control"]')).toBeDisabled();
   });
 });
 

@@ -1,0 +1,106 @@
+<div class="demo-grid demo-grid--2 file-upload-demo">
+  <div class="demo-panel file-upload-demo__panel">
+    <p class="demo-label">PAPER · MULTIPLE + ACCEPT FILTER</p>
+    <cm-file-upload
+      id="file-upload-demo"
+      label="Press kit"
+      name="press"
+      accept="image/*,.pdf"
+      multiple
+      hint="Images or PDFs. Files append to the list."
+    ></cm-file-upload>
+    <p class="demo-muted">
+      Drop files or choose from your device. Each row has its own square remove button, and the native file input covers
+      the whole dropzone.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="file-upload-demo__panel file-upload-demo__tone">
+    <p class="demo-label">INK · SINGLE, ERROR, DISABLED</p>
+    <cm-file-upload
+      id="file-upload-single"
+      label="Signed rider"
+      name="rider"
+      accept=".pdf"
+      error="Please attach a PDF."
+    ></cm-file-upload>
+    <cm-file-upload label="Brand assets" name="brand" disabled hint="Locked after submission."></cm-file-upload>
+  </cm-tile>
+</div>
+
+<div class="demo-panel file-upload-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="file-upload-form-demo" class="demo-row file-upload-demo__form-row">
+    <cm-file-upload
+      id="file-upload-form-field"
+      label="Press kit"
+      name="press"
+      accept="image/*,.pdf"
+      multiple
+      required
+      hint="At least one image or PDF."
+    ></cm-file-upload>
+    <cm-button variant="solid" type="submit">Upload</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-file-upload-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('file-upload-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-file-upload-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const names = new FormData(form)
+      .getAll('press')
+      .map((entry) => (typeof entry === 'string' ? entry : entry.name));
+    if (status) status.textContent = `Submitted: ${names.join(', ')}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      if (status) status.textContent = 'Reset: no files.';
+    }, 0);
+  });
+</script>
+
+<style>
+  .file-upload-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .file-upload-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .file-upload-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .file-upload-demo__tone .demo-label,
+  .file-upload-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .file-upload-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .file-upload-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .file-upload-demo__form-row cm-file-upload {
+    inline-size: min(360px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .file-upload-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

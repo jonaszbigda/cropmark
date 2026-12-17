@@ -1,0 +1,70 @@
+<div class="demo-grid demo-grid--2 avatar-demo">
+  <div class="demo-panel avatar-demo__panel">
+    <p class="demo-label">PAPER · TONES + SIZES</p>
+    <div class="avatar-demo__row">
+      <cm-avatar id="avatar-initials-demo" name="Mara Vane" tone="ink" size="sm"></cm-avatar>
+      <cm-avatar name="Kite Theory" tone="grass"></cm-avatar>
+      <cm-avatar name="Osei &amp; The Quiet" tone="cobalt" size="lg"></cm-avatar>
+      <cm-avatar name="Nadia Sol" tone="sun"></cm-avatar>
+      <cm-avatar name="Low Atlas" tone="clay"></cm-avatar>
+      <cm-avatar name="Juniper Radio" tone="plum" size="lg"></cm-avatar>
+    </div>
+    <p class="demo-muted">
+      Initials come from the first and last word of <code>name</code>. Sizes are 32, 44 and 64px squares, all at 0px radius.
+    </p>
+  </div>
+
+  <cm-tile tone="ink" class="avatar-demo__panel avatar-demo__tone">
+    <p class="demo-label">INK · IMAGE + INITIAL FALLBACK</p>
+    <div class="avatar-demo__row">
+      <cm-avatar id="avatar-image-demo" src="/favicon.svg" alt="Cropmark mark" tone="sun" size="lg"></cm-avatar>
+      <cm-avatar name="Static Bloom" tone="plum" size="lg"></cm-avatar>
+      <cm-avatar name="DJ Morrow" tone="sky"></cm-avatar>
+      <cm-avatar name="Mara Vane" alt="" tone="grass" size="sm"></cm-avatar>
+    </div>
+    <p class="demo-muted">
+      Images fill the square with no rounding. A broken image falls back to initials; an empty <code>alt</code> marks the
+      block decorative.
+    </p>
+  </cm-tile>
+</div>
+
+<style>
+  .avatar-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .avatar-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 16px;
+    min-block-size: 0;
+  }
+
+  .avatar-demo__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .avatar-demo__tone .demo-label,
+  .avatar-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .avatar-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .avatar-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

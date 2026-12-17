@@ -1,0 +1,126 @@
+<div class="demo-grid demo-grid--2 number-demo">
+  <div class="demo-panel number-demo__panel">
+    <p class="demo-label">PAPER · STEPPERS + LIVE VALUE</p>
+    <cm-number-input
+      id="number-basic"
+      label="Ticket limit"
+      name="limit"
+      value="4"
+      min="1"
+      max="10"
+      step="1"
+      hint="Between 1 and 10. Use the steppers or arrow keys."
+    ></cm-number-input>
+    <p class="demo-muted" data-number-value>Value: 4.</p>
+  </div>
+
+  <cm-tile tone="ink" class="number-demo__panel number-demo__tone">
+    <p class="demo-label">INK · DECIMAL STEP, ERROR, DISABLED</p>
+    <cm-number-input
+      id="number-decimal"
+      label="Booking fee"
+      name="fee"
+      value="2.5"
+      min="0"
+      max="10"
+      step="0.5"
+      hint="Steps by 0.50."
+    ></cm-number-input>
+    <cm-number-input
+      label="Group size"
+      name="group"
+      value="12"
+      error="Groups above 10 need a call."
+    ></cm-number-input>
+    <cm-number-input label="Presale allocation" name="allocation" value="25" disabled hint="Set by the box office."></cm-number-input>
+  </cm-tile>
+</div>
+
+<div class="demo-panel number-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="number-form-demo" class="demo-row number-demo__form-row">
+    <cm-number-input
+      id="number-form-field"
+      label="Ticket limit"
+      name="limit"
+      min="1"
+      max="10"
+      step="1"
+      required
+      placeholder="0"
+      hint="Submitted as a numeric string."
+    ></cm-number-input>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-number-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const basic = document.querySelector<HTMLElement & { value: number | null }>('#number-basic');
+  const readout = document.querySelector<HTMLElement>('[data-number-value]');
+  basic?.addEventListener('input', () => {
+    if (readout) readout.textContent = `Value: ${basic.value ?? 'empty'}.`;
+  });
+
+  const form = document.getElementById('number-form-demo') as HTMLFormElement | null;
+  const field = document.querySelector<HTMLElement & { value: number | null }>('#number-form-field');
+  const status = document.querySelector<HTMLElement>('[data-number-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const limit = String(new FormData(form).get('limit') ?? '');
+    if (status) status.textContent = `Submitted: ${limit}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      if (!status) return;
+      status.textContent = field?.value === null || field?.value === undefined ? 'Reset: field cleared.' : `Reset: ${field.value}.`;
+    }, 0);
+  });
+</script>
+
+<style>
+  .number-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .number-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .number-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .number-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .number-demo__tone .demo-label,
+  .number-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .number-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .number-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .number-demo__form-row cm-number-input {
+    inline-size: min(300px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .number-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

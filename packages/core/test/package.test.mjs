@@ -34,6 +34,10 @@ const COMPONENTS = [
   'date-picker',
   'popover',
   'drawer',
+  'avatar',
+  'number-input',
+  'file-upload',
+  'date-range',
 ];
 
 test('package: every component has its own export entry and built module', () => {

@@ -134,6 +134,28 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['Uppercase Archivo, 11px, 2px border. Keep labels to a few words.', 'Solid badges paint --cm-gradient over their background when one is set.'],
   },
   {
+    slug: 'avatar',
+    name: 'Avatar',
+    tag: '<cm-avatar>',
+    category: 'display',
+    summary: 'A flat, square identity block. A photo when provided, initials when not, always 0px radius and always inside the current tone.',
+    example: `<cm-avatar name="Mara Vane" tone="cobalt"></cm-avatar>
+<cm-avatar name="Osei & The Quiet" tone="sun" size="lg"></cm-avatar>
+<cm-avatar src="/favicon.svg" alt="Cropmark mark" size="md"></cm-avatar>`,
+    attrs: [
+      { name: 'src', type: 'string', default: '—', description: 'Image URL. Falls back to initials if the image fails to load.' },
+      { name: 'alt', type: 'string', default: '—', description: 'Accessible name. An explicit empty alt marks the avatar decorative.' },
+      { name: 'name', type: 'string', default: '—', description: 'Person or act name. Supplies the accessible name when alt is omitted and derives initials.' },
+      { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Square 32, 44 or 64px. Override with --cm-avatar-size.' },
+      { name: 'tone', type: 'tone name', default: 'inherited', description: 'Any palette tone or custom. Uses the tone quiet surface and quiet foreground.' },
+    ],
+    slots: [],
+    events: [],
+    parts: ['base', 'image', 'initials'],
+    keyboard: ['Non-interactive.'],
+    notes: ['Initials come from the first and last words of name or alt; a single word uses its first two characters.', 'A broken image falls back to initials without leaving a blank box.', 'The block uses the current tone quiet surface, paints --cm-gradient when set, and has no outline or radius.', 'Pass alt="" explicitly when the avatar is decorative; it is then hidden from assistive tech.'],
+  },
+  {
     slug: 'stat',
     name: 'Stat',
     tag: '<cm-stat>',
@@ -304,6 +326,48 @@ table.addEventListener('cm-table-sort', (event) => {
     notes: ['Form-associated through ElementInternals: it submits with a surrounding form, supports required, and resets with form.reset().', 'Set error="…" to show an error state. The error is linked with aria-describedby and aria-invalid.'],
   },
   {
+    slug: 'number-input',
+    name: 'Number input',
+    tag: '<cm-number-input>',
+    category: 'forms',
+    summary: 'A form-associated numeric field with square minus and plus buttons. Native typing and arrow keys, clamped steppers and range validation built in.',
+    example: `<form>
+  <cm-number-input
+    label="Ticket limit"
+    name="limit"
+    value="4"
+    min="1"
+    max="10"
+    step="1"
+    hint="Between 1 and 10 tickets."
+  ></cm-number-input>
+  <cm-button variant="solid" type="submit">Save limit</cm-button>
+</form>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the control, or an accessible name when no label is shown.' },
+      { name: 'name / value', type: 'string / number | null', default: '"" / null', description: 'Form field name and numeric value. Clearing the field sets value to null and removes the attribute.' },
+      { name: 'min / max', type: 'number', default: '—', description: 'Lower and upper bounds. Steppers clamp to them and out-of-range values fail validation.' },
+      { name: 'step', type: 'number', default: '1', description: 'Positive step size; decimal values are supported.' },
+      { name: 'placeholder', type: 'string', default: '—', description: 'Hint shown while the field is empty.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required / readonly', type: 'boolean', default: 'false', description: 'Native-equivalent states. Readonly also disables the steppers.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires on typing and when a stepper changes the value. Bubbles and crosses the shadow boundary.' },
+      { name: 'change', detail: 'Event', description: 'Fires when the value is committed, including stepper presses.' },
+    ],
+    methods: [
+      { name: 'stepUp()', signature: '() => void', description: 'Adds one step, clamps to max and emits input + change.' },
+      { name: 'stepDown()', signature: '() => void', description: 'Subtracts one step, clamps to min and emits input + change.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback anchored to the input.' },
+    ],
+    parts: ['field', 'label', 'control', 'decrement', 'input', 'increment', 'hint', 'error'],
+    keyboard: ['Tab moves between the decrement button, the input and the increment button.', 'The native number input handles typing and Arrow Up / Arrow Down stepping; Home / End and text editing keys stay native.', 'Enter or Space activates a focused stepper button when the bounds allow it.'],
+    notes: ['Form-associated through ElementInternals: it submits the numeric string, supports required, resets with form.reset() and participates in validation.', 'Steppers clamp to min and max and disable at the bounds. From an empty field, decrement and increment start at the nearest bound (or 0).', 'Validation reports valueMissing, rangeUnderflow and rangeOverflow, plus any custom error attribute.', 'The native number spinners are hidden; the 44px square steppers replace them. The whole control shares one 2px focus ring.'],
+  },
+  {
     slug: 'checkbox',
     name: 'Checkbox',
     tag: '<cm-checkbox>',
@@ -471,6 +535,47 @@ table.addEventListener('cm-table-sort', (event) => {
     notes: ['Form-associated through ElementInternals: it submits with a surrounding form, supports required, and resets with form.reset().', 'Vertical resize is enabled by default; disabled textareas cannot be resized.', 'Set error="…" to show an error state linked with aria-describedby and aria-invalid.'],
   },
   {
+    slug: 'file-upload',
+    name: 'File upload',
+    tag: '<cm-file-upload>',
+    category: 'forms',
+    summary: 'A flat dropzone and removable file list built over a native file input. Click, keyboard, drag/drop, accept filtering and form submission all come together.',
+    example: `<form>
+  <cm-file-upload
+    label="Press kit"
+    name="press"
+    accept="image/*,.pdf"
+    multiple
+    required
+    hint="Images or PDFs. Submitted as File entries."
+  ></cm-file-upload>
+  <cm-button variant="solid" type="submit">Upload files</cm-button>
+</form>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the dropzone, or an accessible name when no label is shown.' },
+      { name: 'name', type: 'string', default: '""', description: 'Form field name used for the File entries submitted from the field.' },
+      { name: 'accept', type: 'string', default: '—', description: 'Comma-separated MIME types and .extensions. Passed to the file input and applied to dropped files.' },
+      { name: 'multiple', type: 'boolean', default: 'false', description: 'Allows several files. Without it a new choice replaces the current file.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'files (property)', type: 'File[]', default: '[]', description: 'The selected files. Assigning an array or calling addFiles() updates the list and form value.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires when files are added or removed. Bubbles and crosses the shadow boundary.' },
+      { name: 'change', detail: 'Event', description: 'Fires when the selection is committed.' },
+    ],
+    methods: [
+      { name: 'addFiles(files)', signature: '(files: File[]) => void', description: 'Adds files (or replaces the current file in single mode), applies accept filtering and emits input + change.' },
+      { name: 'clear()', signature: '() => void', description: 'Removes every selected file without emitting events.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback anchored to the file input.' },
+    ],
+    parts: ['field', 'label', 'dropzone', 'prompt', 'trigger', 'meta', 'input', 'list', 'item', 'filename', 'filesize', 'remove', 'hint', 'error'],
+    keyboard: ['The native file input covers the dropzone: Tab focuses it, Enter or Space opens the picker, and focus draws the 2px ring around the dropzone.', 'Each remove button is a 44px square in the tab order with an accessible name; activating it removes the file and returns focus to the picker.'],
+    notes: ['Form-associated through ElementInternals: selected files are submitted as FormData File entries under name, required validation fails while empty, and form.reset() clears the list.', 'The native input value resets after reading so choosing the same file again still fires change.', 'In multiple mode new files append and duplicates (same name, size and lastModified) are skipped. In single mode the latest file replaces the old one.', 'The accept filter applies to drag/drop as well as the native picker. The dropzone uses the current tone and highlights while dragging.'],
+  },
+  {
     slug: 'slider',
     name: 'Slider',
     tag: '<cm-slider>',
@@ -598,6 +703,47 @@ table.addEventListener('cm-table-sort', (event) => {
     parts: ['field', 'label', 'control', 'panel', 'hint', 'error', 'base', 'head', 'nav', 'month', 'grid', 'weekday', 'day'],
     keyboard: ['On the trigger: Enter, Space or Arrow Down opens the calendar; Escape closes and returns focus to the trigger.', 'In cm-calendar: Arrow keys move by day or week; Home / End jump to the ends of the week; Page Up / Page Down change month; Shift + Page Up / Page Down change year.', 'Enter or Space selects the focused day. The calendar uses a roving tabindex so Tab enters on one day and leaves the grid in one stop.'],
     notes: ['Form-associated through ElementInternals: it submits the ISO string, supports required, resets with form.reset() and participates in validation.', 'The entry cropmark/date-picker registers both cm-date-picker and cm-calendar. cm-calendar is usable on its own with the same keyboard model.', 'Dates use local calendar components, not UTC parsing, so a YYYY-MM-DD value stays on the same day in every timezone.', 'The panel opens in the browser top layer; its frame follows --cm-popover-edge (default 2px) and its surface accepts --cm-gradient. cm-calendar uses the tone tokens and --cm-calendar-cell (default 40px) for day sizing.', 'Today is underlined with aria-current="date"; the selected day uses the tone strong inverted pair and aria-selected on its grid cell.'],
+  },
+  {
+    slug: 'date-range',
+    name: 'Date range',
+    tag: '<cm-date-range>',
+    category: 'forms',
+    summary: 'A form-associated ISO date range with two linked top-layer calendars. Start and end dates stay ordered, submit as a pair, and share the calendar keyboard model.',
+    example: `<cm-date-range
+  label="Festival stay"
+  name="stay"
+  start="2026-12-18"
+  end="2026-12-22"
+  min="2026-12-01"
+  max="2027-12-31"
+  hint="Pick a start day, then an end day."
+></cm-date-range>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the trigger, or an accessible name when no label is shown.' },
+      { name: 'name', type: 'string', default: '""', description: 'Form field prefix. Values are submitted under name-start and name-end (or range-start / range-end without a name).' },
+      { name: 'start / end', type: 'string', default: '""', description: 'ISO dates (YYYY-MM-DD). Reflected to attributes.' },
+      { name: 'min / max', type: 'string', default: '—', description: 'ISO date bounds. Out-of-range days are disabled and navigation stops at the bound month.' },
+      { name: 'week-start', type: 'number', default: '1', description: '0 for Sunday, 1 for Monday.' },
+      { name: 'placeholder', type: 'string', default: '"Select dates"', description: 'Trigger text when neither date is set.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Required means both start and end are chosen.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires when start or end changes.' },
+      { name: 'change', detail: 'Event', description: 'Fires after a range change is committed.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => Promise<void>', description: 'Opens the panel and focuses the selected start day (or today).' },
+      { name: 'close(refocus?)', signature: '(refocus?: boolean) => void', description: 'Closes the panel and optionally returns focus to the trigger.' },
+      { name: 'clear()', signature: '() => void', description: 'Clears start and end without emitting events.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the range is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback anchored to the trigger.' },
+    ],
+    parts: ['field', 'label', 'control', 'panel', 'calendars', 'pane', 'pane-label', 'hint', 'error', 'base', 'head', 'nav', 'month', 'grid', 'weekday', 'day'],
+    keyboard: ['On the trigger: Enter, Space or Arrow Down opens the panel; Escape closes and returns focus to the trigger.', 'Both calendars use the cm-calendar grid keyboard model: arrows move by day/week, Home / End jump within the week, Page Up / Page Down change month, Shift + Page Up / Page Down change year, Enter or Space selects.', 'Tab moves between the start calendar, end calendar and panel controls.'],
+    notes: ['Form-associated through ElementInternals: with name="stay" it contributes stay-start and stay-end as FormData entries, supports required, resets with form.reset() and participates in validation.', 'The entry cropmark/date-range registers cm-date-range and cm-calendar; it does not pull in cm-date-picker.', 'Picking a start keeps the panel open and raises the end calendar minimum to that day. Picking an end closes the panel and returns focus to the trigger.', 'Choosing a start later than the current end clears the end so the range never reverses. Picking an end before any start sets it as the start instead.', 'Validation reports valueMissing when required with a missing half, and rejects an end before the start. The panel frame follows --cm-popover-edge and the panel accepts --cm-gradient.'],
   },
   {
     slug: 'breadcrumbs',

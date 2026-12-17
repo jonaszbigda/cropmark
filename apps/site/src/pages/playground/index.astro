@@ -20,6 +20,7 @@ import 'cropmark/textarea';
 import 'cropmark/callout';
 import 'cropmark/slider';
 import 'cropmark/cropmarks';
+import 'cropmark/number-input';
 
 const accents = [
   { id: 'cobalt', label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
@@ -232,6 +233,15 @@ const densities = [
                     <option value="harbour">Harbour</option>
                     <option value="chapel">Chapel</option>
                   </cm-select>
+                  <cm-number-input
+                    label="Ticket limit"
+                    name="pv-limit"
+                    value="4"
+                    min="1"
+                    max="10"
+                    step="1"
+                    hint="Square steppers."
+                  ></cm-number-input>
                 </div>
                 <div class="pv-toggles">
                   <cm-switch checked label="Density"></cm-switch>
@@ -319,6 +329,7 @@ const densities = [
   import 'cropmark/callout';
   import 'cropmark/slider';
   import 'cropmark/cropmarks';
+  import 'cropmark/number-input';
 
   type AccentId = 'cobalt' | 'grass' | 'clay' | 'sun' | 'plum' | 'sky' | 'custom';
   type BaseId = 'light' | 'dark';
