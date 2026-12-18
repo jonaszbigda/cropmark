@@ -20,6 +20,12 @@ test.describe('landing page', () => {
 
     await expect(page.locator('h1')).toContainText('CUT THE');
     await expect(page.locator('.part')).toHaveCount(14);
+    const githubIcon = await page.locator('.site-header .github-link').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, border: style.borderTopWidth };
+    });
+    expect(githubIcon.background).toBe('rgba(0, 0, 0, 0)');
+    expect(githubIcon.border).toBe('0px');
     await expect(page.locator('[defer-hydration]')).toHaveCount(0);
 
     // Tabs switch panels.
@@ -1885,6 +1891,27 @@ test.describe('festival showcase', () => {
     await expect(page.locator('[data-filter-count="garden"]')).toHaveText('3');
     await expect(page.locator('[data-visible-count]')).toHaveText('Showing 14 of 14');
     await expect(page.locator('#fest-stage-chart [part="data"] li', { hasText: 'Garden: 3' })).toHaveCount(1);
+  });
+});
+
+test.describe('actions', () => {
+  test('quiet icon-only button is background-free and unstyled', async ({ page }) => {
+    await page.goto('/docs/components/button/', { waitUntil: 'networkidle' });
+    const button = page.locator('.demo-frame cm-button[variant="quiet"][icon-only]').first();
+    const style = await button.evaluate((element) => {
+      const base = element.shadowRoot!.querySelector<HTMLElement>('.btn')!;
+      const computed = getComputedStyle(base);
+      return {
+        background: computed.backgroundColor,
+        border: computed.borderTopColor,
+        paddingInline: computed.paddingInline,
+        underline: computed.textDecorationLine,
+      };
+    });
+    expect(style.background).toBe('rgba(0, 0, 0, 0)');
+    expect(style.border).toBe('rgba(0, 0, 0, 0)');
+    expect(style.paddingInline).toBe('0px');
+    expect(style.underline).toBe('none');
   });
 });
 

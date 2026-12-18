@@ -136,7 +136,7 @@ export const COMPONENTS: ComponentDoc[] = [
     events: [],
     parts: ['base'],
     keyboard: ['Native button or anchor behaviour: Tab to focus, Enter / Space to activate.'],
-    notes: ['The host is inline-block and the inner action fills its width. Set a width on cm-button for full-width buttons.', 'Target size is 44px for md and lg; sm (36px) is for dense desktop toolbars.', 'Filled variants (solid, accent, danger) paint --cm-gradient over their background when it is set on the button or inherited.'],
+    notes: ['The host is inline-block and the inner action fills its width. Set a width on cm-button for full-width buttons.', 'Target size is 44px for md and lg; sm (36px) is for dense desktop toolbars.', 'Combine icon-only with variant="quiet" for a background-free icon action: transparent at rest, with the tone quiet surface on hover.', 'Filled variants (solid, accent, danger) paint --cm-gradient over their background when it is set on the button or inherited.'],
   },
   {
     slug: 'split-button',

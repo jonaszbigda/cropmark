@@ -48,7 +48,7 @@ function isActive(href: string): boolean {
 
     <div class="site-actions">
       <a
-        class="square-action github-link"
+        class="github-link"
         href="https://github.com/jonaszbigda/cropmark"
         target="_blank"
         rel="noopener noreferrer"
@@ -213,6 +213,26 @@ function isActive(href: string): boolean {
   .square-action:hover {
     background: var(--cm-sun);
     color: var(--cm-ink);
+  }
+
+  .github-link {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    background: transparent;
+    color: var(--cm-paper);
+    text-decoration: none;
+    transition: color 90ms var(--site-ease);
+  }
+
+  .github-link:hover {
+    color: var(--cm-sun);
+  }
+
+  .github-link:focus-visible {
+    outline: 2px solid var(--cm-sun);
+    outline-offset: -4px;
   }
 
   .theme-icon {

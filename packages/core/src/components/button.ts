@@ -180,6 +180,11 @@ export class CmButton extends LitElement {
       text-underline-offset: 4px;
     }
 
+    .variant-quiet.icon-only {
+      padding-inline: 0;
+      text-decoration: none;
+    }
+
     .variant-quiet:hover:not(:disabled),
     .variant-quiet:active:not(:disabled) {
       background: var(--cm-tone-quiet);
