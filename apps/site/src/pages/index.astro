@@ -28,6 +28,14 @@ import 'cropmark/combobox';
 import 'cropmark/date-range';
 import 'cropmark/bar-chart';
 import 'cropmark/sparkline';
+import 'cropmark/heatmap';
+import 'cropmark/tooltip';
+import 'cropmark/chip';
+import 'cropmark/kbd';
+import 'cropmark/divider';
+import 'cropmark/skeleton';
+import 'cropmark/spinner';
+import 'cropmark/empty';
 
 const installSnippet = `npm install cropmark`;
 
@@ -166,7 +174,7 @@ const palette = [
   </section>
 
   <!-- LIVE PARTS -->
-  <section class="parts section-pad" id="parts" data-tone="paper">
+  <section class="parts section-pad" id="parts" data-tone="ink">
     <div class="shell">
       <div class="parts__head">
         <div>
@@ -183,7 +191,7 @@ const palette = [
       </div>
 
       <div class="parts__grid">
-        <cm-tile tone="ink" class="part part--actions">
+        <cm-tile tone="paper" class="part part--actions">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">BUTTON / BADGE</span>
@@ -217,9 +225,11 @@ const palette = [
                 <cm-badge variant="solid">No radius</cm-badge>
                 <cm-badge variant="quiet">4px gutter</cm-badge>
                 <cm-badge variant="outline">ESM only</cm-badge>
-                <cm-button variant="solid" icon-only label="Open the documentation" href="/docs">
-                  <Icon slotName="icon" name="arrow-up-right" size={18} />
-                </cm-button>
+                <cm-tooltip text="Open the documentation">
+                  <cm-button variant="solid" icon-only label="Open the documentation" href="/docs">
+                    <Icon slotName="icon" name="arrow-up-right" size={18} />
+                  </cm-button>
+                </cm-tooltip>
               </div>
             </div>
           </div>
@@ -241,11 +251,7 @@ const palette = [
           </cm-tile>
         </cm-cropmarks>
 
-        <cm-tile
-          tone="sun"
-          class="part part--dialog"
-          style="--cm-gradient: linear-gradient(135deg, #ffc83d 0%, #f4522d 100%); --cm-tone-muted: #3b1206;"
-        >
+        <cm-tile tone="paper" variant="quiet" class="part part--dialog">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">DIALOG</span>
@@ -258,7 +264,7 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile tone="sky" class="part part--tabs">
+        <cm-tile tone="paper" class="part part--tabs">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">TABS / STAT</span>
@@ -279,7 +285,7 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile variant="quiet" class="part part--form">
+        <cm-tile tone="paper" variant="quiet" class="part part--form">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">INPUT / FORM</span>
@@ -302,7 +308,7 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile tone="cobalt" class="part part--menu">
+        <cm-tile tone="paper" class="part part--menu">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">MENU / PROGRESS</span>
@@ -326,7 +332,7 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile tone="plum" class="part part--select">
+        <cm-tile tone="paper" variant="quiet" class="part part--select">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">SELECT / RADIO</span>
@@ -347,7 +353,7 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile variant="quiet" class="part part--callout">
+        <cm-tile tone="paper" class="part part--callout">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">TEXTAREA / CALLOUT</span>
@@ -374,18 +380,27 @@ const palette = [
             </div>
             <div class="part__body part__charts">
               <cm-bar-chart id="landing-chart" label="Shows by stage" orientation="horizontal"></cm-bar-chart>
-              <div class="part__spark">
-                <div class="progress-demo__meta">
-                  <span>Ticket sales</span>
-                  <span>92%</span>
+              <div class="part__chart-row">
+                <div class="part__spark">
+                  <div class="progress-demo__meta">
+                    <span>Ticket sales</span>
+                    <span>92%</span>
+                  </div>
+                  <cm-sparkline id="landing-sparkline" label="Ticket sales trend" height="28px"></cm-sparkline>
                 </div>
-                <cm-sparkline id="landing-sparkline" label="Ticket sales trend" height="28px"></cm-sparkline>
+                <div class="part__heat">
+                  <div class="progress-demo__meta">
+                    <span>Gate scans</span>
+                    <span>8 × 3</span>
+                  </div>
+                  <cm-heatmap id="landing-heatmap" label="Gate scans by hour" columns="8" max="6" style="--cm-heatmap-cell: 18px; --cm-heatmap-gap: 3px;"></cm-heatmap>
+                </div>
               </div>
             </div>
           </div>
         </cm-tile>
 
-        <cm-tile variant="quiet" class="part part--fields">
+        <cm-tile tone="paper" variant="quiet" class="part part--fields">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">COMBOBOX / DATE RANGE</span>
@@ -414,7 +429,59 @@ const palette = [
           </div>
         </cm-tile>
 
-        <cm-tile tone="sky" class="part part--data">
+        <cm-tile tone="paper" class="part part--details">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">CHIP / KBD / DIVIDER</span>
+              <h3 class="part__title">Small parts, same edge.</h3>
+            </div>
+            <div class="part__body">
+              <div class="demo-row">
+                <cm-chip>Main Stage</cm-chip>
+                <cm-chip variant="outline">Harbour</cm-chip>
+                <cm-chip variant="solid" removable>Held slot</cm-chip>
+              </div>
+              <cm-divider label="Or jump with"></cm-divider>
+              <p class="part__keys">
+                Move through the line-up with <cm-kbd>↑</cm-kbd> <cm-kbd>↓</cm-kbd> and open search with
+                <cm-kbd>Ctrl</cm-kbd> + <cm-kbd>K</cm-kbd>.
+              </p>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="paper" class="part part--loading">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">SKELETON / SPINNER</span>
+              <h3 class="part__title">Still fetching.</h3>
+              <p class="part__desc">Flat bars blink in steps; the spinner is four squares, never a circle.</p>
+            </div>
+            <div class="part__body part__states">
+              <cm-skeleton lines="3" width="100%" label="Loading the line-up"></cm-skeleton>
+              <div class="part__spinner-row">
+                <cm-spinner label="Syncing programme"></cm-spinner>
+                <span class="part__note">Syncing programme…</span>
+              </div>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="paper" class="part part--empty">
+          <div class="part__inner">
+            <div class="part__head">
+              <span class="part__tag">EMPTY STATE</span>
+              <h3 class="part__title">Nothing here yet.</h3>
+            </div>
+            <div class="part__body part__empty">
+              <cm-empty heading="No acts on this stage" icon="search">
+                Try another stage or clear the filter.
+              </cm-empty>
+            </div>
+          </div>
+        </cm-tile>
+
+        <cm-tile tone="paper" class="part part--data">
           <div class="part__inner">
             <div class="part__head">
               <span class="part__tag">TABLE / PAGINATION / BREADCRUMBS / SLIDER / DATE PICKER</span>
@@ -605,6 +672,14 @@ const palette = [
   import 'cropmark/date-range';
   import 'cropmark/bar-chart';
   import 'cropmark/sparkline';
+  import 'cropmark/heatmap';
+  import 'cropmark/tooltip';
+  import 'cropmark/chip';
+  import 'cropmark/kbd';
+  import 'cropmark/divider';
+  import 'cropmark/skeleton';
+  import 'cropmark/spinner';
+  import 'cropmark/empty';
 
   function initLandingTable(): void {
     const landingTable = document.querySelector<
@@ -640,6 +715,15 @@ const palette = [
     }
     const landingSparkline = document.querySelector<HTMLElement & { values: number[] }>('#landing-sparkline');
     if (landingSparkline) landingSparkline.values = [62, 68, 64, 72, 78, 74, 82, 88];
+
+    const landingHeatmap = document.querySelector<HTMLElement & { values: number[] }>('#landing-heatmap');
+    if (landingHeatmap) {
+      landingHeatmap.values = [
+        2, 3, 4, 4, 5, 6, 5, 4,
+        1, 2, 3, 4, 4, 5, 4, 3,
+        0, 1, 2, 2, 3, 4, 5, 6,
+      ];
+    }
   }
 
   function initLanding(): void {
@@ -995,6 +1079,22 @@ const palette = [
     grid-column: span 6;
   }
 
+  .part--details,
+  .part--loading,
+  .part--empty {
+    grid-column: span 4;
+  }
+
+  .parts .text-link {
+    background: var(--cm-paper);
+    color: var(--cm-ink);
+  }
+
+  .parts .text-link:hover {
+    background: var(--cm-sun);
+    color: var(--cm-ink);
+  }
+
   .part--charts {
     min-block-size: 360px;
   }
@@ -1012,11 +1112,61 @@ const palette = [
     gap: 16px;
   }
 
-  .part__spark {
+  .part__chart-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: end;
+    inline-size: 100%;
+  }
+
+  .part__spark,
+  .part__heat {
     display: flex;
     flex-direction: column;
     gap: 7px;
     inline-size: 100%;
+  }
+
+  .part__heat {
+    align-items: flex-end;
+  }
+
+  .part__heat :global(cm-heatmap) {
+    inline-size: 100%;
+  }
+
+  .part__keys {
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+
+  .part__keys :global(cm-kbd) {
+    margin-inline: 1px;
+  }
+
+  .part__states {
+    gap: 18px;
+  }
+
+  .part__spinner-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .part__note {
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+  }
+
+  .part--empty :global(cm-empty) {
+    --cm-empty-pad: 18px 14px;
+  }
+
+  .part__empty {
+    gap: 0;
   }
 
   .part__fields {
@@ -1380,7 +1530,10 @@ const palette = [
     .part--select,
     .part--callout,
     .part--charts,
-    .part--fields {
+    .part--fields,
+    .part--details,
+    .part--loading,
+    .part--empty {
       grid-column: span 6;
     }
 
@@ -1470,6 +1623,9 @@ const palette = [
     .part--callout,
     .part--charts,
     .part--fields,
+    .part--details,
+    .part--loading,
+    .part--empty,
     .part--data {
       grid-column: span 12;
       min-block-size: 0;
@@ -1513,6 +1669,15 @@ const palette = [
   }
 
   @media (max-width: 520px) {
+    .part__chart-row {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .part__heat {
+      align-items: flex-start;
+    }
+
     .hero__foot {
       align-items: flex-start;
       flex-direction: column;

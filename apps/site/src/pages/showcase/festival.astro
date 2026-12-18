@@ -22,6 +22,13 @@ import 'cropmark/avatar';
 import 'cropmark/popover';
 import 'cropmark/bar-chart';
 import 'cropmark/stacked-bar';
+import 'cropmark/heatmap';
+import 'cropmark/sparkline';
+import 'cropmark/accordion';
+import 'cropmark/tag-input';
+import 'cropmark/time-picker';
+import 'cropmark/code-block';
+import 'cropmark/tooltip';
 
 type StageId = 'main' | 'harbour' | 'chapel' | 'warehouse' | 'garden' | 'late';
 type ActStatus = 'Sold out' | 'On sale' | 'Free' | 'Late add';
@@ -89,7 +96,7 @@ const lateArtists = [
 
 <Layout
   title="Broadside Festival — Cropmark showcase"
-  description="A working festival programme built entirely from Cropmark components: tabs, charts, stat tiles, avatars, a line-up table, comboboxes, a split button, a drawer, popovers and toasts."
+  description="A working festival programme built entirely from Cropmark components: tabs, charts and a heatmap, stat tiles, avatars, a line-up table, comboboxes, tag and time fields, an accordion, a split button, a drawer, popovers, tooltips and toasts."
 >
   <!-- HERO -->
   <section class="fest-hero" data-tone="ink">
@@ -150,8 +157,9 @@ const lateArtists = [
         <cm-tile variant="quiet" class="snap-tile">
           <cm-stat data-kpi-late value="03" label="late additions" size="lg"></cm-stat>
         </cm-tile>
-        <cm-tile tone="sun" class="snap-tile">
+        <cm-tile tone="sun" class="snap-tile snap-tile--trend">
           <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
+          <cm-sparkline id="fest-sales-spark" label="Ticket sales trend" height="34px"></cm-sparkline>
         </cm-tile>
       </div>
 
@@ -177,6 +185,20 @@ const lateArtists = [
             <h3 class="snap-viz__title">One wristband, three days.</h3>
           </div>
           <cm-stacked-bar id="fest-ticket-mix" label="Ticket mix"></cm-stacked-bar>
+        </cm-tile>
+        <cm-tile tone="paper" class="snap-viz">
+          <div class="snap-viz__head">
+            <span class="kicker">CROWD BY HOUR</span>
+            <h3 class="snap-viz__title">When the stages fill.</h3>
+          </div>
+          <cm-heatmap
+            id="fest-activity-heatmap"
+            class="fest-heatmap"
+            label="Stage activity by hour and stage"
+            columns="7"
+            max="6"
+          ></cm-heatmap>
+          <p class="snap-viz__note">Rows run Main Stage to Late Room. Columns are 16:00–23:00.</p>
         </cm-tile>
         <cm-tile tone="sun" class="snap-viz">
           <div class="snap-viz__head">
@@ -221,6 +243,11 @@ const lateArtists = [
             Add late addition
             <Icon slotName="icon" name="plus" size={17} />
           </cm-button>
+          <cm-tooltip text="Copy a link to this programme">
+            <cm-button variant="outline" icon-only label="Copy programme link" id="copy-programme-link">
+              <Icon slotName="icon" name="copy" size={17} />
+            </cm-button>
+          </cm-tooltip>
         </div>
       </div>
 
@@ -307,15 +334,55 @@ const lateArtists = [
         <p>
           <span class="kicker">HOW THIS IS BUILT</span>
           <span>
-            Tabs, tiles, badges, progress, inputs, combobox, select, switch, number input, upload, avatars, split button,
-            segmented control, charts, popover, drawer and toasts — all from <code class="inline-code">cropmark</code>. The line-up table is
-            plain semantic HTML styled with tokens; the only page-specific script is filtering, charts and adding a late
-            act.
+            Tabs, tiles, badges, progress, inputs, combobox, select, tag input, time picker, switch, number input,
+            upload, avatars, split button, segmented control, charts, heatmap, sparkline, accordion, code block, tooltip,
+            popover, drawer and toasts — all from <code class="inline-code">cropmark</code>. The line-up table is plain
+            semantic HTML styled with tokens; the only page-specific script is filtering, charts and adding a late act.
           </span>
         </p>
         <div class="fest-log__links">
           <cm-button variant="quiet" href="/docs/components">Read the docs</cm-button>
           <cm-button variant="quiet" href="/playground">Tune the tokens</cm-button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE + EMBED -->
+  <section class="fest-guide" data-tone="paper">
+    <div class="fest-guide__inner shell band">
+      <div class="fest-guide__head">
+        <div>
+          <p class="kicker"><span class="kicker__no">INFO</span> BEFORE YOU GO</p>
+          <h2 class="h2 fest-guide__title">Plan the day.<br />Steal the parts.</h2>
+        </div>
+        <p class="fest-guide__intro">
+          Everything on this page is a real Cropmark component. Open the visitor notes below, or copy the filter
+          markup and build the same line-up somewhere else — no widget runtime, just the package.
+        </p>
+      </div>
+      <div class="fest-guide__grid">
+        <div class="fest-guide__faq">
+          <span class="kicker">VISITOR INFO</span>
+          <cm-accordion label="Festival visitor information">
+            <cm-accordion-item heading="Getting there" open>
+              <p>Harbour District is a 12-minute walk from Central Station. The last ferry leaves at 00:50.</p>
+            </cm-accordion-item>
+            <cm-accordion-item heading="Tickets and box office">
+              <p>Bring the QR code on your ticket. The box office opens at 15:00 and stays open until the last set.</p>
+            </cm-accordion-item>
+            <cm-accordion-item heading="Access and support">
+              <p>Step-free routes connect all six stages. The quiet room sits beside the Chapel and is open all day.</p>
+            </cm-accordion-item>
+          </cm-accordion>
+        </div>
+        <div class="fest-guide__embed">
+          <span class="kicker">EMBED THE LINE-UP</span>
+          <cm-code-block id="fest-embed-code" label="HTML" line-numbers></cm-code-block>
+          <p class="fest-guide__note">
+            Import <code>cropmark/segmented</code> and <code>cropmark/table</code> — the filter in this snippet is the same
+            component used above. Copy the markup, or open the docs for the full API.
+          </p>
         </div>
       </div>
     </div>
@@ -342,6 +409,28 @@ const lateArtists = [
           <option value="Day 2">Day 2 · Saturday</option>
           <option value="Day 3">Day 3 · Sunday</option>
         </cm-select>
+      </div>
+      <div class="fest-form__row">
+        <cm-time-picker
+          label="Set time"
+          name="settime"
+          step="15"
+          min="16:00"
+          max="23:45"
+          placeholder="TBA"
+          hint="Optional. Leave blank for TBA."></cm-time-picker>
+        <cm-tag-input
+          label="Genres"
+          name="genres"
+          allow-custom
+          placeholder="Add a genre"
+          hint="Pick a few or type your own.">
+          <option value="Electronic">Electronic</option>
+          <option value="Folk">Folk</option>
+          <option value="Ambient">Ambient</option>
+          <option value="Jazz">Jazz</option>
+          <option value="Club">Club</option>
+        </cm-tag-input>
       </div>
       <div class="fest-form__row">
         <cm-number-input
@@ -393,6 +482,13 @@ const lateArtists = [
   import 'cropmark/popover';
   import 'cropmark/bar-chart';
   import 'cropmark/stacked-bar';
+  import 'cropmark/heatmap';
+  import 'cropmark/sparkline';
+  import 'cropmark/accordion';
+  import 'cropmark/tag-input';
+  import 'cropmark/time-picker';
+  import 'cropmark/code-block';
+  import 'cropmark/tooltip';
 
   type StageId = 'main' | 'harbour' | 'chapel' | 'warehouse' | 'garden' | 'late';
   type ActStatus = 'Sold out' | 'On sale' | 'Free' | 'Late add';
@@ -440,6 +536,9 @@ const lateArtists = [
   const ticketMix = document.getElementById('fest-ticket-mix') as
     | (HTMLElement & { data: Array<{ label: string; value: number; tone?: string }> })
     | null;
+  const salesSpark = document.getElementById('fest-sales-spark') as (HTMLElement & { values: number[] }) | null;
+  const activityHeatmap = document.getElementById('fest-activity-heatmap') as (HTMLElement & { values: number[] }) | null;
+  const copyLinkButton = document.getElementById('copy-programme-link');
 
   let showCount = 48;
   let soldOutCount = 21;
@@ -500,11 +599,12 @@ const lateArtists = [
     updateStageChart();
   }
 
-  function addActRow(time: string, artist: string, stage: StageId, day: DayId, status: ActStatus): void {
+  function addActRow(time: string, artist: string, stage: StageId, day: DayId, status: ActStatus, genres = ''): void {
     if (!tbody) return;
 
     const row = document.createElement('tr');
     row.dataset.stage = stage;
+    if (genres) row.dataset.genres = genres;
 
     const timeCell = document.createElement('td');
     timeCell.className = 'fest-table__time';
@@ -546,6 +646,22 @@ const lateArtists = [
     form?.requestSubmit();
   });
 
+  copyLinkButton?.addEventListener('click', async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    const { toast } = await import('cropmark/toast');
+    toast({
+      heading: copied ? 'Programme link copied' : 'Copy unavailable',
+      message: copied ? 'The showcase URL is on your clipboard.' : 'Select the address bar to copy this page.',
+      tone: copied ? 'grass' : 'clay',
+    });
+  });
+
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -557,8 +673,10 @@ const lateArtists = [
     const day: DayId = String(data.get('day') ?? 'Day 2') === 'Day 3' ? 'Day 3' : 'Day 2';
     const alreadySoldOut = Boolean(data.get('soldout'));
     const status: ActStatus = alreadySoldOut ? 'Sold out' : 'Late add';
+    const setTime = String(data.get('settime') ?? '').trim() || 'TBA';
+    const genres = String(data.get('genres') ?? '').trim();
 
-    addActRow('TBA', artist, stage, day, status);
+    addActRow(setTime, artist, stage, day, status, genres);
 
     showCount += 1;
     lateCount += 1;
@@ -574,9 +692,10 @@ const lateArtists = [
     form.reset();
 
     const { toast } = await import('cropmark/toast');
+    const genreText = genres ? ` · ${genres}` : '';
     toast({
       heading: 'Late addition added',
-      message: `${artist} · ${STAGE_LABELS[stage]} · ${day}. ${status}.`,
+      message: `${artist} · ${STAGE_LABELS[stage]} · ${day}${genreText}. ${status}.`,
       tone: 'grass',
     });
   });
@@ -590,6 +709,28 @@ const lateArtists = [
         { label: 'Late Room', value: 14, tone: 'plum' },
         { label: 'Guest list', value: 10, tone: 'grass' },
       ];
+    }
+    if (salesSpark) salesSpark.values = [58, 63, 67, 72, 78, 84, 89, 92];
+    if (activityHeatmap) {
+      activityHeatmap.values = [
+        2, 4, 5, 6, 6, 5, 4,
+        1, 3, 4, 5, 4, 4, 3,
+        0, 1, 2, 4, 4, 3, 2,
+        1, 2, 3, 3, 4, 5, 5,
+        0, 1, 2, 3, 3, 4, 4,
+        0, 0, 1, 2, 4, 5, 6,
+      ];
+    }
+    const embedCode = document.getElementById('fest-embed-code');
+    if (embedCode) {
+      embedCode.setAttribute(
+        'code',
+        `<cm-segmented id="stage-filter" label="Stage" value="all">
+  <button slot="segment" type="button" data-value="all">All</button>
+  <button slot="segment" type="button" data-value="main">Main Stage</button>
+  <button slot="segment" type="button" data-value="harbour">Harbour</button>
+</cm-segmented>`,
+      );
     }
   }
 
@@ -741,6 +882,17 @@ const lateArtists = [
     min-block-size: clamp(178px, 16vw, 230px);
   }
 
+  .snap-tile--trend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .snap-tile--trend :global(cm-sparkline) {
+    inline-size: 100%;
+    margin-block-start: auto;
+  }
+
   .fest-snap__notes {
     display: grid;
     grid-template-columns: 0.95fr 0.9fr 1.05fr 1.2fr 1.35fr;
@@ -758,7 +910,7 @@ const lateArtists = [
 
   .fest-snap__analytics {
     display: grid;
-    grid-template-columns: 1.08fr 0.96fr 0.96fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--cm-gutter);
     margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem);
   }
@@ -787,6 +939,18 @@ const lateArtists = [
     font-weight: 720;
     line-height: 1.05;
     letter-spacing: -0.03em;
+  }
+
+  .snap-viz__note {
+    margin-block-start: auto;
+    color: var(--cm-tone-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .fest-heatmap {
+    --cm-heatmap-cell: 24px;
+    --cm-heatmap-gap: 3px;
   }
 
   .fest-late-list {
@@ -1072,6 +1236,69 @@ const lateArtists = [
     gap: 8px;
   }
 
+  /* GUIDE + EMBED */
+  .fest-guide {
+    background: var(--cm-gradient, none) var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+    padding-block: clamp(3rem, 5.5vw, 6rem);
+    border-block-start: 2px solid color-mix(in srgb, var(--cm-tone-fg), transparent 82%);
+  }
+
+  .fest-guide__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    align-items: end;
+    margin-block-end: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .fest-guide__head .kicker {
+    margin-block-end: 16px;
+  }
+
+  .fest-guide__title {
+    font-size: clamp(2.1rem, 4vw, 4.1rem);
+  }
+
+  .fest-guide__intro {
+    max-inline-size: 46ch;
+    justify-self: end;
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    line-height: 1.48;
+  }
+
+  .fest-guide__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .fest-guide__faq,
+  .fest-guide__embed {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .fest-guide__faq > .kicker,
+  .fest-guide__embed > .kicker {
+    color: var(--cm-tone-muted);
+  }
+
+  .fest-guide__note {
+    max-inline-size: 56ch;
+    color: var(--cm-tone-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .fest-guide__note code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.85em;
+  }
+
   /* DIALOG FORM */
   .fest-form {
     display: flex;
@@ -1119,12 +1346,18 @@ const lateArtists = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .fest-snap__analytics {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .fest-guide__head,
+    .fest-guide__grid {
+      grid-template-columns: 1fr;
     }
 
-    .snap-viz:last-child {
-      grid-column: span 2;
+    .fest-guide__intro {
+      justify-self: start;
+      max-inline-size: 52ch;
+    }
+
+    .fest-snap__analytics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -1141,10 +1374,6 @@ const lateArtists = [
 
     .fest-snap__analytics {
       grid-template-columns: 1fr;
-    }
-
-    .snap-viz:last-child {
-      grid-column: auto;
     }
 
     .stage-grid {

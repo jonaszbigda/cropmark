@@ -19,7 +19,7 @@ test.describe('landing page', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('h1')).toContainText('CUT THE');
-    await expect(page.locator('.part')).toHaveCount(11);
+    await expect(page.locator('.part')).toHaveCount(14);
     await expect(page.locator('[defer-hydration]')).toHaveCount(0);
 
     // Tabs switch panels.
@@ -42,6 +42,16 @@ test.describe('landing page', () => {
     const grid = page.locator('.part--toggles cm-checkbox').first();
     await grid.click();
     await expect(grid).toHaveJSProperty('checked', false);
+
+    // New v1.0 parts are live in the grid: tooltip, heatmap, skeleton, spinner, empty.
+    const tooltip = page.locator('.part--actions cm-tooltip');
+    await tooltip.locator('cm-button a').focus();
+    await expect(tooltip.locator('[slot="tooltip"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#landing-heatmap [part="cell"]')).toHaveCount(24);
+    await expect(page.locator('.part--loading [part="bar"]')).toHaveCount(3);
+    await expect(page.locator('.part--loading cm-spinner [part="cell"]')).toHaveCount(4);
+    await expect(page.locator('.part--empty [part="heading"]')).toHaveText('No acts on this stage');
 
     expect(errors).toEqual([]);
   });
@@ -1692,11 +1702,12 @@ test.describe('edges, outlines and crop marks', () => {
     expect(snapImage).toBe('none');
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    // Home: rules stay flat; the live-parts grid carries the gradient tile and the crop-marked tile.
+    // Home: rules and the live-parts grid stay flat; the hero dot carries the only gradient there, and the
+    // crop-marked tile remains a single opt-in specimen.
     const rulesImage = await page.locator('.rule-tile--5').evaluate((element) => getComputedStyle(element).backgroundImage);
     expect(rulesImage).toBe('none');
     const partsGradient = await page.locator('.parts .part--dialog').evaluate((element) => getComputedStyle(element).backgroundImage);
-    expect(partsGradient).toContain('linear-gradient');
+    expect(partsGradient).toBe('none');
     const heroDot = await page.locator('.hero__dot').evaluate((element) => getComputedStyle(element).backgroundImage);
     expect(heroDot).toContain('linear-gradient');
     await expect(page.locator('.parts cm-cropmarks')).toHaveCount(1);
@@ -1746,8 +1757,27 @@ test.describe('festival showcase', () => {
     await expect(page.locator('#fest-stage-chart [part="bar"]')).toHaveCount(6);
     await expect(page.locator('#fest-stage-chart [part="data"] li')).toHaveCount(6);
     await expect(page.locator('#fest-ticket-mix [part="segment"]')).toHaveCount(4);
+    await expect(page.locator('#fest-sales-spark [part="line"]')).toHaveCount(1);
+    await expect(page.locator('#fest-activity-heatmap [part="cell"]')).toHaveCount(42);
     await expect(page.locator('.fest-snap__analytics .fest-late-item')).toHaveCount(3);
     await expect(page.locator('.fest-late-item cm-avatar').first().locator('[part="initials"]')).toHaveText('SB');
+
+    // Guide accordion, embed code block and copy-link tooltip.
+    const guide = page.locator('.fest-guide');
+    const accordionItems = guide.locator('cm-accordion-item');
+    await expect(accordionItems).toHaveCount(3);
+    await expect(accordionItems.nth(0)).toHaveJSProperty('open', true);
+    await accordionItems.nth(1).locator('button').click();
+    await expect(accordionItems.nth(1)).toHaveJSProperty('open', true);
+    await expect(accordionItems.nth(0)).toHaveJSProperty('open', false);
+    await expect(guide.locator('#fest-embed-code [part="code"]')).toContainText('<cm-segmented');
+    await expect(guide.locator('#fest-embed-code .line')).toHaveCount(5);
+    const copyTip = page.locator('#copy-programme-link').locator('xpath=ancestor::cm-tooltip');
+    await page.locator('#copy-programme-link [part="base"]').focus();
+    await expect(copyTip.locator('[slot="tooltip"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('#copy-programme-link').click();
+    await expect(toastWithHeading(page, 'Programme link copied')).toBeVisible();
 
     // Stage filters
     await page.locator('#fest-stage-filter [data-value="main"]').click();
@@ -1797,11 +1827,18 @@ test.describe('festival showcase', () => {
     const daySelect = page.locator('#act-form cm-select[name="day"]');
     await daySelect.locator('[part="control"]').click();
     await daySelect.locator('[part="option"]', { hasText: 'Day 3' }).click();
+    const timePicker = page.locator('#act-form cm-time-picker[name="settime"]');
+    await timePicker.locator('[part="control"]').click();
+    await timePicker.locator('[part="option"]', { hasText: '22:30' }).click();
+    const genreInput = page.locator('#act-form cm-tag-input[name="genres"]');
+    await genreInput.locator('[part="input"]').click();
+    await genreInput.locator('[part="option"]', { hasText: 'Electronic' }).click();
+    await page.keyboard.press('Escape');
     await page.locator('[data-submit-act]').click();
 
     await expect(drawer).toHaveJSProperty('open', false);
     await expect(rows).toHaveCount(13);
-    await expect(rows.first().locator('td')).toHaveText(['TBA', 'Low Atlas', 'Chapel', 'Day 3', 'Late add']);
+    await expect(rows.first().locator('td')).toHaveText(['22:30', 'Low Atlas', 'Chapel', 'Day 3', 'Late add']);
     await expect(page.locator('[data-filter-count="all"]')).toHaveText('13');
     await expect(page.locator('[data-filter-count="chapel"]')).toHaveText('3');
     await expect(page.locator('#fest-stage-chart [part="data"] li', { hasText: 'Chapel: 3' })).toHaveCount(1);
@@ -1811,7 +1848,7 @@ test.describe('festival showcase', () => {
     await expect(page.locator('[data-kpi-late]')).toHaveAttribute('value', '04');
     await expect(page.locator('[data-kpi-shows]').locator('[part="value"]')).toHaveText('49');
     await expect(toastWithHeading(page, 'Late addition added').locator('[part="message"]')).toContainText(
-      'Low Atlas · Chapel · Day 3. Late add.',
+      'Low Atlas · Chapel · Day 3 · Electronic. Late add.',
     );
 
     // The new row obeys the stage filter.
