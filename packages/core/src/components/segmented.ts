@@ -139,6 +139,18 @@ export class CmSegmented extends LitElement {
       cursor: not-allowed;
     }
 
+    @media (forced-colors: active) {
+      ::slotted([slot="segment"]) {
+        border: 1px solid ButtonText;
+      }
+
+      ::slotted([slot="segment"][aria-checked="true"]),
+      ::slotted([slot="segment"][aria-pressed="true"]) {
+        outline: 2px solid Highlight;
+        outline-offset: -4px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       ::slotted([slot="segment"]) {
         transition: none;

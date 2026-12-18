@@ -115,7 +115,8 @@ export class CmAccordionItem extends LitElement {
     }
 
     .content {
-      padding: 0 18px 20px;
+      padding-block: 0 20px;
+      padding-inline: 18px;
       color: var(--cm-tone-fg);
       font-family: var(--cm-font-sans);
       font-size: 0.9375rem;

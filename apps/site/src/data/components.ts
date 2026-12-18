@@ -329,6 +329,36 @@ export const COMPONENTS: ComponentDoc[] = [
     notes: ['Keys use Archivo at 12px with a 24px minimum square; IBM Plex Mono stays reserved for code.', 'Compose several cm-kbd elements with a plain plus sign between them for chords.', 'The quiet surface accepts --cm-gradient. Both variants inherit the current tone foreground.'],
   },
   {
+    slug: 'code-block',
+    name: 'Code block',
+    tag: '<cm-code-block>',
+    category: 'display',
+    summary: 'A flat monospaced source panel with an optional label, line numbers and copy action. Square, tone-aware and free of highlighter dependencies.',
+    example: `<cm-code-block
+  label="HTML"
+  line-numbers
+  code="&lt;cm-tile tone=&quot;grass&quot;&gt;
+  &lt;cm-stat value=&quot;48&quot; label=&quot;shows on the bill&quot;&gt;&lt;/cm-stat&gt;
+&lt;/cm-tile&gt;"
+></cm-code-block>`,
+    attrs: [
+      { name: 'code', type: 'string', default: '""', description: 'Source text rendered in the monospaced panel. Set it as a property for multi-line code, or escape angle brackets in the attribute.' },
+      { name: 'label', type: 'string', default: '"Code"', description: 'Uppercase caption in the header bar.' },
+      { name: 'line-numbers', type: 'boolean', default: 'false', description: 'Renders a muted line-number gutter beside the code. Copy still copies the raw source.' },
+      { name: 'no-copy', type: 'boolean', default: 'false', description: 'Hides the copy button in the header.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'cm-code-copy', detail: '{ code: string; copied: boolean }', description: 'Fires after the copy action runs, whether it succeeded or not.' },
+    ],
+    methods: [
+      { name: 'copy()', signature: '() => Promise<boolean>', description: 'Copies the source to the clipboard and resolves to true on success.' },
+    ],
+    parts: ['frame', 'bar', 'label', 'copy', 'scroller', 'pre', 'code'],
+    keyboard: ['The source pane is a focusable scroll region so arrow keys can scroll long lines without trapping focus.', 'Tab reaches the copy button; Enter or Space activates it. The label changes to Copied and is announced politely.'],
+    notes: ['No highlighter is bundled. The panel uses IBM Plex Mono and inherits the current tone; override --cm-code-block-bg and --cm-code-block-fg for a fixed palette.', 'The frame follows --cm-code-block-edge (default 2px), and the surface accepts --cm-gradient.', 'Copy uses the clipboard API with an execCommand fallback. Listen for cm-code-copy to confirm or log copies in your app.', 'For syntax-highlighted documentation, render highlighted HTML from your build pipeline (as this site does) and use cm-code-block for plain snippets, install commands and configuration examples.'],
+  },
+  {
     slug: 'stat',
     name: 'Stat',
     tag: '<cm-stat>',
@@ -1035,6 +1065,55 @@ table.addEventListener('cm-table-sort', (event) => {
     notes: ['Form-associated through ElementInternals: it submits the committed value, supports required, resets with form.reset() and participates in validation.', 'By default typing only filters; value changes when an option is chosen. Add allow-custom to submit arbitrary typed text as the value.', 'The listbox opens in the browser top layer like cm-select. Its frame follows --cm-select-edge (default 2px), and its surface accepts --cm-gradient.', 'Use cm-combobox for searchable selection with a few dozen options; a shorter cm-select list is simpler when there is nothing to search.'],
   },
   {
+    slug: 'tag-input',
+    name: 'Tag input',
+    tag: '<cm-tag-input>',
+    category: 'forms',
+    summary: 'A form-associated multi-select and tag field. Pick several options, remove tags from the keyboard, or allow custom typed tags; value is comma-separated.',
+    example: `<cm-tag-input
+  label="Stages"
+  name="stages"
+  value="main,harbour"
+  hint="Pick one or more stages, or type to filter."
+>
+  <option value="main">Main Stage</option>
+  <option value="harbour">Harbour</option>
+  <option value="chapel">Chapel</option>
+  <option value="warehouse">Warehouse</option>
+</cm-tag-input>
+
+<cm-tag-input
+  label="Acts"
+  name="acts"
+  allow-custom
+  placeholder="Type an act and press Enter"
+></cm-tag-input>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the control, or an accessible name when no label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and comma-separated selected values. Values cannot contain commas.' },
+      { name: 'placeholder', type: 'string', default: '"Add a tag"', description: 'Hint shown in the input while no tags are selected.' },
+      { name: 'empty', type: 'string', default: '"No matches."', description: 'Message shown when the typed query matches no option.' },
+      { name: 'allow-custom', type: 'boolean', default: 'false', description: 'Lets typed text that matches no option become a tag. Off: only listed options can be added.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Required means at least one tag must be present.' },
+    ],
+    slots: [{ name: 'default', description: 'Native <option> children (and optional <optgroup> elements) used as suggestions and display labels.' }],
+    events: [
+      { name: 'cm-tag-change', detail: '{ value: string; values: string[] }', description: 'Fires when tags are added or removed, with the selected values as an array.' },
+      { name: 'input', detail: 'Event', description: 'Native-style event fired when tag selection changes.' },
+      { name: 'change', detail: 'Event', description: 'Native-style event fired after a tag is added or removed.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => void', description: 'Opens the suggestion list and focuses the input.' },
+      { name: 'close(refocus?)', signature: '(refocus?: boolean) => void', description: 'Closes the listbox, clears the typed query and optionally refocuses the input.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback anchored to the input.' },
+    ],
+    parts: ['field', 'label', 'control', 'tag', 'remove', 'input', 'panel', 'option', 'empty', 'hint', 'error'],
+    keyboard: ['Typing filters suggestions; Arrow Down / Arrow Up open and move through the active option; Enter toggles it.', 'Comma adds the typed text as a tag when allow-custom is set. With an empty input, Backspace removes the last tag.', 'Each tag has a focusable remove button with an accessible Remove label. Escape closes the listbox and clears the query; Tab moves focus on. Home / End jump to the first or last suggestion.'],
+    notes: ['Form-associated through ElementInternals: submits a comma-separated value, supports required, resets with form.reset() and participates in validation.', 'Native <option> children are the source of truth. Selected order is preserved as tags are added, and duplicate values are ignored.', 'The listbox opens in the browser top layer and follows --cm-select-edge (default 2px). Options show a check mark for selected tags; the surface accepts --cm-gradient.', 'Use cm-tag-input for several selections from one list. Use cm-select or cm-combobox when exactly one choice is required.'],
+  },
+  {
     slug: 'date-picker',
     name: 'Date picker',
     tag: '<cm-date-picker>',
@@ -1120,6 +1199,46 @@ table.addEventListener('cm-table-sort', (event) => {
     parts: ['field', 'label', 'control', 'panel', 'calendars', 'pane', 'pane-label', 'hint', 'error', 'base', 'head', 'nav', 'month', 'grid', 'weekday', 'day'],
     keyboard: ['On the trigger: Enter, Space or Arrow Down opens the panel; Escape closes and returns focus to the trigger.', 'Both calendars use the cm-calendar grid keyboard model: arrows move by day/week, Home / End jump within the week, Page Up / Page Down change month, Shift + Page Up / Page Down change year, Enter or Space selects.', 'Tab moves between the start calendar, end calendar and panel controls.'],
     notes: ['Form-associated through ElementInternals: with name="stay" it contributes stay-start and stay-end as FormData entries, supports required, resets with form.reset() and participates in validation.', 'The entry cropmark/date-range registers cm-date-range and cm-calendar; it does not pull in cm-date-picker.', 'Picking a start keeps the panel open and raises the end calendar minimum to that day. Picking an end closes the panel and returns focus to the trigger.', 'Choosing a start later than the current end clears the end so the range never reverses. Picking an end before any start sets it as the start instead.', 'Validation reports valueMissing when required with a missing half, and rejects an end before the start. The panel frame follows --cm-popover-edge and the panel accepts --cm-gradient.'],
+  },
+  {
+    slug: 'time-picker',
+    name: 'Time picker',
+    tag: '<cm-time-picker>',
+    category: 'forms',
+    summary: 'A form-associated 24-hour time field with a flat top-layer listbox. Values are HH:MM strings; step controls the minute interval offered in the panel.',
+    example: `<cm-time-picker
+  label="Doors"
+  name="doors"
+  value="19:30"
+  min="09:00"
+  max="23:45"
+  step="15"
+  hint="24-hour HH:MM. Step controls the list."
+></cm-time-picker>`,
+    attrs: [
+      { name: 'label / aria-label', type: 'string', default: '—', description: 'Visible label above the control, or an accessible name when no label is shown.' },
+      { name: 'name / value', type: 'string', default: '""', description: 'Form field name and 24-hour HH:MM value.' },
+      { name: 'min / max', type: 'string', default: '—', description: 'Optional HH:MM bounds. Out-of-range options are omitted and the value is validated against them.' },
+      { name: 'step', type: 'number', default: '15', description: 'Minute interval between generated options, clamped to 1–60. A current value that falls off the grid is still included.' },
+      { name: 'placeholder', type: 'string', default: '"Select a time"', description: 'Trigger text when no value is set.' },
+      { name: 'empty', type: 'string', default: '"No times available."', description: 'Message shown when min and max leave no selectable options.' },
+      { name: 'hint / error', type: 'string', default: '—', description: 'Helper text or an error message with an alert icon. Error takes priority.' },
+      { name: 'disabled / required', type: 'boolean', default: 'false', description: 'Native-equivalent states.' },
+    ],
+    slots: [],
+    events: [
+      { name: 'input', detail: 'Event', description: 'Fires when a time is selected.' },
+      { name: 'change', detail: 'Event', description: 'Fires after a time selection is committed.' },
+    ],
+    methods: [
+      { name: 'show()', signature: '() => void', description: 'Opens the listbox on the selected time or the first option.' },
+      { name: 'close(refocus?)', signature: '(refocus?: boolean) => void', description: 'Closes the listbox and optionally returns focus to the trigger.' },
+      { name: 'checkValidity()', signature: '() => boolean', description: 'Updates validity and returns whether the field is valid.' },
+      { name: 'reportValidity()', signature: '() => boolean', description: 'Shows validation feedback anchored to the trigger.' },
+    ],
+    parts: ['field', 'label', 'control', 'value', 'panel', 'option', 'empty', 'hint', 'error'],
+    keyboard: ['Enter, Space or Arrow Down on the trigger opens the listbox; Arrow Down / Arrow Up move the active option; Home / End jump to the first or last time.', 'Enter or Space selects the active time and returns focus to the trigger. Escape closes without changing the value.', 'Tab closes the listbox and moves focus on. The trigger exposes the list state through aria-expanded and aria-activedescendant.'],
+    notes: ['Form-associated through ElementInternals: it submits its HH:MM value, supports required, resets with form.reset() and participates in validation.', 'Validation reports valueMissing, badInput, rangeUnderflow and rangeOverflow. Selection in the panel is limited to options between min and max so the common path stays valid.', 'The listbox opens in the browser top layer and follows --cm-popover-edge (default 2px); its surface accepts --cm-gradient.', 'Use cm-date-picker or cm-date-range for calendar dates; pair a date picker with cm-time-picker when you need an arrival time.'],
   },
   {
     slug: 'breadcrumbs',

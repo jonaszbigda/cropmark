@@ -208,7 +208,7 @@ export class CmFileUpload extends LitElement {
       justify-content: space-between;
       gap: 10px;
       min-block-size: 44px;
-      padding: 0 0 0 12px;
+      padding-inline-start: 12px;
       background: var(--cm-tone-quiet);
       color: var(--cm-tone-quiet-fg);
       font-family: var(--cm-font-sans);

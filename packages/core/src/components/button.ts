@@ -213,6 +213,22 @@ export class CmButton extends LitElement {
       border-color: color-mix(in srgb, var(--cm-danger), var(--cm-ink) 12%);
     }
 
+    @media (forced-colors: active) {
+      .btn {
+        border-color: ButtonText;
+      }
+
+      .btn:focus-visible {
+        outline-color: Highlight;
+      }
+
+      .btn:disabled,
+      .btn[aria-disabled="true"] {
+        color: GrayText;
+        border-color: GrayText;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .btn:active:not(:disabled) {
         transform: none;

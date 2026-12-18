@@ -43,6 +43,7 @@ cm-toast { --cm-edge: 2px; }
   --cm-callout-edge: 4px;     /* callout left rule */
   --cm-table-edge: 2px;       /* table top and header rules */
   --cm-divider-edge: 2px;     /* divider rule */
+  --cm-code-block-edge: 2px;  /* code block frame */
   --cm-edge: 0px;             /* tiles and toasts stay flat */
 }`;
 
@@ -203,27 +204,27 @@ const tones = [
 const metrics = [
   { entry: "import 'cropmark/tile'", js: '6.4 kB', regs: 'cm-tile' },
   { entry: "import 'cropmark/button'", js: '7.3 kB', regs: 'cm-button' },
-  { entry: "import 'cropmark/toast'", js: '8.6 kB', regs: 'cm-toast, cm-toaster' },
-  { entry: "import 'cropmark/menu'", js: '9.3 kB', regs: 'cm-menu' },
-  { entry: "import 'cropmark/select'", js: '10.4 kB', regs: 'cm-select' },
+  { entry: "import 'cropmark/toast'", js: '8.7 kB', regs: 'cm-toast, cm-toaster' },
+  { entry: "import 'cropmark/menu'", js: '9.4 kB', regs: 'cm-menu' },
+  { entry: "import 'cropmark/select'", js: '10.5 kB', regs: 'cm-select' },
   { entry: "import 'cropmark/radio-group'", js: '9.1 kB', regs: 'cm-radio-group, cm-radio' },
   { entry: "import 'cropmark/textarea'", js: '8.2 kB', regs: 'cm-textarea' },
   { entry: "import 'cropmark/callout'", js: '7.7 kB', regs: 'cm-callout' },
-  { entry: "import 'cropmark/table'", js: '9.4 kB', regs: 'cm-table' },
-  { entry: "import 'cropmark/pagination'", js: '7.9 kB', regs: 'cm-pagination' },
+  { entry: "import 'cropmark/table'", js: '9.5 kB', regs: 'cm-table' },
+  { entry: "import 'cropmark/pagination'", js: '8.0 kB', regs: 'cm-pagination' },
   { entry: "import 'cropmark/breadcrumbs'", js: '6.4 kB', regs: 'cm-breadcrumbs, cm-breadcrumb' },
   { entry: "import 'cropmark/slider'", js: '8.5 kB', regs: 'cm-slider' },
-  { entry: "import 'cropmark/combobox'", js: '10.8 kB', regs: 'cm-combobox' },
-  { entry: "import 'cropmark/date-picker'", js: '12.1 kB', regs: 'cm-date-picker, cm-calendar' },
-  { entry: "import 'cropmark/popover'", js: '8.6 kB', regs: 'cm-popover' },
-  { entry: "import 'cropmark/drawer'", js: '8.6 kB', regs: 'cm-drawer' },
+  { entry: "import 'cropmark/combobox'", js: '10.9 kB', regs: 'cm-combobox' },
+  { entry: "import 'cropmark/date-picker'", js: '12.2 kB', regs: 'cm-date-picker, cm-calendar' },
+  { entry: "import 'cropmark/popover'", js: '8.7 kB', regs: 'cm-popover' },
+  { entry: "import 'cropmark/drawer'", js: '8.7 kB', regs: 'cm-drawer' },
   { entry: "import 'cropmark/avatar'", js: '6.5 kB', regs: 'cm-avatar' },
   { entry: "import 'cropmark/number-input'", js: '9.2 kB', regs: 'cm-number-input' },
-  { entry: "import 'cropmark/file-upload'", js: '9.7 kB', regs: 'cm-file-upload' },
+  { entry: "import 'cropmark/file-upload'", js: '9.8 kB', regs: 'cm-file-upload' },
   { entry: "import 'cropmark/date-range'", js: '12.8 kB', regs: 'cm-date-range, cm-calendar' },
   { entry: "import 'cropmark/skeleton'", js: '6.3 kB', regs: 'cm-skeleton' },
   { entry: "import 'cropmark/divider'", js: '6.3 kB', regs: 'cm-divider' },
-  { entry: "import 'cropmark/split-button'", js: '9.5 kB', regs: 'cm-split-button' },
+  { entry: "import 'cropmark/split-button'", js: '9.6 kB', regs: 'cm-split-button' },
   { entry: "import 'cropmark/kbd'", js: '6.1 kB', regs: 'cm-kbd' },
   { entry: "import 'cropmark/sparkline'", js: '6.6 kB', regs: 'cm-sparkline' },
   { entry: "import 'cropmark/bar-chart'", js: '7.6 kB', regs: 'cm-bar-chart' },
@@ -233,6 +234,9 @@ const metrics = [
   { entry: "import 'cropmark/chip'", js: '7.8 kB', regs: 'cm-chip' },
   { entry: "import 'cropmark/spinner'", js: '6.3 kB', regs: 'cm-spinner' },
   { entry: "import 'cropmark/empty'", js: '7.5 kB', regs: 'cm-empty' },
+  { entry: "import 'cropmark/code-block'", js: '8.5 kB', regs: 'cm-code-block' },
+  { entry: "import 'cropmark/tag-input'", js: '11.4 kB', regs: 'cm-tag-input' },
+  { entry: "import 'cropmark/time-picker'", js: '10.7 kB', regs: 'cm-time-picker' },
   { entry: "import 'cropmark/cropmarks'", js: '6.1 kB', regs: 'cm-cropmarks' },
 ];
 ---
@@ -244,7 +248,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v0.9.0"
+    section="Guide / v1.0.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -265,12 +269,12 @@ const metrics = [
       <h2>Install</h2>
       <p>
         Cropmark ships as a single npm package with one entry point per component. It is ESM-only and targets current
-        evergreen browsers. There is no umbrella import that registers all forty-two components.
+        evergreen browsers. There is no umbrella import that registers all forty-five components.
       </p>
       <CodeBlock label="Terminal" lang="bash" code={installCode} />
       <h3>Load the tokens, import a part</h3>
       <p>
-        Tokens are one small CSS file (2.5 kB gzipped) with the fonts included. Import them once, usually in your root
+        Tokens are one small CSS file (2.6 kB gzipped) with the fonts included. Import them once, usually in your root
         layout. Then import the component entries you use — each import registers its element.
       </p>
       <CodeBlock label="app.js" lang="js" code={loadCode} />
@@ -328,25 +332,25 @@ const metrics = [
     <section class="docs-section" id="components">
       <h2>The parts</h2>
       <p>
-        Forty-two components across seven groups: two surfaces, three actions, eleven display parts (including chips and
-        four chart parts), four feedback parts (including a spinner and empty states), twelve form controls (including a
-        searchable combobox, date picker, linked date range, number stepper and file upload), five navigation parts and
-        five overlays (including a non-modal popover and an edge-anchored drawer). Every component page has a live
-        example, API tables, keyboard notes and copyable markup. The <a href="/docs/forms">forms guide</a> shows how the
-        form controls work together inside a native form.
+        Forty-five components across seven groups: two surfaces, three actions, twelve display parts (including a code
+        block, chips and four chart parts), four feedback parts (including a spinner and empty states), fourteen form
+        controls (including a tag input, searchable combobox, date picker, time picker, linked date range, number
+        stepper and file upload), five navigation parts and five overlays (including a non-modal popover and an
+        edge-anchored drawer). Every component page has a live example, API tables, keyboard notes and copyable
+        markup. The <a href="/docs/forms">forms guide</a> shows how the form controls work together inside a native form.
       </p>
       <div class="stat-line">
         <span>Surface · 2</span>
         <span>Actions · 3</span>
-        <span>Display · 11</span>
+        <span>Display · 12</span>
         <span>Feedback · 4</span>
-        <span>Forms · 12</span>
+        <span>Forms · 14</span>
         <span>Navigation · 5</span>
         <span>Overlays · 5</span>
       </div>
       <div class="docs-actions">
         <cm-button variant="solid" href="/docs/components">
-          See all 42 parts
+          See all 45 parts
           <Icon slotName="icon" name="arrow-right" size={17} />
         </cm-button>
       </div>
@@ -587,7 +591,7 @@ const metrics = [
             }
             <tr>
               <td><code>cropmark/tokens.css</code></td>
-              <td>2.5 kB</td>
+              <td>2.6 kB</td>
               <td>Custom properties only</td>
             </tr>
           </tbody>
@@ -615,9 +619,11 @@ const metrics = [
         <li><strong>Visible square focus.</strong> Every interactive control uses a 2px outline, offset 2px, in a colour chosen per tone. No focus shadows, no blurs.</li>
         <li><strong>Contrast checked per tone.</strong> Text, muted text, inverted surfaces and action colours are checked against their backgrounds for each palette pairing. Colour is never the only signal: errors pair a clay icon with text.</li>
         <li><strong>Reduced motion respected.</strong> <code>prefers-reduced-motion</code> zeroes the motion tokens and removes the few translations and transitions that remain.</li>
-        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus, selects, comboboxes, popovers, date pickers, date ranges and dialogs are real top-layer elements.</li>
+        <li><strong>Right-to-left ready.</strong> Controls use logical properties for padding, borders and anchors; switches, drawers and overlays mirror when <code>dir="rtl"</code> is set.</li>
+        <li><strong>Forced colours supported.</strong> In <code>forced-colors: active</code>, tiles and toasts gain a 1–2px system edge, buttons get a visible frame, and selected or active options use a Highlight outline so state is never colour-only.</li>
+        <li><strong>Hidden means hidden.</strong> Closed accordion panels are inert, inactive tab panels are hidden, and menus, selects, comboboxes, tag inputs, popovers, date pickers, time pickers, date ranges and dialogs are real top-layer elements.</li>
         <li><strong>Semantic tables and grids.</strong> Tables render real table markup inside shadow DOM, and sortable headers are native buttons with <code>aria-sort</code> kept in sync. Calendar and date range grids use a roving tabindex and full date names.</li>
-        <li><strong>Forms submit and reset.</strong> Input, Checkbox, Switch, Select, Radio group, Segmented, Textarea, Slider, Combobox, Date picker, Date range, Number input and File upload are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
+        <li><strong>Forms submit and reset.</strong> Input, Checkbox, Switch, Select, Radio group, Segmented, Textarea, Slider, Combobox, Tag input, Date picker, Time picker, Date range, Number input and File upload are form-associated via <code>ElementInternals</code>; Button supports submit and reset inside forms.</li>
         <li><strong>Images have names.</strong> Avatars expose their <code>alt</code> or <code>name</code> as an accessible label; an explicit empty <code>alt</code> marks them decorative.</li>
         <li><strong>Charts speak data.</strong> Chart components hide the visual geometry from assistive tech and expose the same labels and values through a visually hidden list or table. Sparklines are named when labelled and hidden when decorative.</li>
       </ul>

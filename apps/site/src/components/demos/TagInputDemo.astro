@@ -1,0 +1,146 @@
+<div class="demo-grid demo-grid--2 tag-input-demo">
+  <div class="demo-panel tag-input-demo__panel">
+    <p class="demo-label">PAPER · MULTI-SELECT FROM OPTIONS</p>
+    <cm-tag-input
+      id="tag-input-demo"
+      label="Stages"
+      name="stages"
+      value="main,harbour"
+      placeholder="Add a stage"
+      hint="Pick several stages or type to filter. Backspace removes the last tag."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+      <option value="warehouse">Warehouse</option>
+      <option value="garden">Garden</option>
+      <option value="late">Late Room</option>
+    </cm-tag-input>
+    <p class="demo-muted" data-tag-value>Selected: Main Stage, Harbour.</p>
+  </div>
+
+  <cm-tile tone="ink" class="tag-input-demo__panel tag-input-demo__tone">
+    <p class="demo-label">INK · CUSTOM TAGS + ERROR</p>
+    <cm-tag-input
+      label="Acts"
+      name="acts"
+      allow-custom
+      value="mara-vane"
+      placeholder="Type an act and press Enter"
+      hint="Options are suggestions; custom names become tags."
+    >
+      <option value="mara-vane">Mara Vane</option>
+      <option value="kite-theory">Kite Theory</option>
+      <option value="low-atlas">Low Atlas</option>
+    </cm-tag-input>
+    <cm-tag-input
+      label="Line-up lock"
+      name="locks"
+      value="main"
+      error="Main Stage is already locked."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+    </cm-tag-input>
+  </cm-tile>
+</div>
+
+<div class="demo-panel tag-input-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="tag-form-demo" class="demo-row tag-input-demo__form-row">
+    <cm-tag-input
+      id="tag-form-field"
+      label="Stages"
+      name="stages"
+      allow-custom
+      required
+      placeholder="Add a stage"
+      hint="At least one tag is required."
+    >
+      <option value="main">Main Stage</option>
+      <option value="harbour">Harbour</option>
+      <option value="chapel">Chapel</option>
+    </cm-tag-input>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-tag-form-status>Submit empty to see required validation.</span>
+  </form>
+</div>
+
+<script>
+  const tagDemo = document.querySelector<HTMLElement & { value: string }>('#tag-input-demo');
+  const valueOutput = document.querySelector<HTMLElement>('[data-tag-value]');
+  tagDemo?.addEventListener('cm-tag-change', () => {
+    if (!valueOutput || !tagDemo) return;
+    const labels = Array.from(tagDemo.querySelectorAll('option')).reduce<Record<string, string>>((acc, option) => {
+      acc[option.value] = option.textContent?.trim() || option.value;
+      return acc;
+    }, {});
+    const values = tagDemo.value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .map((value) => labels[value] ?? value);
+    valueOutput.textContent = values.length ? `Selected: ${values.join(', ')}.` : 'Selected: nothing yet.';
+  });
+
+  const form = document.getElementById('tag-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-tag-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const stages = String(new FormData(form).get('stages') ?? '');
+    if (status) status.textContent = `Submitted: ${stages || 'empty'}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      const stages = String(new FormData(form).get('stages') ?? '');
+      if (status) status.textContent = `Reset: ${stages || 'empty'}.`;
+    }, 0);
+  });
+</script>
+
+<style>
+  .tag-input-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .tag-input-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .tag-input-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .tag-input-demo__tone .demo-label,
+  .tag-input-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .tag-input-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .tag-input-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .tag-input-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .tag-input-demo__form-row cm-tag-input {
+    inline-size: min(360px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .tag-input-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

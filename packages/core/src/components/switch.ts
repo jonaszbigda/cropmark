@@ -94,12 +94,12 @@ export class CmSwitch extends LitElement {
       background: currentColor;
       pointer-events: none;
       transition:
-        transform var(--cm-dur-fast) var(--cm-ease),
+        inset-inline-start var(--cm-dur-fast) var(--cm-ease),
         background-color var(--cm-dur-fast) var(--cm-ease);
     }
 
     .control:checked ~ .thumb {
-      transform: translateX(20px);
+      inset-inline-start: calc(100% - 21px);
       background: var(--cm-tone-bg);
     }
 

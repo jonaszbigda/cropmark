@@ -1,0 +1,122 @@
+<div class="demo-grid demo-grid--2 time-picker-demo">
+  <div class="demo-panel time-picker-demo__panel">
+    <p class="demo-label">PAPER · 15-MINUTE STEPS</p>
+    <cm-time-picker
+      id="time-picker-demo"
+      label="Doors"
+      name="doors"
+      value="19:30"
+      min="09:00"
+      max="23:45"
+      step="15"
+      hint="Open with click, Enter, Space or Arrow Down."
+    ></cm-time-picker>
+    <p class="demo-muted" data-time-value>Selected: 19:30.</p>
+  </div>
+
+  <cm-tile tone="ink" class="time-picker-demo__panel time-picker-demo__tone">
+    <p class="demo-label">INK · 30-MINUTE STEPS + ERROR</p>
+    <cm-time-picker
+      label="Soundcheck"
+      name="soundcheck"
+      value="14:00"
+      min="10:00"
+      max="20:00"
+      step="30"
+      hint="Every half hour, from 10:00."
+    ></cm-time-picker>
+    <cm-time-picker
+      label="Load-in"
+      name="loadin"
+      value="21:15"
+      step="30"
+      error="Load-in must finish before the doors open."
+    ></cm-time-picker>
+  </cm-tile>
+</div>
+
+<div class="demo-panel time-picker-demo__form">
+  <p class="demo-label">FORM + REQUIRED VALIDATION</p>
+  <form id="time-form-demo" class="demo-row time-picker-demo__form-row">
+    <cm-time-picker
+      id="time-form-field"
+      label="Start time"
+      name="start"
+      value="18:00"
+      step="15"
+      required
+      hint="Submitted as a 24-hour HH:MM string."
+    ></cm-time-picker>
+    <cm-button variant="solid" type="submit">Submit</cm-button>
+    <cm-button variant="quiet" type="reset">Reset</cm-button>
+    <span class="demo-muted" data-time-form-status>Submit or reset to see the form value.</span>
+  </form>
+</div>
+
+<script>
+  const picker = document.querySelector<HTMLElement & { value: string }>('#time-picker-demo');
+  const pickerOutput = document.querySelector<HTMLElement>('[data-time-value]');
+  picker?.addEventListener('change', () => {
+    if (pickerOutput) pickerOutput.textContent = `Selected: ${picker.value || 'none'}.`;
+  });
+
+  const form = document.getElementById('time-form-demo') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-time-form-status]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const start = String(new FormData(form).get('start') ?? '');
+    if (status) status.textContent = `Submitted: ${start || 'empty'}.`;
+  });
+  form?.addEventListener('reset', () => {
+    window.setTimeout(() => {
+      const start = String(new FormData(form).get('start') ?? '');
+      if (status) status.textContent = `Reset: ${start || 'empty'}.`;
+    }, 0);
+  });
+</script>
+
+<style>
+  .time-picker-demo__panel {
+    inline-size: 100%;
+    padding: 22px;
+  }
+
+  .time-picker-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 18px;
+    min-block-size: 0;
+  }
+
+  .time-picker-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .time-picker-demo__tone .demo-label,
+  .time-picker-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .time-picker-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .time-picker-demo__form {
+    inline-size: 100%;
+    padding: 18px 20px;
+  }
+
+  .time-picker-demo__form-row {
+    align-items: flex-end;
+    gap: 12px 18px;
+  }
+
+  .time-picker-demo__form-row cm-time-picker {
+    inline-size: min(320px, 100%);
+  }
+
+  @media (max-width: 760px) {
+    .time-picker-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

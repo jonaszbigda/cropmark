@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { ICON_NAMES, ICON_PATHS } from '../dist/icons.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -50,6 +51,9 @@ const COMPONENTS = [
   'chip',
   'spinner',
   'empty',
+  'tag-input',
+  'time-picker',
+  'code-block',
 ];
 
 test('package: every component has its own export entry and built module', () => {
@@ -105,7 +109,38 @@ test('icons: icon set is populated and every icon has path data', () => {
     assert.ok(Array.isArray(ICON_PATHS[name]) && ICON_PATHS[name].length > 0, `icon ${name} has no paths`);
     for (const d of ICON_PATHS[name]) assert.match(d, /^[Mm]/);
   }
-  for (const required of ['arrow-right', 'check', 'x', 'copy', 'chevron-down', 'rotate', 'warning', 'alert']) {
+  for (const required of ['arrow-right', 'check', 'x', 'copy', 'chevron-down', 'rotate', 'warning', 'alert', 'clock']) {
     assert.ok(ICON_NAMES.includes(required), `missing required icon ${required}`);
+  }
+});
+
+test('docs: every component has a docs entry, demo file and page wiring', () => {
+  const docsPath = resolve(root, '../../apps/site/src/data/components.ts');
+  const docs = readFileSync(docsPath, 'utf8');
+  const docSlugs = [...docs.matchAll(/slug: '([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual([...docSlugs].sort(), [...COMPONENTS].sort());
+
+  const demoIndex = readFileSync(resolve(root, '../../apps/site/src/components/ComponentDemo.astro'), 'utf8');
+  const docPage = readFileSync(resolve(root, '../../apps/site/src/pages/docs/components/[slug].astro'), 'utf8');
+  const demoDir = resolve(root, '../../apps/site/src/components/demos');
+
+  for (const name of COMPONENTS) {
+    const pascal = name
+      .split('-')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join('');
+    assert.ok(
+      existsSync(resolve(demoDir, `${pascal}Demo.astro`)),
+      `missing demo file for ${name}: ${pascal}Demo.astro`,
+    );
+    assert.ok(demoIndex.includes(`slug === '${name}'`), `ComponentDemo is not wired for ${name}`);
+    assert.ok(docPage.includes(`import 'cropmark/${name}'`), `[slug].astro does not import cropmark/${name}`);
+  }
+});
+
+test('package: every built component module imports in Node without a DOM (SSR-safe)', async () => {
+  for (const name of [...COMPONENTS, 'cropmarks']) {
+    const moduleUrl = pathToFileURL(resolve(root, 'dist/components', `${name}.js`)).href;
+    await import(moduleUrl);
   }
 });

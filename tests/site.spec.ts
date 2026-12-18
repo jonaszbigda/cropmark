@@ -154,9 +154,9 @@ test.describe('landing page', () => {
 });
 
 test.describe('component documentation', () => {
-  const slugs = ['tile', 'divider', 'split-button', 'segmented', 'chip', 'kbd', 'skeleton', 'spinner', 'empty', 'sparkline', 'bar-chart', 'heatmap', 'stacked-bar', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast'];
+  const slugs = ['tile', 'divider', 'split-button', 'segmented', 'chip', 'kbd', 'skeleton', 'spinner', 'empty', 'sparkline', 'bar-chart', 'heatmap', 'stacked-bar', 'button', 'badge', 'avatar', 'stat', 'progress', 'table', 'callout', 'input', 'number-input', 'checkbox', 'switch', 'select', 'combobox', 'date-picker', 'date-range', 'radio-group', 'textarea', 'file-upload', 'slider', 'breadcrumbs', 'tabs', 'accordion', 'menu', 'pagination', 'dialog', 'drawer', 'popover', 'tooltip', 'toast', 'code-block', 'tag-input', 'time-picker'];
 
-  test('all forty-two pages render, hydrate and pass their live example through', async ({ page }) => {
+  test('all forty-five pages render, hydrate and pass their live example through', async ({ page }) => {
     const errors = trackErrors(page);
     for (const slug of slugs) {
       const response = await page.goto(`/docs/components/${slug}/`, { waitUntil: 'domcontentloaded' });
@@ -1863,5 +1863,175 @@ test.describe('mobile', () => {
     await menu.locator('a', { hasText: 'Playground' }).click();
     await page.waitForURL(/\/playground\/?$/);
     await expect(page.locator('h1')).toContainText('Tune the');
+  });
+});
+
+test.describe('v1.0 components and hardening', () => {
+  test('code block renders source and line numbers, copies and fires cm-code-copy', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/docs/components/code-block/', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => document.querySelectorAll('[defer-hydration]').length === 0);
+    const block = page.locator('#code-block-demo');
+    await expect(block.locator('[part="code"]')).toContainText('<cm-tile tone="grass">');
+    await expect(block.locator('.line')).toHaveCount(3);
+    await expect(block.locator('[part="copy"]')).toContainText('Copy');
+
+    await block.locator('[part="copy"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(block.locator('[part="copy"]')).toContainText('Copied');
+    await expect(block.locator('[part="copy"]')).toHaveAttribute('aria-label', 'Code copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('<cm-tile tone="grass">');
+    await expect(page.locator('[data-code-copy-status]')).toHaveText('Copied to clipboard.');
+
+    const noCopy = await page.locator('cm-code-block[label="Terminal"]').evaluate((element) => ({
+      button: element.shadowRoot?.querySelector('[part="copy"]') ?? null,
+      text: element.shadowRoot?.querySelector('[part="code"]')?.textContent ?? '',
+    }));
+    expect(noCopy.button).toBeNull();
+    expect(noCopy.text).toContain('npm install cropmark');
+    expect(errors).toEqual([]);
+  });
+
+  test('time picker opens in the top layer, selects with pointer and keyboard and validates forms', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/docs/components/time-picker/', { waitUntil: 'networkidle' });
+    const picker = page.locator('#time-picker-demo');
+    const trigger = picker.locator('[part="control"]');
+    await expect(trigger).toContainText('19:30');
+
+    await trigger.click();
+    await expect(picker).toHaveJSProperty('open', true);
+    const panel = picker.locator('[part="panel"]');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('[part="option"]')).toHaveCount(60);
+
+    await panel.locator('[part="option"]', { hasText: '20:15' }).click();
+    await expect(picker).toHaveJSProperty('value', '20:15');
+    await expect(trigger).toContainText('20:15');
+    await expect(page.locator('[data-time-value]')).toHaveText('Selected: 20:15.');
+    await expect(picker).toHaveJSProperty('open', false);
+
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveJSProperty('value', '20:30');
+    await expect(trigger).toBeFocused();
+
+    const form = page.locator('#time-form-demo');
+    const field = page.locator('#time-form-field');
+    await field.evaluate((element: HTMLElement & { value: string }) => {
+      element.value = '';
+    });
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await field.evaluate((element: HTMLElement & { value: string }) => {
+      element.value = '21:30';
+    });
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('start'))).toBe('21:30');
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(page.locator('[data-time-form-status]')).toHaveText('Submitted: 21:30.');
+    await form.evaluate((element: HTMLFormElement) => element.reset());
+    await expect(field).toHaveJSProperty('value', '18:00');
+    await expect(page.locator('[data-time-form-status]')).toHaveText('Reset: 18:00.');
+    expect(errors).toEqual([]);
+  });
+
+  test('tag input toggles options, removes with Backspace and button, adds custom tags and validates forms', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/docs/components/tag-input/', { waitUntil: 'networkidle' });
+    const tag = page.locator('#tag-input-demo');
+    const input = tag.locator('[part="input"]');
+    await expect(tag.locator('[part="tag"]')).toHaveCount(2);
+    await expect(tag.locator('[part="tag"]').first()).toContainText('Main Stage');
+
+    await input.click();
+    await expect(tag).toHaveJSProperty('open', true);
+    const panel = tag.locator('[part="panel"]');
+    await expect(panel).toBeVisible();
+    await panel.locator('[part="option"]', { hasText: 'Chapel' }).click();
+    await expect(tag).toHaveJSProperty('value', 'main,harbour,chapel');
+    await expect(tag.locator('[part="tag"]')).toHaveCount(3);
+    await expect(page.locator('[data-tag-value]')).toHaveText('Selected: Main Stage, Harbour, Chapel.');
+
+    await input.fill('gar');
+    await page.keyboard.press('Enter');
+    await expect(tag).toHaveJSProperty('value', 'main,harbour,chapel,garden');
+
+    await tag.locator('[part="tag"]', { hasText: 'Harbour' }).locator('[part="remove"]').click();
+    await expect(tag).toHaveJSProperty('value', 'main,chapel,garden');
+
+    await input.focus();
+    await page.keyboard.press('Backspace');
+    await expect(tag).toHaveJSProperty('value', 'main,chapel');
+
+    await input.click();
+    await panel.locator('[part="option"]', { hasText: 'Main Stage' }).click();
+    await expect(tag).toHaveJSProperty('value', 'chapel');
+    await page.keyboard.press('Escape');
+    await expect(tag).toHaveJSProperty('open', false);
+
+    const custom = page.locator('cm-tag-input[allow-custom]').first();
+    const customInput = custom.locator('[part="input"]');
+    await customInput.click();
+    await customInput.fill('New Act');
+    await page.keyboard.press('Enter');
+    await expect(custom).toHaveJSProperty('value', 'mara-vane,New Act');
+
+    const form = page.locator('#tag-form-demo');
+    const field = page.locator('#tag-form-field');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+    await field.locator('[part="input"]').fill('late');
+    await page.keyboard.press('Enter');
+    expect(await form.evaluate((element: HTMLFormElement) => new FormData(element).get('stages'))).toBe('late');
+    await form.locator('cm-button[type="submit"]').click();
+    await expect(page.locator('[data-tag-form-status]')).toHaveText('Submitted: late.');
+    await form.evaluate((element: HTMLFormElement) => element.reset());
+    await expect(field).toHaveJSProperty('value', '');
+    await expect(page.locator('[data-tag-form-status]')).toHaveText('Reset: empty.');
+    expect(errors).toEqual([]);
+  });
+
+  test('RTL mirrors the switch and keeps documentation pages inside the viewport', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/docs/components/switch/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+    const sw = page.locator('.demo-frame cm-switch').first();
+    const positions = async () =>
+      sw.evaluate((element) => {
+        const root = element.shadowRoot!;
+        const thumb = root.querySelector<HTMLElement>('.thumb')!.getBoundingClientRect();
+        const control = root.querySelector<HTMLElement>('.control')!.getBoundingClientRect();
+        return {
+          thumbCenter: thumb.left + thumb.width / 2,
+          controlCenter: control.left + control.width / 2,
+        };
+      });
+    const checked = await positions();
+    expect(checked.thumbCenter).toBeLessThan(checked.controlCenter);
+    await sw.click();
+    await expect(sw).toHaveJSProperty('checked', false);
+    const unchecked = await positions();
+    expect(unchecked.thumbCenter).toBeGreaterThan(unchecked.controlCenter);
+
+    await page.goto('/docs/components/tag-input/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+    ).toBe(true);
+  });
+
+  test('public pages are server-rendered with declarative shadow DOM', async ({ request }) => {
+    const response = await request.get('/docs/components/tag-input/');
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<cm-tag-input');
+    expect(html).toContain('shadowrootmode="open"');
+    expect(html).toContain('part="control"');
   });
 });

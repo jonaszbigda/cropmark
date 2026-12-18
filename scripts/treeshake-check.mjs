@@ -45,7 +45,37 @@ const cases = [
   { name: 'spinner', source: "import 'cropmark/spinner';", tag: 'cm-spinner', forbidden: ['cm-progress', 'cm-skeleton', 'cm-callout', 'cm-tile'] },
   { name: 'empty', source: "import 'cropmark/empty';", tag: 'cm-empty', forbidden: ['cm-tile', 'cm-callout', 'cm-skeleton', 'cm-button'] },
   { name: 'marks', source: "import 'cropmark/cropmarks';", tag: 'cm-cropmarks', forbidden: ['cm-tile', 'cm-button', 'cm-dialog', 'cm-tabs', 'cm-toast'] },
+  { name: 'badge', source: "import 'cropmark/badge';", tag: 'cm-badge', forbidden: ['cm-button', 'cm-tile', 'cm-chip', 'cm-dialog'] },
+  { name: 'stat', source: "import 'cropmark/stat';", tag: 'cm-stat', forbidden: ['cm-tile', 'cm-progress', 'cm-button', 'cm-badge'] },
+  { name: 'progress', source: "import 'cropmark/progress';", tag: 'cm-progress', forbidden: ['cm-stat', 'cm-spinner', 'cm-button', 'cm-tile'] },
+  { name: 'input', source: "import 'cropmark/input';", tag: 'cm-input', forbidden: ['cm-textarea', 'cm-select', 'cm-button', 'cm-dialog'] },
+  { name: 'checkbox', source: "import 'cropmark/checkbox';", tag: 'cm-checkbox', forbidden: ['cm-switch', 'cm-radio-group', 'cm-button', 'cm-dialog'] },
+  { name: 'switch', source: "import 'cropmark/switch';", tag: 'cm-switch', forbidden: ['cm-checkbox', 'cm-radio-group', 'cm-button', 'cm-dialog'] },
+  { name: 'tabs', source: "import 'cropmark/tabs';", tag: 'cm-tabs', forbidden: ['cm-accordion', 'cm-menu', 'cm-button', 'cm-dialog'] },
+  { name: 'accordion', source: "import 'cropmark/accordion';", tag: 'cm-accordion', required: ['cm-accordion-item'], forbidden: ['cm-tabs', 'cm-menu', 'cm-button', 'cm-dialog'] },
+  { name: 'dialog', source: "import 'cropmark/dialog';", tag: 'cm-dialog', forbidden: ['cm-drawer', 'cm-popover', 'cm-button', 'cm-toast'] },
+  { name: 'tooltip', source: "import 'cropmark/tooltip';", tag: 'cm-tooltip', forbidden: ['cm-popover', 'cm-dialog', 'cm-button', 'cm-menu'] },
+  { name: 'tag-input', source: "import 'cropmark/tag-input';", tag: 'cm-tag-input', forbidden: ['cm-combobox', 'cm-select', 'cm-chip', 'cm-input', 'cm-dialog'] },
+  { name: 'time-picker', source: "import 'cropmark/time-picker';", tag: 'cm-time-picker', forbidden: ['cm-date-picker', 'cm-select', 'cm-input', 'cm-dialog', 'cm-calendar'] },
+  { name: 'code-block', source: "import 'cropmark/code-block';", tag: 'cm-code-block', forbidden: ['cm-button', 'cm-tile', 'cm-dialog', 'cm-kbd'] },
 ];
+
+const exportedComponents = Object.keys(JSON.parse(readFileSync(resolve(root, 'packages/core/package.json'), 'utf8')).exports)
+  .filter((entry) => entry.startsWith('./') && !['./tokens.css', './layout.css', './fonts/*', './icons'].includes(entry))
+  .map((entry) => entry.slice(2))
+  .sort();
+const testedComponents = [...new Set(cases.flatMap((testCase) => [...testCase.source.matchAll(/cropmark\/([\w-]+)/g)].map((match) => match[1])))].sort();
+if (JSON.stringify(exportedComponents) !== JSON.stringify(testedComponents)) {
+  console.error('Tree-shaking check does not cover every component export.');
+  console.error('  exported:', exportedComponents.join(', '));
+  console.error('  tested:  ', testedComponents.join(', '));
+  process.exit(1);
+}
+
+function containsTag(text, tag) {
+  const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![-\\w])${escaped}(?![-\\w])`).test(text);
+}
 
 const results = [];
 let failed = false;
@@ -67,9 +97,9 @@ for (const testCase of cases) {
   const code = Buffer.from(result.outputFiles[0].contents);
   const text = code.toString('utf8');
   const gzip = gzipSync(code, { level: 9 }).length;
-  const hasTag = text.includes(testCase.tag);
-  const missingRequired = (testCase.required ?? []).filter((tag) => !text.includes(tag));
-  const leaked = testCase.forbidden.filter((tag) => text.includes(tag));
+  const hasTag = containsTag(text, testCase.tag);
+  const missingRequired = (testCase.required ?? []).filter((tag) => !containsTag(text, tag));
+  const leaked = testCase.forbidden.filter((tag) => containsTag(text, tag));
   const ok = hasTag && missingRequired.length === 0 && leaked.length === 0;
   if (!ok) failed = true;
 

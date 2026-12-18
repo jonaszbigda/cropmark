@@ -60,7 +60,8 @@ export class CmPopover extends LitElement {
       min-block-size: 44px;
       min-inline-size: 44px;
       margin: 0;
-      padding: 0 12px 0 16px;
+      padding-block: 0;
+      padding-inline: 16px 12px;
       border: var(--cm-border) solid currentColor;
       border-radius: 0;
       background: transparent;

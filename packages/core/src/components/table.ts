@@ -23,6 +23,42 @@ export interface TableSortDetail {
   direction: TableSortDirection | 'none';
 }
 
+export function compareTableValues(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  if (a === null || a === undefined) return 1;
+  if (b === null || b === undefined) return -1;
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  const as = String(a);
+  const bs = String(b);
+  const an = Number(as);
+  const bn = Number(bs);
+  if (as.trim() !== '' && bs.trim() !== '' && Number.isFinite(an) && Number.isFinite(bn)) return an - bn;
+  return as.localeCompare(bs, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+export function sortTableRows(
+  rows: TableRow[],
+  columns: TableColumn[],
+  sortKey: string,
+  sortDirection: TableSortDirection,
+): TableRow[] {
+  if (!sortKey) return rows;
+  const column = columns.find((candidate) => candidate.key === sortKey);
+  if (!column) return rows;
+  const direction = sortDirection === 'descending' ? -1 : 1;
+  return rows
+    .map((row, index) => ({
+      row,
+      index,
+      value: column.sortValue ? column.sortValue(row) : row[column.key],
+    }))
+    .sort((a, b) => {
+      const compared = compareTableValues(a.value, b.value) * direction;
+      return compared !== 0 ? compared : a.index - b.index;
+    })
+    .map((entry) => entry.row);
+}
+
 /**
  * `<cm-table>` — a flat, shadow-DOM data table with semantic table markup.
  *
@@ -104,7 +140,8 @@ export class CmTable extends LitElement {
     }
 
     .th {
-      padding: 11px 14px 10px 0;
+      padding-block: 11px 10px;
+      padding-inline: 0 14px;
       border-block-end: var(--cm-table-edge) solid var(--cm-tone-fg);
       color: var(--cm-tone-muted);
       font-family: var(--cm-font-sans);
@@ -118,7 +155,8 @@ export class CmTable extends LitElement {
     }
 
     .td {
-      padding: 11px 14px 11px 0;
+      padding-block: 11px;
+      padding-inline: 0 14px;
       border-block-end: 1px solid color-mix(in srgb, var(--cm-tone-fg), transparent 80%);
       font-family: var(--cm-font-sans);
       font-size: 0.875rem;
@@ -221,36 +259,9 @@ export class CmTable extends LitElement {
     }
   }
 
-  private compareValues(a: unknown, b: unknown): number {
-    if (a === b) return 0;
-    if (a === null || a === undefined) return 1;
-    if (b === null || b === undefined) return -1;
-    if (typeof a === 'number' && typeof b === 'number') return a - b;
-    const as = String(a);
-    const bs = String(b);
-    const an = Number(as);
-    const bn = Number(bs);
-    if (as.trim() !== '' && bs.trim() !== '' && Number.isFinite(an) && Number.isFinite(bn)) return an - bn;
-    return as.localeCompare(bs, undefined, { numeric: true, sensitivity: 'base' });
-  }
-
   private displayRows(): TableRow[] {
     const rows = Array.isArray(this.rows) ? this.rows : [];
-    if (!this.sortKey) return rows;
-    const column = this.columns.find((candidate) => candidate.key === this.sortKey);
-    if (!column) return rows;
-    const direction = this.sortDirection === 'descending' ? -1 : 1;
-    return rows
-      .map((row, index) => ({
-        row,
-        index,
-        value: column.sortValue ? column.sortValue(row) : row[column.key],
-      }))
-      .sort((a, b) => {
-        const compared = this.compareValues(a.value, b.value) * direction;
-        return compared !== 0 ? compared : a.index - b.index;
-      })
-      .map((entry) => entry.row);
+    return sortTableRows(rows, this.columns, this.sortKey, this.sortDirection);
   }
 
   private toggleSort(key: string): void {

@@ -33,7 +33,8 @@ export const ICON_PATHS = {
   terminal: ['M3 4h18v16H3z', 'M7 9l3 3-3 3M13 15h4'],
   layers: ['M12 3 3 8l9 5 9-5-9-5z', 'M3 12l9 5 9-5M3 16l9 5 9-5'],
   rotate: ['M4 4v6h6', 'M20 20v-6h-6', 'M20 10a8 8 0 0 0-14.2-3.6L4 8', 'M4 14a8 8 0 0 0 14.2 3.6L20 16'],
-  calendar: ['M4 5h16v15H4z', 'M4 9h16', 'M8 3v4M16 3v4'],
+  'calendar': ['M4 5h16v15H4z', 'M4 9h16', 'M8 3v4M16 3v4'],
+  clock: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 7v5l3 2'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

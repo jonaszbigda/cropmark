@@ -127,7 +127,8 @@ export class CmCombobox extends LitElement {
       inline-size: 100%;
       min-block-size: var(--cm-control-height);
       margin: 0;
-      padding: 0 40px 0 14px;
+      padding-block: 0;
+      padding-inline: 14px 40px;
       border: var(--cm-border) solid var(--cm-tone-fg);
       border-radius: 0;
       background: transparent;
@@ -294,6 +295,17 @@ export class CmCombobox extends LitElement {
       background: var(--cm-danger);
       color: var(--cm-ink);
       font-size: 17px;
+    }
+
+    @media (forced-colors: active) {
+      .control:focus {
+        outline-color: Highlight;
+      }
+
+      .option.is-active {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
     }
   `;
 

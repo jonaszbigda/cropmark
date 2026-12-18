@@ -205,7 +205,7 @@ export class CmCalendar extends LitElement {
 
     .weekday {
       inline-size: var(--cm-calendar-cell, 40px);
-      padding: 4px 0 5px;
+      padding-block: 4px 5px;
       color: var(--cm-tone-muted);
       font-family: var(--cm-font-sans);
       font-size: 0.625rem;
@@ -270,6 +270,17 @@ export class CmCalendar extends LitElement {
       text-decoration: underline;
       text-decoration-thickness: 2px;
       text-underline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .day:focus-visible {
+        outline-color: Highlight;
+      }
+
+      .cell[aria-selected="true"] .day {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
     }
   `;
 

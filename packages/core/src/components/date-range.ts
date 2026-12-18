@@ -110,7 +110,8 @@ export class CmDateRange extends LitElement {
       inline-size: 100%;
       min-block-size: var(--cm-control-height);
       margin: 0;
-      padding: 0 12px 0 14px;
+      padding-block: 0;
+      padding-inline: 14px 12px;
       border: var(--cm-border) solid var(--cm-tone-fg);
       border-radius: 0;
       background: transparent;

@@ -62,7 +62,8 @@ export class CmCallout extends LitElement {
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      padding: 14px 14px 15px 16px;
+      padding-block: 14px 15px;
+      padding-inline: 16px 14px;
       border-inline-start: var(--cm-callout-edge) solid var(--cm-callout-edge-color, var(--cm-tone-strong));
       border-radius: 0;
       color: var(--_ink);
@@ -133,7 +134,8 @@ export class CmCallout extends LitElement {
       flex: none;
       inline-size: 30px;
       block-size: 30px;
-      margin: -2px -2px 0 0;
+      margin-block-start: -2px;
+      margin-inline-end: -2px;
       padding: 0;
       border: var(--cm-border) solid currentColor;
       border-radius: 0;

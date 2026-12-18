@@ -41,6 +41,9 @@ import SparklineDemo from './demos/SparklineDemo.astro';
 import BarChartDemo from './demos/BarChartDemo.astro';
 import HeatmapDemo from './demos/HeatmapDemo.astro';
 import StackedBarDemo from './demos/StackedBarDemo.astro';
+import CodeBlockDemo from './demos/CodeBlockDemo.astro';
+import TagInputDemo from './demos/TagInputDemo.astro';
+import TimePickerDemo from './demos/TimePickerDemo.astro';
 
 interface Props {
   slug: string;
@@ -97,5 +100,8 @@ const { slug } = Astro.props;
     {slug === 'bar-chart' && <BarChartDemo />}
     {slug === 'heatmap' && <HeatmapDemo />}
     {slug === 'stacked-bar' && <StackedBarDemo />}
+    {slug === 'code-block' && <CodeBlockDemo />}
+    {slug === 'tag-input' && <TagInputDemo />}
+    {slug === 'time-picker' && <TimePickerDemo />}
   </div>
 </div>

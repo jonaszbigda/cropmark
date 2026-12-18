@@ -1,6 +1,6 @@
 {
   "name": "cropmark",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Square, flat, colour-blocked web components with tight gutters and hard edges.",
   "type": "module",
   "license": "MIT",
@@ -132,6 +132,10 @@
       "types": "./dist/components/combobox.d.ts",
       "import": "./dist/components/combobox.js"
     },
+    "./tag-input": {
+      "types": "./dist/components/tag-input.d.ts",
+      "import": "./dist/components/tag-input.js"
+    },
     "./date-picker": {
       "types": "./dist/components/date-picker.d.ts",
       "import": "./dist/components/date-picker.js"
@@ -159,6 +163,10 @@
     "./date-range": {
       "types": "./dist/components/date-range.d.ts",
       "import": "./dist/components/date-range.js"
+    },
+    "./time-picker": {
+      "types": "./dist/components/time-picker.d.ts",
+      "import": "./dist/components/time-picker.js"
     },
     "./skeleton": {
       "types": "./dist/components/skeleton.d.ts",
@@ -207,6 +215,10 @@
     "./stacked-bar": {
       "types": "./dist/components/stacked-bar.d.ts",
       "import": "./dist/components/stacked-bar.js"
+    },
+    "./code-block": {
+      "types": "./dist/components/code-block.d.ts",
+      "import": "./dist/components/code-block.js"
     },
     "./cropmarks": {
       "types": "./dist/components/cropmarks.d.ts",

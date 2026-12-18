@@ -77,7 +77,8 @@ export class CmToast extends LitElement {
       align-items: flex-start;
       gap: 12px;
       overflow: hidden;
-      padding: 14px 12px 16px 14px;
+      padding-block: 14px 16px;
+      padding-inline: 14px 12px;
       background: var(--cm-gradient, none) var(--cm-tone-bg);
       color: var(--cm-tone-fg);
       border: var(--cm-edge) solid var(--cm-edge-color);
@@ -136,7 +137,8 @@ export class CmToast extends LitElement {
       flex: none;
       inline-size: 30px;
       block-size: 30px;
-      margin: -2px -2px 0 0;
+      margin-block-start: -2px;
+      margin-inline-end: -2px;
       padding: 0;
       border: var(--cm-border) solid currentColor;
       border-radius: 0;

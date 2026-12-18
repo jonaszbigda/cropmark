@@ -1,0 +1,80 @@
+<div class="demo-grid demo-grid--2 code-block-demo">
+  <div class="demo-panel code-block-demo__panel">
+    <p class="demo-label">PAPER · LABEL, LINE NUMBERS, COPY</p>
+    <cm-code-block id="code-block-demo" label="HTML" line-numbers></cm-code-block>
+    <p class="demo-muted" data-code-copy-status>Use the Copy button or call .copy() on the element.</p>
+  </div>
+
+  <cm-tile tone="ink" class="code-block-demo__panel code-block-demo__tone">
+    <p class="demo-label">INK · NO COPY, PLAIN TERMINAL</p>
+    <cm-code-block id="code-block-terminal-demo" label="Terminal" no-copy></cm-code-block>
+    <p class="demo-muted">
+      The quiet surface inherits the ink tone. Copy is opt-out with <code>no-copy</code>; the frame edge follows
+      <code>--cm-code-block-edge</code>.
+    </p>
+  </cm-tile>
+</div>
+
+<script>
+  function initCodeBlocks(): void {
+    const block = document.querySelector<HTMLElement>('#code-block-demo');
+    if (block) {
+      block.setAttribute(
+        'code',
+        `<cm-tile tone="grass">
+  <cm-stat value="48" label="shows on the bill"></cm-stat>
+</cm-tile>`,
+      );
+    }
+    const terminal = document.querySelector<HTMLElement>('#code-block-terminal-demo');
+    if (terminal) terminal.setAttribute('code', 'npm install cropmark\nnpm run dev');
+  }
+
+  if (document.readyState === 'complete') initCodeBlocks();
+  else window.addEventListener('load', initCodeBlocks, { once: true });
+
+  const block = document.querySelector<HTMLElement>('#code-block-demo');
+  const status = document.querySelector<HTMLElement>('[data-code-copy-status]');
+  block?.addEventListener('cm-code-copy', (event) => {
+    const detail = (event as CustomEvent<{ copied: boolean }>).detail;
+    if (status) status.textContent = detail.copied ? 'Copied to clipboard.' : 'Copy was blocked by the browser.';
+  });
+</script>
+
+<style>
+  .code-block-demo__panel {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 22px;
+  }
+
+  .code-block-demo__tone {
+    --cm-tile-pad: 22px;
+    gap: 14px;
+    min-block-size: 0;
+  }
+
+  .code-block-demo__panel .demo-label {
+    margin-block-end: 0;
+  }
+
+  .code-block-demo__panel .demo-muted {
+    margin-block-start: 12px;
+  }
+
+  .code-block-demo__tone .demo-label,
+  .code-block-demo__tone .demo-muted {
+    color: #a8afa8;
+  }
+
+  .code-block-demo__panel .demo-muted code {
+    font-family: var(--cm-font-mono);
+    font-size: 0.78em;
+  }
+
+  @media (max-width: 760px) {
+    .code-block-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -140,6 +140,14 @@ export class CmDrawer extends LitElement {
       animation-name: cm-drawer-in-x;
     }
 
+    :host([side="right"]) .dialog[open]:dir(rtl) {
+      --_from: -16px;
+    }
+
+    :host([side="left"]) .dialog[open]:dir(rtl) {
+      --_from: 16px;
+    }
+
     @keyframes cm-drawer-in-x {
       from {
         opacity: 0;
@@ -201,7 +209,8 @@ export class CmDrawer extends LitElement {
       align-items: flex-start;
       justify-content: space-between;
       gap: var(--cm-space-4);
-      padding: 20px 20px 10px 24px;
+      padding-block: 20px 10px;
+      padding-inline: 24px 20px;
     }
 
     .eyebrow {
@@ -263,7 +272,8 @@ export class CmDrawer extends LitElement {
       min-block-size: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 2px 24px 16px;
+      padding-block: 2px 16px;
+      padding-inline: 24px;
       font-family: var(--cm-font-sans);
       font-size: 0.9375rem;
       line-height: 1.55;
@@ -282,7 +292,8 @@ export class CmDrawer extends LitElement {
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--cm-gutter);
-      padding: 4px 24px 24px;
+      padding-block: 4px 24px;
+      padding-inline: 24px;
     }
 
     .footer:empty {
@@ -291,15 +302,18 @@ export class CmDrawer extends LitElement {
 
     @media (max-width: 520px) {
       .head {
-        padding: 16px 14px 8px 16px;
+        padding-block: 16px 8px;
+        padding-inline: 16px 14px;
       }
 
       .body {
-        padding: 2px 16px 14px;
+        padding-block: 2px 14px;
+        padding-inline: 16px;
       }
 
       .footer {
-        padding: 4px 16px 16px;
+        padding-block: 4px 16px;
+        padding-inline: 16px;
       }
 
       .footer ::slotted(*) {

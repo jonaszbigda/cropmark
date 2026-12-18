@@ -146,6 +146,7 @@
   --cm-callout-edge: 4px;
   --cm-table-edge: 2px;
   --cm-divider-edge: 2px;
+  --cm-code-block-edge: 2px;
 
   /* Motion: a switch, not a bounce */
   --cm-dur-fast: 90ms;
@@ -337,6 +338,17 @@
   :root {
     --cm-dur-fast: 0ms;
     --cm-dur: 0ms;
+  }
+}
+
+/*
+ * Forced colours: keep flat surfaces bounded when backgrounds are removed.
+ * Tiles and toasts gain their edge; controls keep their native 2px borders.
+ */
+@media (forced-colors: active) {
+  :root {
+    --cm-edge: 2px;
+    --cm-edge-color: CanvasText;
   }
 }
 
