@@ -299,6 +299,12 @@ test.describe('component documentation', () => {
     await page.goto('/docs/', { waitUntil: 'networkidle' });
     const html = page.locator('html');
     const toggle = page.locator('[data-theme-toggle]');
+    const toggleStyle = await toggle.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, border: style.borderTopWidth };
+    });
+    expect(toggleStyle.background).toBe('rgba(0, 0, 0, 0)');
+    expect(toggleStyle.border).toBe('0px');
     const before = await html.getAttribute('data-theme');
     await toggle.click();
     const after = await html.getAttribute('data-theme');
