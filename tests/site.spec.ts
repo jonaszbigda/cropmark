@@ -1948,6 +1948,59 @@ test.describe('mobile', () => {
   });
 });
 
+test.describe('prepress decor', () => {
+  test('corner cuts, motifs and crop-mark subsets render on the docs and landing pages', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/docs/', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => document.querySelectorAll('[defer-hydration]').length === 0);
+
+    const cutTile = page.locator('.decor-demo cm-tile[cut="tl"]');
+    const cutData = page.locator('.decor-demo [data-cut="br"]');
+    for (const locator of [cutTile, cutData]) {
+      const clip = await locator.evaluate((element) => getComputedStyle(element).clipPath);
+      expect(clip.startsWith('polygon(')).toBe(true);
+    }
+
+    const motifs = await page.locator('.decor-demo__motifs').evaluate((root) => {
+      const hatch = root.querySelector<HTMLElement>('.cm-hatch')!;
+      const bars = root.querySelectorAll<HTMLElement>('.cm-bars')[0]!;
+      const horizontal = root.querySelectorAll<HTMLElement>('.cm-bars')[1]!;
+      const ticks = root.querySelector<HTMLElement>('.cm-ticks')!;
+      return {
+        hatch: getComputedStyle(hatch).backgroundImage,
+        hatchSize: [hatch.getBoundingClientRect().width, hatch.getBoundingClientRect().height],
+        bars: getComputedStyle(bars).backgroundImage,
+        barsSize: [bars.getBoundingClientRect().width, bars.getBoundingClientRect().height],
+        horizontal: getComputedStyle(horizontal).backgroundImage,
+        horizontalSize: [horizontal.getBoundingClientRect().width, horizontal.getBoundingClientRect().height],
+        ticks: getComputedStyle(ticks).backgroundImage,
+      };
+    });
+    expect(motifs.hatch).toContain('repeating-linear-gradient');
+    expect(motifs.bars).toContain('repeating-linear-gradient');
+    expect(motifs.horizontal).toContain('repeating-linear-gradient');
+    expect(motifs.ticks.split('repeating-linear-gradient').length - 1).toBe(2);
+    expect(motifs.hatchSize).toEqual([48, 48]);
+    expect(motifs.barsSize[0]).toBeCloseTo(27, 1);
+    expect(motifs.barsSize[1]).toBeCloseTo(32, 1);
+    expect(motifs.horizontalSize[0]).toBeCloseTo(32, 1);
+    expect(motifs.horizontalSize[1]).toBeCloseTo(5 * (3 + 5) - 5, 1);
+
+    const marks = page.locator('cm-cropmarks[corners="tl br"]');
+    const shown = await marks.evaluate((element) =>
+      ['tl', 'tr', 'bl', 'br'].map(
+        (corner) => getComputedStyle(element.shadowRoot!.querySelector(`[part~="mark-${corner}"]`)!).display,
+      ),
+    );
+    expect(shown).toEqual(['block', 'none', 'none', 'block']);
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const installClip = await page.locator('.install-tile').evaluate((element) => getComputedStyle(element).clipPath);
+    expect(installClip.startsWith('polygon(')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('v1.0 components and hardening', () => {
   test('code block renders source and line numbers, copies and fires cm-code-copy', async ({ page }) => {
     const errors = trackErrors(page);

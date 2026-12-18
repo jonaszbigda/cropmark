@@ -6,7 +6,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 await mkdir(resolve(root, 'dist'), { recursive: true });
 
-for (const file of ['tokens.css', 'layout.css']) {
+for (const file of ['tokens.css', 'layout.css', 'decor.css']) {
   await cp(resolve(root, 'src', file), resolve(root, 'dist', file));
 }
 

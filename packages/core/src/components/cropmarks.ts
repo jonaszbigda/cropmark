@@ -20,14 +20,19 @@ import { defineElement } from '../internal/ui.js';
  *   --cm-cropmark-offset: 0px
  *   --cm-cropmark-color: currentColor
  *
+ * Show only some corners with a space-separated `corners` attribute:
+ *   <cm-cropmarks corners="tl br">…</cm-cropmarks>
+ *
  * Add `disabled` to hide the marks without removing the wrapper.
  */
 export class CmCropmarks extends LitElement {
   static properties = {
     disabled: { type: Boolean, reflect: true },
+    corners: { type: String, reflect: true },
   };
 
   declare disabled: boolean;
+  declare corners?: string;
 
   constructor() {
     super();
@@ -83,6 +88,21 @@ export class CmCropmarks extends LitElement {
       inset-inline-end: var(--cm-cropmark-offset);
       border-block-end-width: var(--cm-cropmark-width);
       border-inline-end-width: var(--cm-cropmark-width);
+    }
+
+    :host([corners]) .mark {
+      display: none;
+    }
+
+    :host([corners~="tl"]) .mark--tl,
+    :host([corners~="tr"]) .mark--tr,
+    :host([corners~="bl"]) .mark--bl,
+    :host([corners~="br"]) .mark--br {
+      display: block;
+    }
+
+    :host([corners~="all"]) .mark {
+      display: block;
     }
 
     :host([disabled]) .mark {

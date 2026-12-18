@@ -105,7 +105,12 @@ const lateArtists = [
         <span class="kicker"><CropMark size={14} stroke={2.8} /> BROADSIDE / FESTIVAL OF SOUND</span>
         <span class="fest-hero__stamp">22–24 MAY 2026 · HARBOUR DISTRICT · DAY 2</span>
       </div>
-      <h1 class="display fest-hero__title">48 acts.<br />6 stages. 3 days.</h1>
+      <div class="fest-hero__mast">
+        <h1 class="display fest-hero__title">48 acts.<br />6 stages. 3 days.</h1>
+        <div class="fest-hero__decor" aria-hidden="true">
+          <span class="cm-bars fest-hero__bars" data-orientation="horizontal"></span>
+        </div>
+      </div>
       <div class="fest-hero__copy">
         <p class="fest-hero__lead">
           Day two is underway across six stages in the Harbour District. Twenty-one of forty-eight shows are sold out,
@@ -141,11 +146,14 @@ const lateArtists = [
     <div class="fest-snap__inner shell band">
       <div class="fest-snap__head">
         <h2 class="fest-snap__title">Where the festival stands</h2>
-        <span class="kicker">SNAPSHOT / 14:20</span>
+        <div class="fest-snap__meta">
+          <span class="kicker">SNAPSHOT / 14:20</span>
+          <span class="cm-bars fest-snap__bars" aria-hidden="true"></span>
+        </div>
       </div>
 
       <div class="fest-snap__tiles">
-        <cm-tile tone="ink" class="snap-tile">
+        <cm-tile tone="ink" class="snap-tile" cut="tl">
           <cm-stat data-kpi-shows value="48" label="shows on the bill" size="lg"></cm-stat>
         </cm-tile>
         <cm-tile variant="quiet" class="snap-tile">
@@ -157,7 +165,7 @@ const lateArtists = [
         <cm-tile variant="quiet" class="snap-tile">
           <cm-stat data-kpi-late value="03" label="late additions" size="lg"></cm-stat>
         </cm-tile>
-        <cm-tile tone="sun" class="snap-tile snap-tile--trend">
+        <cm-tile tone="sun" class="snap-tile snap-tile--trend" cut="tr">
           <cm-stat value="92%" label="of tickets gone" size="lg"></cm-stat>
           <cm-sparkline id="fest-sales-spark" label="Ticket sales trend" height="34px"></cm-sparkline>
         </cm-tile>
@@ -250,6 +258,8 @@ const lateArtists = [
           </cm-tooltip>
         </div>
       </div>
+
+      <div class="fest-log__rule" aria-hidden="true"><span class="cm-ticks"></span></div>
 
       <cm-tabs value="lineup" label="Festival views" class="fest-tabs">
         <button slot="tab" type="button" data-value="lineup">Line-up</button>
@@ -378,7 +388,7 @@ const lateArtists = [
         </div>
         <div class="fest-guide__embed">
           <span class="kicker">EMBED THE LINE-UP</span>
-          <cm-code-block id="fest-embed-code" label="HTML" line-numbers></cm-code-block>
+          <cm-code-block id="fest-embed-code" label="HTML" line-numbers data-cut="br"></cm-code-block>
           <p class="fest-guide__note">
             Import <code>cropmark/segmented</code> and <code>cropmark/table</code> — the filter in this snippet is the same
             component used above. Copy the markup, or open the docs for the full API.
@@ -774,6 +784,28 @@ const lateArtists = [
     white-space: nowrap;
   }
 
+  .fest-hero__mast {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .fest-hero__decor {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    padding-block-start: clamp(3px, 0.45vw, 7px);
+  }
+
+  .fest-hero__bars {
+    --cm-bars-count: 3;
+    --cm-bars-weight: 3px;
+    --cm-bars-gap: 6px;
+    --cm-bars-length: 48px;
+    --cm-bars-color: var(--cm-paper);
+  }
+
   .fest-hero__title {
     margin-inline-start: -0.045em;
     color: var(--cm-paper);
@@ -871,6 +903,18 @@ const lateArtists = [
     letter-spacing: -0.045em;
   }
 
+  .fest-snap__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .fest-snap__bars {
+    --cm-bars-weight: 2px;
+    --cm-bars-gap: 4px;
+    --cm-bars-length: 14px;
+  }
+
   .fest-snap__tiles {
     display: grid;
     grid-template-columns: 0.95fr 0.9fr 1.05fr 1.2fr 1.35fr;
@@ -879,6 +923,7 @@ const lateArtists = [
 
   .snap-tile {
     --cm-tile-pad: clamp(1rem, 1.65vw, 1.65rem);
+    --cm-cut-size: 18px;
     min-block-size: clamp(178px, 16vw, 230px);
   }
 
@@ -1001,7 +1046,20 @@ const lateArtists = [
     align-items: flex-end;
     justify-content: space-between;
     gap: 20px 32px;
-    margin-block-end: clamp(1.5rem, 2.8vw, 2.5rem);
+    margin-block-end: clamp(1rem, 1.8vw, 1.4rem);
+  }
+
+  .fest-log__rule {
+    margin-block-end: 14px;
+    color: color-mix(in srgb, var(--cm-tone-fg) 38%, transparent);
+  }
+
+  .fest-log__rule .cm-ticks {
+    --cm-ticks-size: 100%;
+    --cm-ticks-minor: 6px;
+    --cm-ticks-major: 12px;
+    --cm-ticks-gap: 6px;
+    --cm-ticks-major-gap: 46px;
   }
 
   .fest-log__head .kicker {
@@ -1372,6 +1430,10 @@ const lateArtists = [
 
   @media (max-width: 760px) {
     .fest-hero__stamp {
+      display: none;
+    }
+
+    .fest-hero__decor {
       display: none;
     }
 

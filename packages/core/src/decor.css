@@ -1,0 +1,211 @@
+/*
+ * Cropmark decor
+ * Optional prepress / plotter accents. Import separately from tokens.css;
+ * nothing in the component library requires this file.
+ *
+ * All ornaments are flat, currentColor based and intended to be marked
+ * aria-hidden="true" when they carry no information.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Corner cuts                                                                */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * True geometric chamfers via clip-path. Opt in with data-cut and list one or
+ * more corners: data-cut="tl", data-cut="tl br", data-cut="all".
+ * Size cuts with --cm-cut-size (default 12px).
+ *
+ * Cuts clip children, hit-testing and focus rings, so apply them to surfaces
+ * rather than containers that hold overlays, and leave clearance for content.
+ */
+[data-cut] {
+  --cm-cut-size: 12px;
+  --_cm-cut-tl: 0px;
+  --_cm-cut-tr: 0px;
+  --_cm-cut-br: 0px;
+  --_cm-cut-bl: 0px;
+  clip-path: polygon(
+    var(--_cm-cut-tl) 0,
+    calc(100% - var(--_cm-cut-tr)) 0,
+    100% var(--_cm-cut-tr),
+    100% calc(100% - var(--_cm-cut-br)),
+    calc(100% - var(--_cm-cut-br)) 100%,
+    var(--_cm-cut-bl) 100%,
+    0 calc(100% - var(--_cm-cut-bl)),
+    0 var(--_cm-cut-tl)
+  );
+}
+
+[data-cut~="tl"] {
+  --_cm-cut-tl: var(--cm-cut-size);
+}
+
+[data-cut~="tr"] {
+  --_cm-cut-tr: var(--cm-cut-size);
+}
+
+[data-cut~="br"] {
+  --_cm-cut-br: var(--cm-cut-size);
+}
+
+[data-cut~="bl"] {
+  --_cm-cut-bl: var(--cm-cut-size);
+}
+
+[data-cut~="all"] {
+  --_cm-cut-tl: var(--cm-cut-size);
+  --_cm-cut-tr: var(--cm-cut-size);
+  --_cm-cut-br: var(--cm-cut-size);
+  --_cm-cut-bl: var(--cm-cut-size);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Diagonal hatch                                                             */
+/* -------------------------------------------------------------------------- */
+
+.cm-hatch {
+  --cm-hatch-angle: 45deg;
+  --cm-hatch-weight: 3px;
+  --cm-hatch-gap: 7px;
+  --cm-hatch-color: currentColor;
+  --cm-hatch-bg: transparent;
+  --cm-hatch-size: 3rem;
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--cm-hatch-size);
+  block-size: var(--cm-hatch-size);
+  vertical-align: middle;
+  background-color: var(--cm-hatch-bg);
+  background-image: repeating-linear-gradient(
+    var(--cm-hatch-angle),
+    var(--cm-hatch-color) 0,
+    var(--cm-hatch-color) var(--cm-hatch-weight),
+    transparent var(--cm-hatch-weight),
+    transparent calc(var(--cm-hatch-weight) + var(--cm-hatch-gap))
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Colour bars                                                                */
+/* -------------------------------------------------------------------------- */
+
+.cm-bars {
+  --cm-bars-count: 4;
+  --cm-bars-weight: 3px;
+  --cm-bars-gap: 5px;
+  --cm-bars-length: 2rem;
+  --cm-bars-color: currentColor;
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  inline-size: calc(
+    var(--cm-bars-count) * (var(--cm-bars-weight) + var(--cm-bars-gap)) - var(--cm-bars-gap)
+  );
+  block-size: var(--cm-bars-length);
+  vertical-align: middle;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--cm-bars-color) 0,
+    var(--cm-bars-color) var(--cm-bars-weight),
+    transparent var(--cm-bars-weight),
+    transparent calc(var(--cm-bars-weight) + var(--cm-bars-gap))
+  );
+}
+
+.cm-bars[data-orientation="horizontal"] {
+  inline-size: var(--cm-bars-length);
+  block-size: calc(
+    var(--cm-bars-count) * (var(--cm-bars-weight) + var(--cm-bars-gap)) - var(--cm-bars-gap)
+  );
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--cm-bars-color) 0,
+    var(--cm-bars-color) var(--cm-bars-weight),
+    transparent var(--cm-bars-weight),
+    transparent calc(var(--cm-bars-weight) + var(--cm-bars-gap))
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Registration ticks                                                         */
+/* -------------------------------------------------------------------------- */
+
+.cm-ticks {
+  --cm-ticks-weight: 2px;
+  --cm-ticks-minor: 8px;
+  --cm-ticks-major: 14px;
+  --cm-ticks-gap: 6px;
+  --cm-ticks-major-gap: 38px;
+  --cm-ticks-color: currentColor;
+  --cm-ticks-size: 12rem;
+  box-sizing: border-box;
+  display: block;
+  inline-size: var(--cm-ticks-size);
+  block-size: var(--cm-ticks-major);
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--cm-ticks-color) 0,
+      var(--cm-ticks-color) var(--cm-ticks-weight),
+      transparent var(--cm-ticks-weight),
+      transparent calc(var(--cm-ticks-weight) + var(--cm-ticks-major-gap))
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--cm-ticks-color) 0,
+      var(--cm-ticks-color) var(--cm-ticks-weight),
+      transparent var(--cm-ticks-weight),
+      transparent calc(var(--cm-ticks-weight) + var(--cm-ticks-gap))
+    );
+  background-size:
+    100% var(--cm-ticks-major),
+    100% var(--cm-ticks-minor);
+  background-position:
+    left bottom,
+    left bottom;
+  background-repeat: no-repeat, no-repeat;
+}
+
+.cm-ticks[data-orientation="vertical"] {
+  inline-size: var(--cm-ticks-major);
+  block-size: var(--cm-ticks-size);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      var(--cm-ticks-color) 0,
+      var(--cm-ticks-color) var(--cm-ticks-weight),
+      transparent var(--cm-ticks-weight),
+      transparent calc(var(--cm-ticks-weight) + var(--cm-ticks-major-gap))
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--cm-ticks-color) 0,
+      var(--cm-ticks-color) var(--cm-ticks-weight),
+      transparent var(--cm-ticks-weight),
+      transparent calc(var(--cm-ticks-weight) + var(--cm-ticks-gap))
+    );
+  background-size:
+    var(--cm-ticks-major) 100%,
+    var(--cm-ticks-minor) 100%;
+  background-position:
+    left top,
+    left top;
+}
+
+/* Keep the motifs visible when backgrounds are forced to system colours. */
+@media (forced-colors: active) {
+  .cm-hatch {
+    --cm-hatch-color: CanvasText;
+    --cm-hatch-bg: Canvas;
+  }
+
+  .cm-bars {
+    --cm-bars-color: CanvasText;
+  }
+
+  .cm-ticks {
+    --cm-ticks-color: CanvasText;
+  }
+}

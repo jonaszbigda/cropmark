@@ -84,11 +84,13 @@ test('package: bundled fonts are exported and present in the build', () => {
   assert.ok(existsSync(resolve(root, 'dist/fonts/OFL-IBMPlexMono.txt')));
 });
 
-test('package: tokens and layout CSS are exported and built', () => {
+test('package: tokens, layout and decor CSS are exported and built', () => {
   assert.ok(pkg.exports['./tokens.css']);
   assert.ok(pkg.exports['./layout.css']);
+  assert.ok(pkg.exports['./decor.css']);
   assert.ok(existsSync(resolve(root, 'dist/tokens.css')));
   assert.ok(existsSync(resolve(root, 'dist/layout.css')));
+  assert.ok(existsSync(resolve(root, 'dist/decor.css')));
 });
 
 test('package: ESM-only, side-effect entries declared, no runtime dependency beyond Lit', () => {

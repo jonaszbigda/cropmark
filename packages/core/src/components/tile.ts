@@ -7,6 +7,13 @@ import { defineElement } from '../internal/ui.js';
  * Inherits its tone context from the nearest `[tone]` / `[data-tone]` element,
  * or sets one with its own `tone` attribute. With `href` it becomes a link
  * that fills the whole tile.
+ *
+ * Add `cut` to chamfer corners as a true geometric cut:
+ *   <cm-tile cut="tl">…</cm-tile>
+ *   <cm-tile cut="tl br">…</cm-tile>
+ *   <cm-tile cut="all">…</cm-tile>
+ * Tune the chamfer with `--cm-cut-size` (12px by default). Cuts work on flat
+ * fills; a non-zero `--cm-edge` border is clipped along the diagonal.
  */
 export class CmTile extends LitElement {
   static properties = {
@@ -15,6 +22,7 @@ export class CmTile extends LitElement {
     rel: { type: String, reflect: true },
     download: { type: String, reflect: true },
     variant: { type: String, reflect: true },
+    cut: { type: String, reflect: true },
   };
 
   declare href?: string;
@@ -22,6 +30,7 @@ export class CmTile extends LitElement {
   declare rel?: string;
   declare download?: string;
   declare variant: 'solid' | 'quiet';
+  declare cut?: string;
 
   constructor() {
     super();
@@ -31,6 +40,11 @@ export class CmTile extends LitElement {
   static styles = css`
     :host {
       --cm-gradient: initial;
+      --cm-cut-size: 12px;
+      --_cm-cut-tl: 0px;
+      --_cm-cut-tr: 0px;
+      --_cm-cut-br: 0px;
+      --_cm-cut-bl: 0px;
       --_surface: var(--cm-tone-bg);
       --_ink: var(--cm-tone-fg);
       box-sizing: border-box;
@@ -41,6 +55,42 @@ export class CmTile extends LitElement {
       background: var(--cm-gradient, none) var(--_surface);
       color: var(--_ink);
       -webkit-tap-highlight-color: transparent;
+    }
+
+    :host([cut]) {
+      clip-path: polygon(
+        var(--_cm-cut-tl) 0,
+        calc(100% - var(--_cm-cut-tr)) 0,
+        100% var(--_cm-cut-tr),
+        100% calc(100% - var(--_cm-cut-br)),
+        calc(100% - var(--_cm-cut-br)) 100%,
+        var(--_cm-cut-bl) 100%,
+        0 calc(100% - var(--_cm-cut-bl)),
+        0 var(--_cm-cut-tl)
+      );
+    }
+
+    :host([cut~="tl"]) {
+      --_cm-cut-tl: var(--cm-cut-size);
+    }
+
+    :host([cut~="tr"]) {
+      --_cm-cut-tr: var(--cm-cut-size);
+    }
+
+    :host([cut~="br"]) {
+      --_cm-cut-br: var(--cm-cut-size);
+    }
+
+    :host([cut~="bl"]) {
+      --_cm-cut-bl: var(--cm-cut-size);
+    }
+
+    :host([cut~="all"]) {
+      --_cm-cut-tl: var(--cm-cut-size);
+      --_cm-cut-tr: var(--cm-cut-size);
+      --_cm-cut-br: var(--cm-cut-size);
+      --_cm-cut-bl: var(--cm-cut-size);
     }
 
     :host([variant="quiet"]) {

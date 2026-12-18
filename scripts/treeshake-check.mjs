@@ -61,7 +61,7 @@ const cases = [
 ];
 
 const exportedComponents = Object.keys(JSON.parse(readFileSync(resolve(root, 'packages/core/package.json'), 'utf8')).exports)
-  .filter((entry) => entry.startsWith('./') && !['./tokens.css', './layout.css', './fonts/*', './icons'].includes(entry))
+  .filter((entry) => entry.startsWith('./') && !['./tokens.css', './layout.css', './decor.css', './fonts/*', './icons'].includes(entry))
   .map((entry) => entry.slice(2))
   .sort();
 const testedComponents = [...new Set(cases.flatMap((testCase) => [...testCase.source.matchAll(/cropmark\/([\w-]+)/g)].map((match) => match[1])))].sort();
@@ -110,6 +110,8 @@ const tokens = readFileSync(resolve(root, 'packages/core/dist/tokens.css'));
 const tokensGzip = gzipSync(tokens, { level: 9 }).length;
 const layout = readFileSync(resolve(root, 'packages/core/dist/layout.css'));
 const layoutGzip = gzipSync(layout, { level: 9 }).length;
+const decor = readFileSync(resolve(root, 'packages/core/dist/decor.css'));
+const decorGzip = gzipSync(decor, { level: 9 }).length;
 
 console.log('Tree-shaking check\n');
 for (const result of results) {
@@ -123,6 +125,7 @@ for (const result of results) {
 }
 console.log(`\nCSS   tokens.css ${(tokens.length / 1024).toFixed(1)} kB min / ${(tokensGzip / 1024).toFixed(1)} kB gzip`);
 console.log(`CSS   layout.css ${(layout.length / 1024).toFixed(1)} kB min / ${(layoutGzip / 1024).toFixed(1)} kB gzip`);
+console.log(`CSS   decor.css  ${(decor.length / 1024).toFixed(1)} kB min / ${(decorGzip / 1024).toFixed(1)} kB gzip`);
 
 if (failed) {
   console.error('\nTree-shaking check failed.');

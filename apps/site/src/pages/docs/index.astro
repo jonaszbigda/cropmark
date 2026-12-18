@@ -95,6 +95,25 @@ const cropCode = `import 'cropmark/cropmarks';
   …
 </cm-cropmarks>`;
 
+const decorCode = `/* Optional. Nothing in the core components requires it. */
+import 'cropmark/decor.css';
+
+<!-- Corner cut: list the corners, size with --cm-cut-size -->
+<div data-cut="tl">…</div>
+<div data-cut="tl br" style="--cm-cut-size: 20px">…</div>
+
+<!-- Tiles take the same corners without the stylesheet -->
+<cm-tile tone="grass" cut="tl">…</cm-tile>
+
+<!-- Decorative motifs inherit currentColor; mark them hidden -->
+<span class="cm-hatch" aria-hidden="true"></span>
+<span class="cm-bars" aria-hidden="true"></span>
+<span class="cm-bars" data-orientation="horizontal" aria-hidden="true"></span>
+<span class="cm-ticks" aria-hidden="true"></span>
+
+<!-- Show a subset of crop marks -->
+<cm-cropmarks corners="tl br">…</cm-cropmarks>`;
+
 const tokenCode = `:root {
   --cm-action: #1d4ed8;
   --cm-action-fg: #ffffff;
@@ -202,7 +221,7 @@ const tones = [
 ];
 
 const metrics = [
-  { entry: "import 'cropmark/tile'", js: '6.4 kB', regs: 'cm-tile' },
+  { entry: "import 'cropmark/tile'", js: '6.5 kB', regs: 'cm-tile' },
   { entry: "import 'cropmark/button'", js: '7.3 kB', regs: 'cm-button' },
   { entry: "import 'cropmark/toast'", js: '8.7 kB', regs: 'cm-toast, cm-toaster' },
   { entry: "import 'cropmark/menu'", js: '9.4 kB', regs: 'cm-menu' },
@@ -248,7 +267,7 @@ const metrics = [
 >
   <DocsLayout
     path="/docs"
-    section="Guide / v1.0.0"
+    section="Guide / v1.1.0"
     title="Start here."
     lead="Cropmark is a small, sharp set of web components. Install one package, load the tokens once, import only the parts you need, and keep every corner at zero."
   >
@@ -526,6 +545,71 @@ const metrics = [
       </cm-callout>
     </section>
 
+    <section class="docs-section" id="decor">
+      <h2>Prepress decor</h2>
+      <p>
+        Cropmark stays flat and square by default, and a separate optional sheet adds a few print-production accents:
+        true corner cuts, diagonally hatched blocks, colour bars and registration ticks. Import
+        <code>cropmark/decor.css</code> only where a composition calls for them; the component entries never require
+        it.
+      </p>
+      <CodeBlock label="Decor" lang="html" code={decorCode} />
+
+      <div class="decor-demo">
+        <cm-tile tone="grass" class="decor-demo__tile" cut="tl">
+          <div class="decor-demo__top">
+            <span class="demo-kicker">CUT="TL"</span>
+            <span class="decor-demo__no">01</span>
+          </div>
+          <p class="decor-demo__copy">A true chamfer on the base tile. The page shows through the removed corner.</p>
+        </cm-tile>
+        <cm-tile tone="cobalt" class="decor-demo__tile" data-cut="br" style="--cm-cut-size: 22px;">
+          <div class="decor-demo__top">
+            <span class="demo-kicker">DATA-CUT="BR"</span>
+            <span class="decor-demo__no">02</span>
+          </div>
+          <p class="decor-demo__copy">Any element can opt in from the stylesheet, with a size set per instance.</p>
+        </cm-tile>
+        <div class="decor-demo__motifs" data-tone="ink">
+          <span class="demo-kicker">HATCH · BARS · TICKS</span>
+          <div class="decor-demo__motif-row">
+            <span class="cm-hatch" aria-hidden="true"></span>
+            <span class="cm-bars" aria-hidden="true"></span>
+            <span class="cm-bars" data-orientation="horizontal" aria-hidden="true" style="--cm-bars-count: 5;"></span>
+          </div>
+          <span class="cm-ticks decor-demo__ticks" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <p>
+        Cuts use <code>clip-path</code>, so they clip children, hit-testing and focus rings along with the fill. Put them
+        on leaf surfaces and leave clearance for content rather than clipping a container that holds a popover or menu.
+        With a non-zero <code>--cm-edge</code>, the diagonal itself carries no border. Hatch, bars and ticks are pure CSS
+        and read <code>currentColor</code> unless their own <code>--cm-*</code> variables are set; add
+        <code>aria-hidden="true"</code> to decorative instances.
+      </p>
+
+      <h3>Crop marks by corner</h3>
+      <p>
+        <code>&lt;cm-cropmarks&gt;</code> accepts a <code>corners</code> token list when all four marks are too much.
+        Omit it for the full frame.
+      </p>
+      <div class="decor-marks">
+        <cm-cropmarks corners="tl br">
+          <cm-tile tone="sun" class="decor-demo__tile">
+            <span class="demo-kicker">CORNERS="TL BR"</span>
+            <p class="decor-demo__copy">Two opposite marks frame the surface.</p>
+          </cm-tile>
+        </cm-cropmarks>
+        <cm-cropmarks corners="tr">
+          <cm-tile tone="grass" class="decor-demo__tile">
+            <span class="demo-kicker">CORNERS="TR"</span>
+            <p class="decor-demo__copy">One mark is enough to pin a corner.</p>
+          </cm-tile>
+        </cm-cropmarks>
+      </div>
+    </section>
+
     <section class="docs-section" id="frameworks">
       <h2>Works with what you use</h2>
       <p>
@@ -564,8 +648,8 @@ const metrics = [
       <p>
         Each component is a separate export entry in <code>package.json</code>. Importing one pulls in Lit, a tiny
         internal helper and that component's own styles. There is no barrel file, no icon font and no global utility
-        sheet. The <code>sideEffects</code> field lists only the component entry modules, so everything shared is
-        shakeable.
+        sheet beyond the optional <code>decor.css</code> ornaments. The <code>sideEffects</code> field lists the
+        component entry modules, so everything shared is shakeable.
       </p>
       <CodeBlock label="Selective imports" lang="js" code={treeShakeCode} />
 
@@ -593,6 +677,11 @@ const metrics = [
               <td><code>cropmark/tokens.css</code></td>
               <td>2.6 kB</td>
               <td>Custom properties only</td>
+            </tr>
+            <tr>
+              <td><code>cropmark/decor.css</code></td>
+              <td>1.3 kB</td>
+              <td>Optional CSS ornaments</td>
             </tr>
           </tbody>
         </table>
@@ -711,6 +800,72 @@ const metrics = [
     color: var(--cm-tone-muted);
   }
 
+  .decor-demo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-block: 18px 22px;
+    align-items: stretch;
+  }
+
+  .decor-demo__tile {
+    --cm-tile-pad: 20px;
+    min-block-size: 172px;
+  }
+
+  .decor-demo__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .decor-demo__no {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .decor-demo__copy {
+    max-inline-size: 30ch;
+    margin-block-start: 10px;
+    color: var(--cm-tone-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .decor-demo__motifs {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+    background: var(--cm-tone-bg);
+    color: var(--cm-tone-fg);
+  }
+
+  .decor-demo__motifs .demo-kicker {
+    color: var(--cm-tone-muted);
+  }
+
+  .decor-demo__motif-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .decor-demo__ticks {
+    --cm-ticks-size: 100%;
+  }
+
+  .decor-marks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-block: 18px 22px;
+  }
+
   .custom-demo {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -738,7 +893,9 @@ const metrics = [
 
   @media (max-width: 760px) {
     .edge-demo,
-    .custom-demo {
+    .custom-demo,
+    .decor-demo,
+    .decor-marks {
       grid-template-columns: 1fr;
     }
   }
