@@ -1511,8 +1511,8 @@ test.describe('playground', () => {
     await expect(page.locator('.choice[data-edges="outline"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.choice[data-cropmarks="on"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#pg-cropmarks')).not.toHaveAttribute('disabled', '');
-    await expect(output).toContainText('--cm-action: #3f9142;');
-    await expect(output).toContainText('--cm-action-fg: #03100a;');
+    await expect(output).toContainText('--cm-action: #2cb96b;');
+    await expect(output).toContainText('--cm-action-fg: #06110c;');
     await expect(output).toContainText('--cm-edge: 2px;');
     await expect(output).toContainText('--cm-gutter: 8px;');
     await expect(output).toContainText('--cm-tile-pad: 1.75rem;');
@@ -1532,7 +1532,7 @@ test.describe('playground', () => {
       };
     });
     expect(computed).toEqual({
-      action: '#3f9142',
+      action: '#2cb96b',
       edge: '2px',
       gutter: '8px',
       bg: 'rgb(27, 35, 33)',
@@ -1553,7 +1553,7 @@ test.describe('playground', () => {
 
     await page.locator('.token-copy').click();
     await expect(page.locator('.token-copy .copy-label')).toHaveText('Copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('--cm-action: #3f9142;');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('--cm-action: #2cb96b;');
 
     await page.locator('#pg-reset').click();
     await expect(preview).toHaveAttribute('data-theme', 'light');
@@ -1598,7 +1598,7 @@ test.describe('playground', () => {
     expect(lightMastImage).toContain('linear-gradient');
 
     await page.locator('.choice[data-base="dark"]').click();
-    await expect(output).toContainText('--cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #5d2f72 100%);');
+    await expect(output).toContainText('--cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #9c3f86 100%);');
     await expect(preview).not.toHaveAttribute('data-gradient-gutters', '');
 
     // Custom gradient colours switch the mode to Custom automatically.
