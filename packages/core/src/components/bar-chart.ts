@@ -137,7 +137,7 @@ export class CmBarChart extends LitElement {
       position: absolute;
       inset-inline: 0;
       inset-block-end: var(--_zero, 0%);
-      z-index: 1;
+      z-index: 3;
       block-size: var(--cm-bar-chart-rule, 2px);
       background: var(--cm-tone-fg);
     }
@@ -156,7 +156,7 @@ export class CmBarChart extends LitElement {
 
     .vertical .value {
       inset-inline: 0;
-      z-index: 3;
+      z-index: 4;
       text-align: center;
     }
 
@@ -207,7 +207,7 @@ export class CmBarChart extends LitElement {
       position: absolute;
       inset-block: 0;
       inset-inline-start: var(--_zero, 0%);
-      z-index: 1;
+      z-index: 3;
       inline-size: var(--cm-bar-chart-rule, 2px);
       background: var(--cm-tone-fg);
     }
@@ -220,7 +220,7 @@ export class CmBarChart extends LitElement {
 
     .horizontal .value {
       inset-block: 0;
-      z-index: 3;
+      z-index: 4;
       display: flex;
       align-items: center;
     }

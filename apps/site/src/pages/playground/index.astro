@@ -26,10 +26,10 @@ import 'cropmark/sparkline';
 
 const accents = [
   { id: 'cobalt', label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
-  { id: 'grass', label: 'Grass', action: '#0e9f6e', fg: '#06110c', hover: '#0b8760' },
+  { id: 'grass', label: 'Grass', action: '#3f9142', fg: '#03100a', hover: '#3c8b40' },
   { id: 'clay', label: 'Clay', action: '#f4522d', fg: '#0b0f0e', hover: '#d94322' },
   { id: 'sun', label: 'Sun', action: '#ffc83d', fg: '#0b0f0e', hover: '#eab22c' },
-  { id: 'plum', label: 'Plum', action: '#6f3fa3', fg: '#ffffff', hover: '#5b3189' },
+  { id: 'plum', label: 'Plum', action: '#5d2f72', fg: '#ffffff', hover: '#4b255d' },
   { id: 'sky', label: 'Sky', action: '#10b5e8', fg: '#05151b', hover: '#0da2d1' },
 ];
 
@@ -362,10 +362,10 @@ const densities = [
 
   const presetAccents: Record<Exclude<AccentId, 'custom'>, AccentPreset> = {
     cobalt: { label: 'Cobalt', action: '#1d4ed8', fg: '#ffffff', hover: '#173fb6' },
-    grass: { label: 'Grass', action: '#0e9f6e', fg: '#06110c', hover: '#0b8760' },
+    grass: { label: 'Grass', action: '#3f9142', fg: '#03100a', hover: '#3c8b40' },
     clay: { label: 'Clay', action: '#f4522d', fg: '#0b0f0e', hover: '#d94322' },
     sun: { label: 'Sun', action: '#ffc83d', fg: '#0b0f0e', hover: '#eab22c' },
-    plum: { label: 'Plum', action: '#6f3fa3', fg: '#ffffff', hover: '#5b3189' },
+    plum: { label: 'Plum', action: '#5d2f72', fg: '#ffffff', hover: '#4b255d' },
     sky: { label: 'Sky', action: '#10b5e8', fg: '#05151b', hover: '#0da2d1' },
   };
 
@@ -461,7 +461,7 @@ const densities = [
     if (state.gradient === 'dusk') {
       const dark = state.base === 'dark';
       return dark
-        ? 'linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%)'
+        ? 'linear-gradient(135deg, #1d4ed8 0%, #5d2f72 100%)'
         : 'linear-gradient(135deg, #ffc83d 0%, #ff7a5c 100%)';
     }
     const from = HEX.test(state.gradientFrom) ? state.gradientFrom : FALLBACK_GRADIENT_FROM;

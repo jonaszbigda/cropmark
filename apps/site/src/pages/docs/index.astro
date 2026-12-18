@@ -66,13 +66,13 @@ const customCode = `/* 1. Rebrand the semantic action colour. */
 
 /* 3. Gradients are native: set --cm-gradient on a surface or some text. */
 .gradient-tile {
-  --cm-tone-bg: #6f3fa3;
-  --cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%);
+  --cm-tone-bg: #5d2f72;
+  --cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #5d2f72 100%);
 }
 /* <cm-tile class="gradient-tile" tone="ink">…</cm-tile> */
 
 .gradient-text {
-  --cm-gradient: linear-gradient(90deg, #1d4ed8 0%, #6f3fa3 100%);
+  --cm-gradient: linear-gradient(90deg, #1d4ed8 0%, #5d2f72 100%);
 }
 /* <cm-stat gradient class="gradient-text" value="48" label="shows"> */
 /* <h2 class="cm-gradient-text gradient-text">Hello</h2> */`;
@@ -105,9 +105,9 @@ const tokenCode = `:root {
 
 /* Every tone is just a set of custom properties. */
 [tone="grass"] {
-  --cm-tone-bg: #0e9f6e;
-  --cm-tone-fg: #06110c;
-  --cm-tone-quiet: #1ab380;
+  --cm-tone-bg: #3f9142;
+  --cm-tone-fg: #03100a;
+  --cm-tone-quiet: #52a54c;
   --cm-tone-strong: #06110c;
   --cm-tone-strong-fg: #f4f1e7;
 }`;
@@ -193,12 +193,12 @@ import 'cropmark/cropmarks'; // the opt-in corner-mark helper`;
 const tones = [
   { id: 'ink', name: 'Ink', role: 'Narrative bands, headers, footers', hex: '#0B0F0E', text: '#F4F1E7' },
   { id: 'paper', name: 'Paper', role: 'Reading surfaces, documentation', hex: '#F4F1E7', text: '#0B0F0E' },
-  { id: 'grass', name: 'Grass', role: 'Data bands, positive status', hex: '#0E9F6E', text: '#06110C' },
+  { id: 'grass', name: 'Grass', role: 'Data bands, positive status', hex: '#3F9142', text: '#03100A' },
   { id: 'cobalt', name: 'Cobalt', role: 'Technical bands, primary action', hex: '#1D4ED8', text: '#FFFFFF' },
   { id: 'sky', name: 'Sky', role: 'Bright utility, live data', hex: '#10B5E8', text: '#05151B' },
   { id: 'sun', name: 'Sun', role: 'Attention, one tile at a time', hex: '#FFC83D', text: '#0B0F0E' },
   { id: 'clay', name: 'Clay', role: 'Errors, danger, destructive paths', hex: '#F4522D', text: '#0B0F0E' },
-  { id: 'plum', name: 'Plum', role: 'The spare colour. Use it rarely', hex: '#6F3FA3', text: '#FFFFFF' },
+  { id: 'plum', name: 'Plum', role: 'The spare colour. Use it rarely', hex: '#5D2F72', text: '#FFFFFF' },
 ];
 
 const metrics = [
@@ -481,7 +481,7 @@ const metrics = [
         <cm-tile
           tone="ink"
           class="custom-demo__tile"
-          style="--cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #6f3fa3 100%); --cm-tone-muted: #e6e8ff;"
+          style="--cm-gradient: linear-gradient(135deg, #1d4ed8 0%, #5d2f72 100%); --cm-tone-muted: #e6e8ff;"
         >
           <span class="demo-kicker">GRADIENT · OPT-IN</span>
           <p class="custom-demo__copy">
@@ -497,7 +497,7 @@ const metrics = [
             value="48"
             label="shows on the bill"
             size="lg"
-            style="--cm-gradient: linear-gradient(90deg, #1d4ed8 0%, #6f3fa3 100%);"
+            style="--cm-gradient: linear-gradient(90deg, #1d4ed8 0%, #5d2f72 100%);"
           ></cm-stat>
           <p class="custom-demo__copy">
             Add <code>gradient</code> to a stat, or the <code>cm-gradient-text</code> class to any text.
